@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoinW（币赢）交易所研究报告 · 2026.12</title>
+<style>
+  :root{
+    --bg:#f7f6f4;
+    --paper:#ffffff;
+    --ink:#1c1b1a;
+    --ink-2:#4a4744;
+    --ink-3:#7a7570;
+    --line:#e3dfd9;
+    --line-2:#efebe5;
+    --accent:#5b3fa8;
+    --accent-soft:#f0ecf8;
+    --warn:#a8431f;
+    --warn-soft:#fbeee8;
+    --ok:#1f6b4f;
+    --ok-soft:#e9f3ee;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+  /* ---------- header ---------- */
+  header.hero{
+    background:var(--paper);border-bottom:1px solid var(--line);
+    padding:64px 0 48px;margin-bottom:44px;
+  }
+  .hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+  .kicker{
+    font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:18px;
+  }
+  h1{
+    font-size:42px;line-height:1.25;margin:0 0 10px;font-weight:700;letter-spacing:-.02em;
+  }
+  h1 small{display:block;font-size:19px;font-weight:400;color:var(--ink-3);margin-top:12px;letter-spacing:0;}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:26px;
+    font-size:13px;color:var(--ink-3);
+  }
+  .meta b{color:var(--ink-2);font-weight:600;}
+  .badge{
+    display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;
+    background:var(--accent-soft);color:var(--accent);font-weight:600;letter-spacing:.04em;
+  }
+  .badge.warn{background:var(--warn-soft);color:var(--warn);}
+  .badge.ok{background:var(--ok-soft);color:var(--ok);}
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:236px 1fr;gap:52px;align-items:start;}
+  nav.toc{
+    position:sticky;top:24px;font-size:13px;line-height:1.6;
+    border-left:2px solid var(--line);padding-left:0;
+  }
+  nav.toc .toc-title{
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-3);padding-left:16px;margin-bottom:14px;font-weight:600;
+  }
+  nav.toc a{
+    display:block;padding:6px 0 6px 16px;color:var(--ink-2);text-decoration:none;
+    border-left:2px solid transparent;margin-left:-2px;transition:.15s;
+  }
+  nav.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+  nav.toc a .n{color:var(--ink-3);font-family:var(--mono);font-size:11px;margin-right:7px;}
+  main{min-width:0;}
+  /* ---------- sections ---------- */
+  section{margin-bottom:64px;scroll-margin-top:24px;}
+  h2{
+    font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:700;letter-spacing:-.01em;
+    padding-bottom:14px;border-bottom:1px solid var(--line);
+  }
+  h2 .num{
+    font-family:var(--mono);font-size:13px;color:var(--accent);
+    margin-right:12px;font-weight:600;vertical-align:2px;
+  }
+  h2 .en{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-top:6px;}
+  h3{font-size:18px;margin:36px 0 12px;font-weight:650;letter-spacing:-.005em;}
+  h3::before{
+    content:"";display:inline-block;width:6px;height:6px;background:var(--accent);
+    border-radius:1px;margin-right:10px;vertical-align:3px;
+  }
+  h4{font-size:15px;margin:22px 0 8px;font-weight:650;color:var(--ink-2);}
+  p{margin:0 0 14px;color:var(--ink-2);}
+  p strong,li strong{color:var(--ink);font-weight:650;}
+  ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+  li{margin-bottom:7px;}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(91,63,168,.25);}
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;margin:18px 0 22px;border:1px solid var(--line);border-radius:6px;background:var(--paper);}
+  table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.65;}
+  th{
+    text-align:left;padding:11px 14px;background:#faf9f7;font-weight:650;color:var(--ink);
+    border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px;
+  }
+  td{padding:10px 14px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fcfbfa;}
+  td.num,th.num{font-family:var(--mono);font-size:12.5px;white-space:nowrap;}
+  .pos{color:#b3261e;font-weight:600;}   /* 中式：涨/正向为红 */
+  .neg{color:#1f6b4f;font-weight:600;}
+  /* ---------- callouts ---------- */
+  .callout{
+    background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--accent);
+    padding:18px 22px;margin:20px 0;border-radius:0 6px 6px 0;font-size:14px;
+  }
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft);}
+  .callout.ok{border-left-color:var(--ok);background:var(--ok-soft);}
+  .callout .label{
+    display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:8px;
+  }
+  .callout.warn .label{color:var(--warn);}
+  .callout.ok .label{color:var(--ok);}
+  .callout p:last-child{margin-bottom:0;}
+  /* ---------- verdict cards ---------- */
+  .verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 8px;}
+  .vc{
+    background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:20px 20px 16px;
+  }
+  .vc .idx{
+    font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.1em;
+  }
+  .vc h4{margin:6px 0 8px;font-size:15px;color:var(--ink);}
+  .vc p{font-size:13.5px;margin:0;line-height:1.75;}
+  /* ---------- figure ---------- */
+  figure{margin:26px 0 30px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:22px 20px 14px;}
+  figure svg{display:block;width:100%;height:auto;}
+  figcaption{
+    font-size:12.5px;color:var(--ink-3);margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2);line-height:1.6;
+  }
+  figcaption b{color:var(--ink-2);font-weight:650;}
+  /* ---------- code block ---------- */
+  pre{
+    background:#1f1d1b;color:#e8e4de;padding:18px 20px;border-radius:6px;overflow-x:auto;
+    font-family:var(--mono);font-size:12px;line-height:1.75;margin:18px 0;
+  }
+  code{font-family:var(--mono);font-size:.92em;background:#f0ede8;padding:1.5px 5px;border-radius:3px;color:#4a3b6b;}
+  pre code{background:none;padding:0;color:inherit;}
+  /* ---------- misc ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 26px;}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:16px 16px 13px;}
+  .stat .v{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.2;}
+  .stat .v small{font-size:12px;color:var(--ink-3);font-weight:400;margin-left:3px;}
+  .stat .k{font-size:11.5px;color:var(--ink-3);margin-top:6px;letter-spacing:.02em;}
+  .tag{
+    display:inline-block;font-size:11px;padding:2px 8px;border-radius:3px;
+    background:#f0ede8;color:var(--ink-2);margin:0 4px 4px 0;font-family:var(--mono);
+  }
+  .tag.a{background:var(--accent-soft);color:var(--accent);}
+  .tag.w{background:var(--warn-soft);color:var(--warn);}
+  .tag.o{background:var(--ok-soft);color:var(--ok);}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+  .foot{
+    border-top:1px solid var(--line);padding-top:24px;font-size:12.5px;color:var(--ink-3);line-height:1.8;
+  }
+  .foot b{color:var(--ink-2);}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:0;}
+    nav.toc{position:static;border-left:none;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:34px;display:flex;flex-wrap:wrap;gap:0 4px;}
+    nav.toc .toc-title{width:100%;padding-left:0;}
+    nav.toc a{border-left:none;padding:4px 8px;margin:0;font-size:12.5px;}
+    nav.toc a .n{display:none;}
+    h1{font-size:30px;}
+    .verdicts,.grid2{grid-template-columns:1fr;}
+    .stat-row{grid-template-columns:1fr 1fr;}
+    header.hero{padding:40px 0 32px;}
+  }
+  @media print{
+    body{background:#fff;font-size:11pt;}
+    .wrap{max-width:none;padding:0;}
+    header.hero{padding:0 0 24px;margin-bottom:24px;}
+    .layout{display:block;}
+    nav.toc{display:none;}
+    section{break-inside:auto;margin-bottom:28px;}
+    h2{break-after:avoid;}
+    h3,h4{break-after:avoid;}
+    figure,.callout{break-inside:avoid;}
+    table{break-inside:auto;}
+    .tw{break-inside:auto;}
+    tr{break-inside:avoid;}
+    thead{display:table-header-group;}
+    .verdicts{grid-template-columns:1fr 1fr;break-inside:auto;}
+    .vc{break-inside:avoid;}
+    .stat-row{grid-template-columns:repeat(4,1fr);}
+    .grid2{grid-template-columns:1fr 1fr;}
+    figure svg{max-height:none;}
+    figure svg{max-height:88vh;}
+    .tw{overflow:visible;}
+    table{font-size:8.8pt;}
+    th,td{padding:6px 8px;}
+    td:first-child{min-width:76px;}
+    .verdicts{grid-template-columns:1fr 1fr;}
+    a{color:inherit;border:none;text-decoration:none;}
+    @page{margin:16mm 14mm;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Exchange Research · No.01</div>
+    <h1>CoinW（币赢）交易所研究报告
+      <small>合约驱动型离岸二线所：规模、产品、技术与合规的完整拆解</small>
+    </h1>
+    <div class="meta">
+      <span><b>数据截止</b>　2026-12-01</span>
+      <span><b>研究范围</b>　历史 / 规模 / 产品 / 技术 / 业务 / 营销 / 合规</span>
+      <span><b>方法</b>　官方文档 + 第三方数据 + 监管公开信息交叉验证</span>
+      <span><b>版本</b>　v1.0</span>
+    </div>
+    <div style="margin-top:20px;">
+      <span class="badge">合约榜 CoinGecko 第 3</span>
+      <span class="badge">现货榜 16–25</span>
+      <span class="badge ok">CER.live AAA</span>
+      <span class="badge warn">无主流牌照</span>
+      <span class="badge warn">台湾案一审 22 年</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc">
+  <div class="toc-title">目录</div>
+  <a href="#s0"><span class="n">00</span>一页结论</a>
+  <a href="#s1"><span class="n">01</span>基础档案</a>
+  <a href="#s2"><span class="n">02</span>历史沿革</a>
+  <a href="#s3"><span class="n">03</span>规模与市场地位</a>
+  <a href="#s4"><span class="n">04</span>产品体系</a>
+  <a href="#s5"><span class="n">05</span>技术特点</a>
+  <a href="#s6"><span class="n">06</span>商业模式与收入</a>
+  <a href="#s7"><span class="n">07</span>营销与品牌</a>
+  <a href="#s8"><span class="n">08</span>合规与风险</a>
+  <a href="#s9"><span class="n">09</span>竞争定位</a>
+  <a href="#s10"><span class="n">10</span>可借鉴与教训</a>
+  <a href="#s11"><span class="n">11</span>情景推演</a>
+  <a href="#s12"><span class="n">12</span>附录</a>
+</nav>
+
+<main>
+
+<!-- ============ 0 ============ -->
+<section id="s0">
+  <h2><span class="num">00</span>一页结论<span class="en">Executive Summary</span></h2>
+
+  <p>CoinW 不是"小币安"，也不是"下一个 MEXC"。它是一家<strong>把合约做成主引擎、把营销做成增长杠杆、把合规风险外包给离岸结构</strong>的二线交易所。理解它，关键不是看它说自己有多大，而是看它的<strong>交易量结构、收入模型和监管处境</strong>三件事如何互相咬合。</p>
+
+  <div class="stat-row">
+    <div class="stat"><div class="v">6.2<small>亿美元</small></div><div class="k">现货 24h（CoinGecko）</div></div>
+    <div class="stat"><div class="v">241<small>亿美元</small></div><div class="k">合约 24h（CoinGecko 榜）</div></div>
+    <div class="stat"><div class="v">38.6<small>: 1</small></div><div class="k">合约 / 现货比（头部 3–8:1）</div></div>
+    <div class="stat"><div class="v">1.09<small>%</small></div><div class="k">全球现货份额（环比 −0.38pp）</div></div>
+  </div>
+
+  <div class="verdicts">
+    <div class="vc">
+      <div class="idx">判断 01</div>
+      <h4>合约专门店，不是综合大所</h4>
+      <p>现货日成交 6 亿美元量级、全球 16–25 名；合约日成交 241 亿美元、未平仓 108 亿美元，CoinGecko 衍生品榜第 3。合约/现货 38:1，远高于头部的 3–8:1，说明用户入金即开合约，现货只是配套。</p>
+    </div>
+    <div class="vc">
+      <div class="idx">判断 02</div>
+      <h4>增长靠运营速度与品牌投放</h4>
+      <p>一年内上线 GemW、DeriW、PropW 三条独立产品线，签下莫德里奇与麦格雷戈，把美股/黄金/原油做成 USDT 永续塞进同一账户。产品齐全但不领先，稀缺的是执行速度与投放效率。</p>
+    </div>
+    <div class="vc">
+      <div class="idx">判断 03</div>
+      <h4>官方数据不可用，第三方要打折</h4>
+      <p>官方口径 12 个月内从"日交易 50 亿 / 用户 1000 万"变成"300 亿 / 2000 万"，而第三方监测的现货量并未同步增长。CoinPaprika 给其交易量信心值仅 24%，估算报告量是实际量的 7 倍。</p>
+    </div>
+    <div class="vc">
+      <div class="idx">判断 04</div>
+      <h4>合规已进入多国执法阶段</h4>
+      <p>塞舌尔注册 + 迪拜总部，但无 MiCA、无香港 VASP、无韩国 FIU 申报。2026 年连续遭香港退出（7-30）、韩国封网（10-13）、土耳其禁令；台湾区负责人因洗钱一审被判 22 年。</p>
+    </div>
+    <div class="vc">
+      <div class="idx">判断 05</div>
+      <h4>技术是合格跟随者</h4>
+      <p>微秒级撮合、分布式集群、CLOB+AMM 路由、三层钱包 + MPC + HSM、月度默克尔树 PoR，都是行业标准动作且缺第三方基准。原创性在 DeriW（Rollup 零 Gas 永续）与"反向跟单"。</p>
+    </div>
+    <div class="vc">
+      <div class="idx">判断 06</div>
+      <h4>代币路径是明确的反面教材</h4>
+      <p>CWT 九年仅 2500 万枚、无真实消耗场景，从 1.32 美元跌到退市前 0.08（−94%），一年 −99.8%，2026-07 停用退市，迁移为 2 亿枚的 CWC。小供应 + 无 utility = 无法形成价格支撑。</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="label">一句话总结</span>
+    <p>执行力强、营销凶猛、技术够用、合规薄弱。它的<strong>运营层</strong>（合约保险、反向跟单、节奏化理财、区域体育 IP）值得中国出海交易所认真抄；它的<strong>合规路径</strong>与<strong>代币路径</strong>是必须避开的坑。</p>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <h2><span class="num">01</span>基础档案<span class="en">Fact Sheet</span></h2>
+
+  <div class="tw"><table>
+    <thead><tr><th style="width:130px">项目</th><th>内容</th><th style="width:190px">口径 / 可信度</th></tr></thead>
+    <tbody>
+      <tr><td>中文名</td><td>币赢</td><td>官方</td></tr>
+      <tr><td>成立时间</td><td>2017 年（2026-09-28 为九周年）</td><td>官方</td></tr>
+      <tr><td>注册主体</td><td>塞舌尔</td><td class="neg">官网自称；塞舌尔 FSA VASP 名单查不到，存疑</td></tr>
+      <tr><td>总部</td><td>阿联酋迪拜</td><td>官方 / CertiK；CMC 标注"中国"，互相矛盾</td></tr>
+      <tr><td>创始人</td><td>Gary Bai（白明国 / Mingguo Bai）；RootData 记作 "Nan Gary"</td><td class="neg">姓名有三种写法，不完整</td></tr>
+      <tr><td>CEO</td><td>早期对外为 Gary；2026 年公开信署名 "Wade"</td><td>存在交接或化名</td></tr>
+      <tr><td>核心高管</td><td>CSO Nassar Al Achkar；CCO Yoka Zhou；首席安全官 Michael Liu</td><td>官方采访</td></tr>
+      <tr><td>团队规模</td><td>官方 1000+ 人 / 30 国；LinkedIn 325；Revelio Labs 369（2026）</td><td class="neg">三种口径差 3 倍</td></tr>
+      <tr><td>融资</td><td>2018 年获澳大利亚 Legend Group 战略投资（金额未披露）</td><td>官方里程碑</td></tr>
+      <tr><td>用户数</td><td>2000 万+（2026-09）／1500 万（2025-10）／1000 万（2025 PR 模板）</td><td class="neg">自相矛盾</td></tr>
+      <tr><td>币种 / 交易对</td><td>官方 1000+；CoinGecko 589 币 726 对；CoinPaprika 271 资产 286 市场</td><td class="neg">差异 2–4 倍</td></tr>
+      <tr><td>平台币</td><td>CWT（ERC-20，2500 万枚）→ 2026-07-21 退市 → CWC（2 亿枚）</td><td>官方公告</td></tr>
+      <tr><td>现货费率</td><td class="num">Maker 0.10% / Taker 0.10%（VIP9 最低 0.02% / 0.03%）</td><td>官方费率页</td></tr>
+      <tr><td>合约费率</td><td class="num">Maker 0.02% / Taker 0.06%（U 本位永续）</td><td>官方费率页（2026-08 核对）</td></tr>
+      <tr><td>最高杠杆</td><td class="num">加密 200x；TradFi 25–50x</td><td>第三方 / 官方公告</td></tr>
+      <tr><td>主要资质</td><td>美国 MSB、加拿大 MSB、澳洲 MSB（均为反洗钱登记）；ISO/IEC 27001:2022</td><td class="neg">MSB ≠ 交易所牌照</td></tr>
+      <tr><td>受限地区</td><td>美国、加拿大、新加坡、中国香港、朝鲜、伊朗等</td><td>官方免责声明</td></tr>
+      <tr><td>安全评级</td><td>CER.live AAA（90 分）；CoinGecko Trust 8–9/10；WikiBit 6.89/10；CWR 5.6/10</td><td class="neg">评级机构分歧极大</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn">
+    <span class="label">身份透明度</span>
+    <p>成立九年、自称 2000 万用户的平台，创始人全名仍有三种写法，注册地（塞舌尔）、成立地（迪拜）、CMC 标注总部（中国）三处不一致。这不是"低调"，而是<strong>刻意的主体模糊</strong>——对离岸所是常规操作，对机构合作方是硬伤。</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <h2><span class="num">02</span>历史沿革：四个阶段<span class="en">History · 2017–2026</span></h2>
+
+  <figure>
+    <svg viewBox="0 0 1000 300" role="img" aria-label="CoinW 发展时间线 2017 至 2026">
+      <defs>
+        <marker id="arw" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#c9c3ba"/>
+        </marker>
+      </defs>
+      <line x1="50" y1="150" x2="955" y2="150" stroke="#d8d3cb" stroke-width="2" marker-end="url(#arw)"/>
+
+      <!-- nodes -->
+      <g font-family="-apple-system,PingFang SC,sans-serif">
+        <!-- 2017 -->
+        <circle cx="90" cy="150" r="6" fill="#5b3fa8"/>
+        <text x="90" y="180" font-size="13" font-weight="700" fill="#1c1b1a" text-anchor="middle">2017</text>
+        <text x="90" y="120" font-size="12" fill="#4a4744" text-anchor="middle">成立</text>
+        <line x1="90" y1="140" x2="90" y2="128" stroke="#c9c3ba"/>
+        <!-- 2019 -->
+        <circle cx="200" cy="150" r="6" fill="#5b3fa8"/>
+        <text x="200" y="180" font-size="13" font-weight="700" fill="#1c1b1a" text-anchor="middle">2019</text>
+        <text x="200" y="112" font-size="12" fill="#4a4744" text-anchor="middle">2.0 撮合引擎</text>
+        <text x="200" y="96" font-size="11" fill="#7a7570" text-anchor="middle">USDT 永续上线</text>
+        <line x1="200" y1="140" x2="200" y2="120" stroke="#c9c3ba"/>
+        <!-- 2021 -->
+        <circle cx="320" cy="150" r="6" fill="#5b3fa8"/>
+        <text x="320" y="180" font-size="13" font-weight="700" fill="#1c1b1a" text-anchor="middle">2021</text>
+        <text x="320" y="196" font-size="11" fill="#7a7570" text-anchor="middle">合约放量</text>
+        <line x1="320" y1="160" x2="320" y2="184" stroke="#c9c3ba"/>
+        <!-- 2022 -->
+        <circle cx="420" cy="150" r="6" fill="#5b3fa8"/>
+        <text x="420" y="180" font-size="13" font-weight="700" fill="#1c1b1a" text-anchor="middle">2022</text>
+        <text x="420" y="112" font-size="12" fill="#4a4744" text-anchor="middle">全球化 + 东亚杯</text>
+        <line x1="420" y1="140" x2="420" y2="120" stroke="#c9c3ba"/>
+        <!-- 2023 -->
+        <circle cx="520" cy="150" r="6" fill="#5b3fa8"/>
+        <text x="520" y="180" font-size="13" font-weight="700" fill="#1c1b1a" text-anchor="middle">2023</text>
+        <text x="520" y="196" font-size="11" fill="#7a7570" text-anchor="middle">系统大升级 · 皮尔洛</text>
+        <line x1="520" y1="160" x2="520" y2="184" stroke="#c9c3ba"/>
+        <!-- 2025 -->
+        <circle cx="650" cy="150" r="8" fill="#5b3fa8"/>
+        <text x="650" y="180" font-size="13" font-weight="700" fill="#1c1b1a" text-anchor="middle">2025</text>
+        <text x="650" y="112" font-size="12" fill="#4a4744" text-anchor="middle">全栈升级</text>
+        <text x="650" y="96" font-size="11" fill="#7a7570" text-anchor="middle">GemW / DeriW / PropW</text>
+        <line x1="650" y1="140" x2="650" y2="120" stroke="#c9c3ba"/>
+        <!-- 2026 -->
+        <circle cx="800" cy="150" r="9" fill="#a8431f"/>
+        <text x="800" y="180" font-size="13" font-weight="700" fill="#1c1b1a" text-anchor="middle">2026</text>
+        <text x="800" y="196" font-size="11" fill="#a8431f" text-anchor="middle">TradFi · CWC · 合规收缩</text>
+        <text x="800" y="112" font-size="12" fill="#a8431f" text-anchor="middle">莫德里奇 / 麦格雷戈</text>
+        <line x1="800" y1="160" x2="800" y2="184" stroke="#c9c3ba"/>
+        <line x1="800" y1="140" x2="800" y2="120" stroke="#c9c3ba"/>
+        <!-- 2026 H2 -->
+        <circle cx="920" cy="150" r="6" fill="#a8431f"/>
+        <text x="920" y="180" font-size="12" fill="#4a4744" text-anchor="middle">九周年</text>
+      </g>
+
+      <!-- phase bands -->
+      <g font-family="-apple-system,PingFang SC,sans-serif" font-size="11">
+        <rect x="60" y="236" width="160" height="22" rx="3" fill="#f0ecf8"/>
+        <text x="140" y="251" fill="#5b3fa8" text-anchor="middle">一、现货期</text>
+        <rect x="230" y="236" width="180" height="22" rx="3" fill="#f0ecf8"/>
+        <text x="320" y="251" fill="#5b3fa8" text-anchor="middle">二、合约期</text>
+        <rect x="420" y="236" width="170" height="22" rx="3" fill="#f0ecf8"/>
+        <text x="505" y="251" fill="#5b3fa8" text-anchor="middle">三、全球化期</text>
+        <rect x="600" y="236" width="320" height="22" rx="3" fill="#f0ecf8"/>
+        <text x="760" y="251" fill="#5b3fa8" text-anchor="middle">四、生态期</text>
+      </g>
+      <text x="60" y="40" font-size="13" font-weight="700" fill="#1c1b1a" font-family="-apple-system,PingFang SC,sans-serif">从现货所到「加密超级应用」：四次战略转向</text>
+    </svg>
+    <figcaption><b>图 1</b>　CoinW 发展时间线与四个战略阶段。2026 年的关键变化是"资产扩张"（TradFi）与"合规收缩"（香港退出、韩国封网）同时发生。</figcaption>
+  </figure>
+
+  <h3>2.1 阶段主题与结果</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:110px">阶段</th><th>战略主题</th><th>关键动作</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>一、现货期<br>2017–2019</td><td>活下来、拿入场券</td><td>上线现货；2018 拿 Legend Group 投资；2019 发 CWT、更名</td><td>进入二线梯队</td></tr>
+      <tr><td>二、合约期<br>2019–2022</td><td>找差异化赛道</td><td>USDT 永续、CoinW 2.0 引擎（微秒级）、Earn 理财线</td><td>合约成为主收入</td></tr>
+      <tr><td>三、全球化期<br>2022–2024</td><td>用营销换市场</td><td>东亚杯、Globe Soccer、皮尔洛、西甲台澳、区域运营中心</td><td>新兴市场渗透</td></tr>
+      <tr><td>四、生态期<br>2025–2026</td><td>从"所"到"超级应用"</td><td>GemW / DeriW / PropW、TradFi、CWC、Agentic 叙事</td><td>叙事升级，合规承压</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><strong>阶段演进的真实驱动力不是产品，而是流量成本。</strong>2021 年后主流买量渠道（Google / Meta / ASA）成本持续上升、合规门槛抬高，CoinW 选择两条替代路径：① 用体育 IP 换品牌信任（比买量便宜且可复用）；② 自建流量池（跟单、理财、PropW 挑战赛、链上 Meme）。这是二线所的标准生存策略，CoinW 只是执行得更彻底。</p>
+
+  <h3>2.2 关键节点补充</h3>
+  <ul>
+    <li><strong>2023-06-04 系统升级</strong>：撮合速度 +20x、TPS +10x、延迟 −10x，同时开放券商机构合约 API。这是它从"能用"到"敢承接专业资金"的分水岭。</li>
+    <li><strong>2025-05 合约保障金计划</strong>：行业首个"爆仓补贴"，月池 50 万 USDT，单用户上限 500 USDT。四期后累计覆盖 3 万人，2025-12 已达 11.6 万交易者、33 亿 USDT 仓位。</li>
+    <li><strong>2025-08 全栈升级</strong>：GemW、DeriW、PropW 三条独立产品线同时亮相，DeriW 主网上线。这是它第一次讲"生态"而不是"交易所"。</li>
+    <li><strong>2026-06 TradFi</strong>：美股、黄金、原油、大宗商品以 USDT 永续形式 7×24 交易，最高 50x。绕开券商牌照的关键一步。</li>
+    <li><strong>2026-07 CWC</strong>：CWT 停用退市，2 亿枚新币，季度净利润回购销毁，绑定 AI 服务与会员权益。</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <h2><span class="num">03</span>规模与市场地位<span class="en">Scale &amp; Market Position</span></h2>
+
+  <h3>3.1 官方口径 vs 第三方口径</h3>
+  <div class="tw"><table>
+    <thead><tr><th>指标</th><th>官方口径</th><th>第三方口径</th><th>差异</th><th>采信建议</th></tr></thead>
+    <tbody>
+      <tr><td>日交易量（总）</td><td class="num">300 亿美元（2026 官网）</td><td>—</td><td>—</td><td class="neg">不可用</td></tr>
+      <tr><td>日交易量（历史）</td><td class="num">50 亿美元（2025-10）</td><td>—</td><td>6x</td><td class="neg">不可用</td></tr>
+      <tr><td>现货 24h</td><td>—</td><td class="num">6.24 亿（CoinGecko）／5.62 亿（CoinPaprika 调整后 7 日均）</td><td>—</td><td class="pos">采信</td></tr>
+      <tr><td>合约 24h</td><td>—</td><td class="num">241 亿美元（CoinGecko 衍生品榜）</td><td>—</td><td>采信但打折</td></tr>
+      <tr><td>未平仓 OI</td><td>—</td><td class="num">108 亿美元</td><td>—</td><td>采信但打折</td></tr>
+      <tr><td>现货排名</td><td>—</td><td class="num">16（ExchangeRank）／25（CoinPaprika 调整后）</td><td>—</td><td class="pos">采信</td></tr>
+      <tr><td>合约排名</td><td>第 3（CoinGecko）</td><td class="num">第 3（按 OI）</td><td>一致</td><td class="pos">采信</td></tr>
+      <tr><td>注册用户</td><td class="num">2000 万</td><td>—</td><td>—</td><td class="neg">无法核实</td></tr>
+      <tr><td>现货份额</td><td>—</td><td class="num">1.09%（环比 −0.38pp）</td><td>—</td><td class="pos">采信</td></tr>
+      <tr><td>交易量信心值</td><td>—</td><td class="num">24%（另一时点 7.46%–11.39%）</td><td>—</td><td class="neg">关键警示</td></tr>
+    </tbody>
+  </table></div>
+
+  <figure>
+    <svg viewBox="0 0 1000 356" role="img" aria-label="CoinW 各口径交易量对比条形图">
+      <text x="20" y="26" font-size="13" font-weight="700" fill="#1c1b1a" font-family="-apple-system,PingFang SC,sans-serif">同一家交易所，五个数字：口径差异达 50 倍</text>
+      <g font-family="-apple-system,PingFang SC,sans-serif" font-size="12">
+        <!-- scale: 0 to 30B over 620px => 20.67px per B -->
+        <!-- grid -->
+        <g stroke="#efebe5" stroke-width="1">
+          <line x1="250" y1="50" x2="250" y2="270"/>
+          <line x1="353" y1="50" x2="353" y2="270"/>
+          <line x1="457" y1="50" x2="457" y2="270"/>
+          <line x1="560" y1="50" x2="560" y2="270"/>
+          <line x1="663" y1="50" x2="663" y2="270"/>
+          <line x1="766" y1="50" x2="766" y2="270"/>
+          <line x1="870" y1="50" x2="870" y2="270"/>
+        </g>
+        <g fill="#9a948d" font-size="10" text-anchor="middle">
+          <text x="250" y="288">0</text><text x="353" y="288">5</text><text x="457" y="288">10</text>
+          <text x="560" y="288">15</text><text x="663" y="288">20</text><text x="766" y="288">25</text><text x="870" y="288">30 十亿美元</text>
+        </g>
+
+        <!-- official 2026: 30B -->
+        <text x="240" y="72" text-anchor="end" fill="#1c1b1a" font-weight="600">官方 2026 口径</text>
+        <rect x="250" y="58" width="620" height="20" fill="#a8431f" opacity="0.85"/>
+        <text x="880" y="73" fill="#a8431f" font-weight="700" font-size="12">30B</text>
+
+        <!-- coingecko derivatives 24.1 -->
+        <text x="240" y="112" text-anchor="end" fill="#1c1b1a" font-weight="600">CoinGecko 合约</text>
+        <rect x="250" y="98" width="498" height="20" fill="#5b3fa8" opacity="0.85"/>
+        <text x="758" y="113" fill="#5b3fa8" font-weight="700">24.1B</text>
+
+        <!-- official 2025: 5B -->
+        <text x="240" y="152" text-anchor="end" fill="#1c1b1a" font-weight="600">官方 2025 口径</text>
+        <rect x="250" y="138" width="103" height="20" fill="#a8431f" opacity="0.55"/>
+        <text x="363" y="153" fill="#a8431f" font-weight="700">5.0B</text>
+
+        <!-- coingecko spot 0.624 -->
+        <text x="240" y="192" text-anchor="end" fill="#1c1b1a" font-weight="600">CoinGecko 现货</text>
+        <rect x="250" y="178" width="13" height="20" fill="#5b3fa8"/>
+        <text x="273" y="193" fill="#5b3fa8" font-weight="700">0.62B</text>
+
+        <!-- coinpaprika 0.562 -->
+        <text x="240" y="232" text-anchor="end" fill="#1c1b1a" font-weight="600">CoinPaprika 调整后</text>
+        <rect x="250" y="218" width="12" height="20" fill="#7a7570"/>
+        <text x="272" y="233" fill="#7a7570" font-weight="700">0.56B</text>
+
+        <!-- coinpaprika estimate 0.184 -->
+        <text x="240" y="262" text-anchor="end" fill="#1c1b1a" font-weight="600">CoinPaprika 估算实际</text>
+        <rect x="250" y="248" width="4" height="14" fill="#b9b3aa"/>
+        <text x="264" y="261" fill="#7a7570" font-weight="700" font-size="11.5">0.18B</text>
+      </g>
+      <g font-size="11" font-family="-apple-system,PingFang SC,sans-serif">
+        <rect x="250" y="300" width="10" height="10" fill="#a8431f"/>
+        <text x="266" y="309" fill="#7a7570">官方口径</text>
+        <rect x="336" y="300" width="10" height="10" fill="#5b3fa8"/>
+        <text x="352" y="309" fill="#7a7570">第三方 CEX 口径</text>
+        <rect x="472" y="300" width="10" height="10" fill="#7a7570"/>
+        <text x="488" y="309" fill="#7a7570">第三方调整 / 估算口径</text>
+      </g>
+      <text x="250" y="336" font-size="11" fill="#9a948d" font-family="-apple-system,PingFang SC,sans-serif">注：CoinPaprika 估算值为其"报告量 13 亿 vs 实际 1.84 亿"时点的口径，仅用于展示量级差异。</text>
+    </svg>
+    <figcaption><b>图 2</b>　CoinW 各口径交易量对比。官方口径与第三方现货口径相差约 50 倍；即便相对"友好"的 CoinGecko 合约口径，也仅为官方总口径的 80%。</figcaption>
+  </figure>
+
+  <h3>3.2 38:1 的合约/现货比说明什么</h3>
+  <p>CoinW 合约 241 亿 / 现货 6.24 亿 ≈ <strong>38.6 : 1</strong>；币安约 3–5:1，OKX 约 4–6:1，Bybit 约 8–10:1，同类二线合约所（MEXC、WEEX、Bitmart）约 20–40:1。三种解释并存，且可能同时成立：</p>
+  <ol>
+    <li><strong>真实零售结构</strong>：用户入金即开合约，几乎不做现货配置。与其跟单、策略、保障金产品高度吻合。</li>
+    <li><strong>做市返佣驱动</strong>：合约 maker 返佣（−0.005% ~ −0.01%）是刷量最经济的路径；现货刷量要真实承担价差，成本高得多。</li>
+    <li><strong>口径差异</strong>：CoinGecko 衍生品榜以 OI 为主要排序依据，OI 含双边挂单与组合保证金，天然比成交量"显大"。</li>
+  </ol>
+  <div class="callout">
+    <span class="label">估算建议</span>
+    <p>CoinW 的合约量中真实零售占比可能高于纯刷量所（它有真实的跟单/策略用户群），但 <strong>108 亿美元 OI 排在 Gate、MEXC、Bitget、OKX 之前</strong>，与其品牌与流动性体感不符。建议按 CoinGecko 合约量的 <strong>30%–50%</strong> 作为真实量级，即日真实合约成交 70–120 亿美元。</p>
+  </div>
+
+  <h3>3.3 用户增长的真实曲线</h3>
+  <div class="tw"><table>
+    <thead><tr><th>时间</th><th class="num">官方用户数</th><th class="num">同期现货量</th><th>一致性判断</th></tr></thead>
+    <tbody>
+      <tr><td>2025-08（8 周年前）</td><td class="num">1500 万</td><td class="num">~11 亿美元/日</td><td>基准</td></tr>
+      <tr><td>2025-10（8 周年）</td><td class="num">2000 万 / 1000 万（PR 模板）</td><td class="num">~11 亿美元/日</td><td class="neg">矛盾</td></tr>
+      <tr><td>2026-03</td><td class="num">1500 万（第三方整理）</td><td class="num">12–50 亿美元/日（区间）</td><td>回退</td></tr>
+      <tr><td>2026-09（9 周年）</td><td class="num">2000 万</td><td class="num">6.2 亿美元/日</td><td class="neg">用户翻倍、现货腰斩</td></tr>
+    </tbody>
+  </table></div>
+  <p>注册用户数是被营销节点驱动的"叙事指标"，与真实活跃无关。要看真实增长，应看 <strong>CoinGecko 现货份额（1.09%，环比下降）</strong>与 App 下载排名，而不是注册数。</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <h2><span class="num">04</span>产品体系<span class="en">Product Matrix</span></h2>
+
+  <figure>
+    <svg viewBox="0 0 1000 400" role="img" aria-label="CoinW 产品生态结构图">
+      <g font-family="-apple-system,PingFang SC,sans-serif">
+        <!-- unified account bar -->
+        <rect x="60" y="30" width="880" height="46" rx="6" fill="#f0ecf8" stroke="#d9d0ee"/>
+        <text x="500" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#5b3fa8">统一账户 · 统一策略引擎 · 统一保证金与风控口径</text>
+
+        <!-- connectors -->
+        <g stroke="#d9d0ee" stroke-width="1.5">
+          <line x1="200" y1="76" x2="200" y2="110"/>
+          <line x1="420" y1="76" x2="420" y2="110"/>
+          <line x1="640" y1="76" x2="640" y2="110"/>
+          <line x1="860" y1="76" x2="860" y2="110"/>
+        </g>
+
+        <!-- four columns -->
+        <g>
+          <rect x="70" y="110" width="260" height="186" rx="8" fill="#ffffff" stroke="#e3dfd9"/>
+          <text x="90" y="138" font-size="14" font-weight="700" fill="#1c1b1a">CoinW 主站（CEX）</text>
+          <text x="90" y="160" font-size="11.5" fill="#7a7570">核心入口 · 主要收入</text>
+          <g font-size="11.5" fill="#4a4744">
+            <text x="90" y="186">现货 · 0.10%/0.10%</text>
+            <text x="90" y="208">U 本位永续 · 最高 200x</text>
+            <text x="90" y="230">杠杆 ETF 3x/4x/6x</text>
+            <text x="90" y="252">TradFi 永续 25–50x</text>
+            <text x="90" y="274">跟单 · 策略 · 理财 · 卡</text>
+          </g>
+        </g>
+
+        <g>
+          <rect x="350" y="110" width="200" height="186" rx="8" fill="#ffffff" stroke="#e3dfd9"/>
+          <text x="370" y="138" font-size="14" font-weight="700" fill="#1c1b1a">GemW</text>
+          <text x="370" y="160" font-size="11.5" fill="#7a7570">链上资产聚合</text>
+          <g font-size="11.5" fill="#4a4744">
+            <text x="370" y="186">免钱包 · 免 Gas</text>
+            <text x="370" y="208">输入合约地址即交易</text>
+            <text x="370" y="230">LENS 信号模型</text>
+            <text x="370" y="252">长尾 / Meme 资产</text>
+            <text x="370" y="274">0 费活动拉新</text>
+          </g>
+        </g>
+
+        <g>
+          <rect x="570" y="110" width="200" height="186" rx="8" fill="#ffffff" stroke="#e3dfd9"/>
+          <text x="590" y="138" font-size="14" font-weight="700" fill="#1c1b1a">DeriW</text>
+          <text x="590" y="160" font-size="11.5" fill="#7a7570">链上永续基础设施</text>
+          <g font-size="11.5" fill="#4a4744">
+            <text x="590" y="186">Rollup / Layer-3</text>
+            <text x="590" y="208">80,000 TPS</text>
+            <text x="590" y="230">零 Gas · 0.01% 费率</text>
+            <text x="590" y="252">链上透明撮合</text>
+            <text x="590" y="274">高收益 LP 池</text>
+          </g>
+        </g>
+
+        <g>
+          <rect x="790" y="110" width="150" height="186" rx="8" fill="#ffffff" stroke="#e3dfd9"/>
+          <text x="810" y="138" font-size="14" font-weight="700" fill="#1c1b1a">PropW</text>
+          <text x="810" y="160" font-size="11.5" fill="#7a7570">自营交易</text>
+          <g font-size="11.5" fill="#4a4744">
+            <text x="810" y="186">资金挑战</text>
+            <text x="810" y="208">最高 90% 分成</text>
+            <text x="810" y="230">50+ 国家</text>
+            <text x="810" y="252">~10 万用户</text>
+            <text x="810" y="274">8800 万配置</text>
+          </g>
+        </g>
+
+        <!-- token layer -->
+        <rect x="60" y="324" width="880" height="44" rx="6" fill="#1f1d1b"/>
+        <text x="500" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#e8e4de">CWC 代币层　手续费抵扣 · VIP 加速 · AI 服务准入 · 治理投票 · 季度回购销毁</text>
+
+        <g stroke="#c9c3ba" stroke-width="1.5" stroke-dasharray="3 3">
+          <line x1="200" y1="296" x2="200" y2="324"/>
+          <line x1="450" y1="296" x2="450" y2="324"/>
+          <line x1="670" y1="296" x2="670" y2="324"/>
+          <line x1="865" y1="296" x2="865" y2="324"/>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>图 3</b>　CoinW 产品生态：以 CEX 为入口，向外延伸链上聚合（GemW）、链上永续（DeriW）、自营交易（PropW），全部挂在同一账户与 CWC 效用层之下。这是 2025-09 "全栈升级"的核心结构。</figcaption>
+  </figure>
+
+  <h3>4.1 交易类产品</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:130px">产品</th><th>关键参数</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>现货</td><td class="num">0.10%/0.10%，9 级 VIP；Smart Market、条件单、跟踪止损、OCO、冰山</td><td>高级订单类型在二线所里较少见</td></tr>
+      <tr><td>U 本位永续</td><td class="num">166 个合约；最高 200x；0.02%/0.06%</td><td>主收入来源</td></tr>
+      <tr><td>杠杆 ETF</td><td class="num">3x / 4x / 6x；宣传"零爆仓风险"</td><td>本质是每日再平衡杠杆代币，有路径依赖损耗</td></tr>
+      <tr><td>TradFi 永续</td><td class="num">2026-06 上线；TSLA、CATL、BYD、LENOVO、JNJ、紫金、XAU、原油、纳指、杠杆 ETF；25–50x；7×24</td><td>绕开券商牌照的聪明做法；但标的是 CFD 性质永续，不是股票</td></tr>
+      <tr><td>股票代币</td><td>Stock Token（与 TradFi 永续并列）</td><td>叙事大于实际流动性</td></tr>
+      <tr><td>P2P</td><td>0 手续费、多支付方式</td><td>流动性差，实际可用性低</td></tr>
+      <tr><td>Quick Buy / OTC</td><td>法币快捷买币；机构大额 OTC；支持 34 种法币</td><td>新兴市场刚需</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>4.2 策略与跟单：真正的差异化区</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:150px">产品</th><th>机制</th><th>战略意图</th></tr></thead>
+    <tbody>
+      <tr><td>正向跟单</td><td>复制交易员现货/合约策略，最低 1 USDT 起跟</td><td>降低新手门槛，把"人"变成流量入口</td></tr>
+      <tr><td><strong>反向跟单</strong><br>2026 上半年</td><td>从 Hyperliquid 等链上衍生品抓取"胜率长期 &lt;50%、亏损模式高度一致"的地址，标记为"反向冥灯"；其开多你自动开空</td><td class="neg">全球首创的"反指"产品化；传播性极强，伦理与合规争议大</td></tr>
+      <tr><td>聪明钱跟单 3.0</td><td>链上巨鲸地址实时跟踪，无分润</td><td>用链上透明度替代 KOL 自报胜率</td></tr>
+      <tr><td>网格 / CTA / 马丁 / 拼盘 / 移动网格</td><td>参数化策略模板</td><td>覆盖震荡与趋势两种行情</td></tr>
+      <tr><td>Rocket Plan</td><td>新币上线前预设止盈（默认 100%）/止损（默认 50%）与单次投入 50 U；上线后自动买卖；48 小时未触发则强制了结</td><td>把"打新"标准化，减少上线时段人力与客诉</td></tr>
+      <tr><td>GPT-TradeAI / AI Trading Toolbox</td><td>AI 形态识别、策略建议；AI 代理执行的交易计入 VIP 交易量</td><td>2026 "Agentic 交易"叙事的落点</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn">
+    <span class="label">产品伦理</span>
+    <p>反向跟单把"别人的稳定亏损"做成可交易信号，并公开点名（麻吉大哥、James Wynn 等）。产品传播力极强，但存在两个问题：① 被点名者的隐私与名誉；② 在部分司法辖区可能被认定为"诱导交易"或"不当营销"。这是典型的<strong>增长优先于合规</strong>的产品决策。</p>
+  </div>
+
+  <h3>4.3 理财：CrazyEarn 的节奏设计</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:130px">产品</th><th>机制</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>CoinW Earn</td><td>活期 + 定期，BTC/ETH/稳定币</td><td>2020 年起，资管基本盘</td></tr>
+      <tr><td><strong>CrazyEarn</strong></td><td class="num">每周四 12:00 UTC 固定发售；50% APY + BTC 额外奖励；锁仓仅 3 天；1–10,000 USDT 额度</td><td>前四期"多百万美元额度几乎秒罄"，最近一期 1000+ 人、1 小时内售罄</td></tr>
+      <tr><td>Auto-Invest</td><td>定投（DCA）</td><td>标准配置</td></tr>
+      <tr><td>Launch X</td><td>打新平台：Lucky HODL、Launch Discount</td><td>上币变现通道</td></tr>
+      <tr><td>CWC Earn</td><td>2026-09 上线；存 BTC/USDT，以 CWC 计息</td><td>用理财给平台币制造买盘</td></tr>
+      <tr><td>Tether's Ark</td><td>2026-10 与 Tether 合作；USDT/XAUT 活期与定期（最长 180 天），收益以 XAUT 支付；单人上限 10 万 U，总额 500 万 U</td><td>稳定币 × 金本位叙事</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>CrazyEarn 是最值得研究的营销型产品</strong>：50% APY + 3 天锁仓 + 每周四固定 + 秒罄，同时解决四件事——获客（高 APY 是钩子）、留存（每周回来抢）、资金沉淀（形成习惯）、传播（"秒罄"是社交货币）。成本可控，因为单期额度有限。</p>
+
+  <h3>4.4 支付与卡片</h3>
+  <p><strong>CoinW Card</strong>：新加坡元（SGD）虚拟卡 + 实体卡。虚拟卡免费开通、无月费；实体卡最高 50% 开卡费折扣、单笔最高 2 万美元、全球 ATM 取现、可绑 Google Pay 与支付宝。设计要点是<strong>用"卡"把 USDT 变成消费场景</strong>，并用 VIP 等级绑定（等级越高卡费折扣越大，开卡费次月空投返还）——比单纯返佣更能提升留存。</p>
+
+  <h3>4.5 代币：从 CWT 到 CWC</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:110px">项目</th><th>CWT</th><th>CWC</th></tr></thead>
+    <tbody>
+      <tr><td>总供应</td><td class="num">2500 万枚（ERC-20）</td><td class="num">2 亿枚（不增发）</td></tr>
+      <tr><td>上线</td><td>2019-08-03（前身 COINS）</td><td>2026-07-21</td></tr>
+      <tr><td>历史高点</td><td class="num">1.32 美元（2025-09-05）</td><td>—</td></tr>
+      <tr><td>结局</td><td>2026-07-21 停止流通并退市；180 天内按停牌前月均价兑 USDT，或按 0.4 U（私募价 0.5 U 的 8 折）兑 CWC，单 UID 上限 1000 CWC</td><td>季度净利润一定比例回购销毁</td></tr>
+      <tr><td>效用</td><td>手续费折扣（后期取消）、子代币空投、回购销毁</td><td>手续费抵扣、VIP 加速、AI 服务准入、PRO/MAX 订阅、Rocket Plan/Earn 加成、治理投票、Agentic Trading Club 会员</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>三条教训</strong>：① 小供应量（2500 万枚）+ 无真实消耗场景 = 无法形成价格支撑，CWT 一年 −99.8%；② 迁移方案体面（按均价回购 + 折扣换新），但 1000 CWC 上限把绝大多数持有人排除在新叙事外；③ CWC 的"权益通行证 + 季度回购"方向正确，但<strong>能否成立取决于 AI 功能是否真的收费</strong>。</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <h2><span class="num">05</span>技术特点<span class="en">Technology</span></h2>
+
+  <figure>
+    <svg viewBox="0 0 1000 420" role="img" aria-label="CoinW 技术架构分层图">
+      <g font-family="-apple-system,PingFang SC,sans-serif">
+        <!-- layer 1 access -->
+        <rect x="70" y="24" width="860" height="58" rx="6" fill="#ffffff" stroke="#e3dfd9"/>
+        <text x="92" y="48" font-size="12.5" font-weight="700" fill="#5b3fa8">接入层</text>
+        <text x="92" y="68" font-size="11.5" fill="#4a4744">Web / App / OpenAPI（现货·合约·券商机构） / FIX 网关 / WebSocket 行情</text>
+
+        <!-- layer 2 account -->
+        <rect x="70" y="96" width="860" height="62" rx="6" fill="#ffffff" stroke="#e3dfd9"/>
+        <text x="92" y="120" font-size="12.5" font-weight="700" fill="#5b3fa8">账户与策略层</text>
+        <text x="92" y="140" font-size="11.5" fill="#4a4744">统一账户 · 跨产品保证金 · 统一策略引擎（跟单 / 网格 / CTA / Rocket Plan / AI Agent）</text>
+
+        <!-- layer 3 matching -->
+        <rect x="70" y="172" width="420" height="70" rx="6" fill="#f0ecf8" stroke="#d9d0ee"/>
+        <text x="92" y="196" font-size="12.5" font-weight="700" fill="#5b3fa8">撮合层（CEX）</text>
+        <text x="92" y="216" font-size="11.5" fill="#4a4744">分布式集群 · 内存订单簿 · 价格/时间优先</text>
+        <text x="92" y="234" font-size="11.5" fill="#4a4744">2019 微秒级 → 2023 提速 20x · 可用率 99.99%</text>
+
+        <rect x="510" y="172" width="420" height="70" rx="6" fill="#f0ecf8" stroke="#d9d0ee"/>
+        <text x="532" y="196" font-size="12.5" font-weight="700" fill="#5b3fa8">路由与流动性层</text>
+        <text x="532" y="216" font-size="11.5" fill="#4a4744">CLOB ↔ AMM 智能订单路由</text>
+        <text x="532" y="234" font-size="11.5" fill="#4a4744">指数价 / 标记价算法 · 分仓合仓</text>
+
+        <!-- layer 4 risk -->
+        <rect x="70" y="256" width="420" height="64" rx="6" fill="#ffffff" stroke="#e3dfd9"/>
+        <text x="92" y="280" font-size="12.5" font-weight="700" fill="#5b3fa8">风控层</text>
+        <text x="92" y="300" font-size="11.5" fill="#4a4744">自研实时风险引擎 · 强平 / 风险基金 / ADL</text>
+        <text x="92" y="316" font-size="11.5" fill="#4a4744">合约保险（月池 50 万 U，上限 500 U）</text>
+
+        <rect x="510" y="256" width="420" height="64" rx="6" fill="#ffffff" stroke="#e3dfd9"/>
+        <text x="532" y="280" font-size="12.5" font-weight="700" fill="#5b3fa8">资产层</text>
+        <text x="532" y="300" font-size="11.5" fill="#4a4744">冷 / 温 / 热三层钱包 · HSM · M-of-N 多签</text>
+        <text x="532" y="316" font-size="11.5" fill="#4a4744">自研 MPC · KMS · TEE · 月度默克尔树 PoR</text>
+
+        <!-- layer 5 chain -->
+        <rect x="70" y="334" width="860" height="56" rx="6" fill="#1f1d1b"/>
+        <text x="92" y="357" font-size="12.5" font-weight="700" fill="#e8e4de">链上基础设施</text>
+        <text x="92" y="377" font-size="11.5" fill="#b9b3aa">DeriW（Rollup · 80k TPS · 零 Gas · 0.01%） · GemW（链上聚合 · LENS） · 跨链充提</text>
+
+        <!-- side annotations -->
+        <g font-size="10.5" fill="#7a7570">
+          <text x="945" y="52" text-anchor="end">零信任 / MFA</text>
+          <text x="945" y="124" text-anchor="end">统一保证金</text>
+          <text x="945" y="284" text-anchor="end">7×24 SOC</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>图 4</b>　CoinW 技术架构分层。真正的难点在"账户与策略层"——把现货、合约、理财、链上钱包、PropW 挑战账户放进同一套保证金与风控口径，这是 2025-09 全栈升级的技术实质。</figcaption>
+  </figure>
+
+  <h3>5.1 撮合系统演进</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:110px">时间</th><th>动作</th><th>官方指标</th></tr></thead>
+    <tbody>
+      <tr><td>2019</td><td>CoinW 2.0 撮合引擎</td><td>"微秒级订单撮合"</td></tr>
+      <tr><td>2023-06</td><td>新一代撮合引擎全量升级</td><td class="num">撮合速度 +20x、TPS +10x、延迟 −10x；优化指数价与标记价算法；开放机构合约 API</td></tr>
+      <tr><td>2025</td><td>分布式集群撮合 + AI 智能订单路由</td><td class="num">峰值"每秒百万笔"；可用率 99.99%；CLOB 与 AMM 自动路由</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>技术评估</strong>："每秒百万笔"是营销口径。可比指标应是"单交易对撮合延迟 P99"与"峰值持续 TPS"，CoinW 从未公开，也无第三方压测。行业参照：头部所单交易对 P99 在 1–5 ms，持续 TPS 在 10 万–50 万量级；"百万笔/秒"通常是内存撮合的理论峰值（无落盘、无风控）。</p>
+  <p>真正的技术差异点是 <strong>CLOB + AMM 混合路由</strong>：把订单流在订单簿与 AMM 池之间分配，解决长尾币"没有做市商就没有深度"的问题。这与 dYdX/Hyperliquid 的纯订单簿路线不同，更接近 1inch/0x 的聚合思路。</p>
+
+  <h3>5.2 DeriW</h3>
+  <ul>
+    <li><strong>架构</strong>：Rollup（官方口径 "Layer-3"，即构建在 L2 之上的应用链）</li>
+    <li><strong>性能</strong>：80,000 TPS</li>
+    <li><strong>费用</strong>：用户侧零 Gas；协议费率 0.01%（万一）</li>
+    <li><strong>撮合</strong>：链上透明撮合（非链下撮合 + 链上结算）</li>
+    <li><strong>流动性</strong>：LP 池 + 高收益激励</li>
+  </ul>
+  <div class="callout warn">
+    <span class="label">三个疑点</span>
+    <p>① "零 Gas" 在 Rollup 架构下意味着排序器成本由协议承担，长期依赖代币补贴或 LP 抽成；② 8 万 TPS 若为链上撮合，需要极高状态吞吐，通常靠"应用链 + 中心化排序器"实现，此时"去中心化"主要是叙事；③ 万一分之费率低于绝大多数永续 DEX（dYdX 0.05%/0.1%、GMX 0.05%/0.07%），可持续性存疑。</p>
+  </div>
+
+  <h3>5.3 安全架构</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:110px">层次</th><th>措施</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>资产保管</td><td>冷 / 温 / 热三层钱包</td><td>绝大多数资产离线冷存</td></tr>
+      <tr><td>密钥管理</td><td>M-of-N 多签 + HSM + 自研 MPC + KMS + TEE</td><td>私钥生成/存储/使用全程离线；大额异动需多角色多层级审批</td></tr>
+      <tr><td>网络</td><td>零信任架构（Palo Alto Prisma）、SSO、MFA、IAM、职责分离</td><td>最小权限原则</td></tr>
+      <tr><td>风控</td><td>自研实时风险引擎；7×24 AI 监控账户异动、异常大额划转、异常挂单、市场操纵</td><td>事前预防—事中拦截—事后响应</td></tr>
+      <tr><td>运营</td><td>24h SOC + 内部红队 + 红蓝对抗演练</td><td>—</td></tr>
+      <tr><td>外部验证</td><td>CertiK 钱包审计、Hacken 渗透测试、HackenProof 悬赏</td><td>官方称 24 个月 200+ 漏洞负责任披露，重大问题平均 48 小时修复</td></tr>
+      <tr><td>认证</td><td class="num">ISO/IEC 27001:2022（2025-09-24 至 2028-09-23）；CER.live AAA（90 分）</td><td>可核查</td></tr>
+      <tr><td>透明性</td><td>月度默克尔树 PoR：SHA-256 叶节点；用户可自动验证，或从 GitHub 下载 <code>por-verify-*</code> 手动验证；公开默克尔根、总储备率、冷钱包地址</td><td>行业标准做法里做得较扎实的一档</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout">
+    <span class="label">PoR 的边界</span>
+    <p>默克尔树证明的是<strong>负债</strong>（平台欠用户多少），不是<strong>偿付能力</strong>（平台实际有没有那么多资产）。CoinW 公开了冷钱包地址，但没有持续、完整地公开全部热钱包清单，第三方无法做实时资金流监控。所以"100% 储备"只能作为参考，不能作为"不会挪用"的证据。</p>
+  </div>
+
+  <h3>5.4 AI / Agentic 布局</h3>
+  <p>2026 年的新叙事：GPT-TradeAI（AI 交易助手）、AI Trading Toolbox（形态工具）、Smart Money LENS（链上数据 + 社交情绪 + 项目解析）、AI 安全代理（代码安全、攻击面管理、告警分诊）、Agentic Trading Club（CWC 持有者权限，AI 代理执行的交易计入 VIP 交易量）。</p>
+  <p><strong>评价</strong>：方向判断正确（Agent 会成为交易主体），但目前更像"叙事占位"。真正的 Agent 基础设施需要低延迟 FIX/WebSocket、可编程风控、策略回测沙箱、Agent 身份与授权体系、按调用计费。CoinW 目前公开的只有"AI 工具 + 会员权益"，缺少开发者文档层面的证据。</p>
+
+  <h3>5.5 技术能力评分（主观）</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:150px">维度</th><th style="width:130px">评分</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>撮合性能</td><td>★★★☆☆</td><td>有两次明确升级，但无第三方基准</td></tr>
+      <tr><td>架构先进性</td><td>★★★★☆</td><td>统一账户 + 跨场景策略引擎 + CLOB/AMM 路由，思路领先于同体量所</td></tr>
+      <tr><td>安全工程</td><td>★★★★☆</td><td>三层钱包 + MPC + HSM + ISO27001 + AAA + 完整 PoR 工具链</td></tr>
+      <tr><td>链上能力</td><td>★★★☆☆</td><td>DeriW 有原创性，但可验证性不足</td></tr>
+      <tr><td>公开透明度</td><td>★★☆☆☆</td><td>无财报、无延迟基准、无完整钱包清单、创始人身份模糊</td></tr>
+      <tr><td>AI 落地</td><td>★★☆☆☆</td><td>叙事强于产品，缺开发者生态</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <h2><span class="num">06</span>商业模式与收入结构<span class="en">Business Model · 估算模型</span></h2>
+
+  <h3>6.1 收入来源拆解</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:180px">收入项</th><th>计价方式</th><th style="width:170px">量级判断</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>合约手续费</td><td class="num">0.02% / 0.06%</td><td class="pos">主收入（估 60–75%）</td><td>与交易量强相关，maker 返佣会侵蚀</td></tr>
+      <tr><td>现货手续费</td><td class="num">0.10% / 0.10%</td><td>次要（估 10–15%）</td><td>现货量小，但费率高</td></tr>
+      <tr><td>理财利差</td><td>资产端收益 − 用户端 APY</td><td>估 5–10%</td><td>CrazyEarn 50% APY 是补贴，短期为负</td></tr>
+      <tr><td>上币费 / Launch X</td><td>项目方付费</td><td>估 5–10%</td><td>长尾币上币是二线所重要现金牛</td></tr>
+      <tr><td>PropW 挑战费</td><td>考核报名费</td><td>估 3–8%</td><td>高毛利，失败者贡献大部分收入</td></tr>
+      <tr><td>卡 / 支付</td><td>开卡费、汇兑、消费返点</td><td>&lt; 3%</td><td>战略意义大于收入</td></tr>
+      <tr><td>生态项目</td><td>交易费分成、LP 抽成</td><td>&lt; 3%</td><td>目前是投入期</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>6.2 情景测算</h3>
+  <p>假设：合约日均成交取 CoinGecko 口径的 30% / 50% / 70% 三档；综合有效费率（扣 maker 返佣、VIP 折扣、做市商协议后）取 0.025% / 0.035% / 0.045%；其他收入按合约手续费的 30% 计。</p>
+  <div class="tw"><table>
+    <thead><tr><th>情景</th><th class="num">合约日均成交</th><th class="num">有效费率</th><th class="num">年化合约手续费</th><th class="num">年化总收入（估算）</th></tr></thead>
+    <tbody>
+      <tr><td>保守</td><td class="num">720 亿美元</td><td class="num">0.025%</td><td class="num">6.6 亿美元</td><td class="num pos">8–9 亿美元</td></tr>
+      <tr><td>中性</td><td class="num">1200 亿美元</td><td class="num">0.035%</td><td class="num">15.3 亿美元</td><td class="num pos">18–21 亿美元</td></tr>
+      <tr><td>乐观</td><td class="num">1690 亿美元</td><td class="num">0.045%</td><td class="num">27.7 亿美元</td><td class="num pos">33–38 亿美元</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>成本侧粗估</strong>：人力 1000 人 × 5 万美元 ≈ 5000 万美元/年（Revelio 给的全球均值 5.15 万美元）；营销（两位全球代言人 + 东亚杯 + 西甲 + 赛事 + KOL）5000 万–1.5 亿美元/年；返佣与补贴（保障金累计 800 万美元级 + CrazyEarn 利差 + 交易赛奖池 + 推荐返佣）1–3 亿美元/年；技术与合规 3000–8000 万美元/年。</p>
+  <div class="callout ok">
+    <span class="label">结论</span>
+    <p>中性情景下年收入约 20 亿美元、成本 3–5 亿美元，是一台<strong>现金流很好的机器</strong>。这解释了它为何能持续投入体育营销——单位经济模型成立，只要交易量不塌。但收入高度依赖"交易量"这一个变量，而交易量又依赖"刷量容忍度"与"新兴市场可达性"：一旦封禁（韩国、土耳其、香港）或监管要求真实申报，收入会立刻出现缺口。</p>
+  </div>
+
+  <h3>6.3 与同行单位经济对比</h3>
+  <div class="tw"><table>
+    <thead><tr><th>指标</th><th>CoinW</th><th>MEXC</th><th>Gate</th><th>Bitget</th></tr></thead>
+    <tbody>
+      <tr><td>现货费率（基础）</td><td class="num">0.10 / 0.10</td><td class="num">0.05 / 0.05（常 0 费）</td><td class="num">0.10 / 0.20（GT 抵扣后更低）</td><td class="num">0.10 / 0.10</td></tr>
+      <tr><td>合约费率</td><td class="num">0.02 / 0.06</td><td class="num">0.00 / 0.02（活动期）</td><td class="num">0.015 / 0.05</td><td class="num">0.02 / 0.06</td></tr>
+      <tr><td>拉新手段</td><td>体育 IP + 交易赛 + 高 APY 理财</td><td>0 费 + 上新速度</td><td>生态 + 理财</td><td>跟单 + 体育（梅西）</td></tr>
+      <tr><td>单用户获取成本（估）</td><td class="neg">高（品牌投放）</td><td class="pos">低（0 费口碑）</td><td>中</td><td>高</td></tr>
+    </tbody>
+  </table></div>
+  <p>CoinW 的费率在二线所里<strong>不算便宜</strong>，它靠品牌与产品体验而非价格获客——这是高风险选择，因为加密用户忠诚度极低。</p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <h2><span class="num">07</span>营销与品牌打法<span class="en">Marketing &amp; Brand</span></h2>
+
+  <h3>7.1 体育营销时间线</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:110px">时间</th><th style="width:200px">合作对象</th><th>类型</th><th>覆盖市场</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>2022</td><td>东亚足球锦标赛 EAFF E-1</td><td>赛事官方赞助</td><td>中日韩港台</td><td>首次</td></tr>
+      <tr><td>2022</td><td>迪拜 Globe Soccer Awards</td><td>颁奖礼赞助</td><td>中东 / 全球</td><td>足坛人脉起点</td></tr>
+      <tr><td>2023–2025</td><td>安德烈·皮尔洛</td><td>全球品牌大使</td><td>全球</td><td>足球传奇</td></tr>
+      <tr><td>2024–2025</td><td>LaLiga（西甲）</td><td>中国台湾/澳门区域官方加密交易所</td><td>台港澳</td><td>区域精准</td></tr>
+      <tr><td>2024–2025</td><td>Nicolas Hojac（登山家）</td><td>品牌合作</td><td>欧洲</td><td>极限运动</td></tr>
+      <tr><td>2025-07</td><td>东亚杯（第二年）</td><td>官方 Web3 赞助</td><td>中日韩港台</td><td class="num">135M+ 观众、6612 秒曝光、12 家媒体（CCTV5、抖音、咪咕、RTHK、U-NEXT、Astro）</td></tr>
+      <tr><td>2025</td><td>LaLiga</td><td>亚洲区域官方加密交易所</td><td>亚洲</td><td>升级为区域级</td></tr>
+      <tr><td>2026-04</td><td>卢卡·莫德里奇</td><td>全球品牌大使</td><td>全球</td><td>金球奖得主；"长期主义"叙事</td></tr>
+      <tr><td>2026-07-08</td><td>康纳·麦格雷戈（UFC）</td><td>全球品牌大使</td><td>全球</td><td>破圈到格斗 / 年轻男性；"Doubt Me Now" 主题</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>7.2 四层打法</h3>
+  <div class="grid2">
+    <div class="callout">
+      <span class="label">第一层 · 代言人 = 叙事锚点</span>
+      <p>皮尔洛（优雅/组织）→ 莫德里奇（持久/稳定/长期主义）→ 麦格雷戈（突破/野心）。每次换人都在换叙事，但都指向同一内核："穿越周期的长期主义者"。这是二线所里少见的<strong>品牌一致性</strong>。</p>
+    </div>
+    <div class="callout">
+      <span class="label">第二层 · 赛事赞助 = 区域渗透</span>
+      <p>东亚杯打中日韩港台（中文用户 + 东亚市场），西甲打台港澳与西语市场。它不买全球顶级 IP（世界杯/英超），只买"区域高性价比 IP"——很务实的预算分配。</p>
+    </div>
+    <div class="callout">
+      <span class="label">第三层 · 交易赛 = 转化器</span>
+      <p>东亚杯 50 万 USDT 奖池：团队赛 35 万（70%）、个人赛 15 万（30%）、幸运抽奖（10 ETH + Apple）、Earn-to-Party（8% APY + 25 U 空投）。团队赛占 70% → 刺激 KOL/社区带队，自带裂变。</p>
+    </div>
+    <div class="callout">
+      <span class="label">第四层 · 线下 + UGC = 心智占领</span>
+      <p>成都/东京双城 Meetup（烧烤 + 观赛 + 圆桌）、八城马拉松、九周年线上峰会、官方吉祥物 + 周边（行李箱、穿戴甲、相机礼盒）。吉祥物与周边是低成本高传播的动作，比硬广有效。</p>
+    </div>
+  </div>
+
+  <h3>7.3 节点营销节奏</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:180px">节奏</th><th>动作</th><th>目的</th></tr></thead>
+    <tbody>
+      <tr><td>每周四 12:00 UTC</td><td>CrazyEarn 新一期发售</td><td>制造"固定节目"预期，形成周活</td></tr>
+      <tr><td>每季度</td><td>CWC 回购销毁</td><td>给代币持有者确定性</td></tr>
+      <tr><td>每年 9 月底</td><td>周年峰会 + 全球活动</td><td>品牌年度大事件</td></tr>
+      <tr><td>大赛节点</td><td>世界杯 / 东亚杯 / 欧冠</td><td>借势流量</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>7.4 奖项与背书</h3>
+  <p>Next Block Expo（华沙，2026-03）"最值得信赖交易所"；Best Cryptocurrency Exchange APAC 2026；Hit AI &amp; Blockchain Summit（2024）"亚洲最值得信赖加密交易所"；Odaily FAT Award Top 20 金融服务机构（2024）；CER.live AAA；ISO 27001。</p>
+  <div class="callout warn">
+    <span class="label">客观评价</span>
+    <p>这些奖项含金量差异极大，多为商业评奖（付费/赞助即可入围）。CoinW 的问题不是"没有背书"，而是<strong>背书与事实严重脱节</strong>：一个拿"欧洲最值得信赖交易所"的平台，同月在台湾因洗钱被判 22 年。这种反差会长期反噬品牌。</p>
+  </div>
+  <p>公益方面：非洲孤儿院物资捐赠、中国台湾动物保护。量级不大，但用于中和"离岸所"的负面形象，属于标准 ESG 动作。</p>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <h2><span class="num">08</span>合规与风险<span class="en">Compliance &amp; Risk</span></h2>
+
+  <h3>8.1 牌照与注册矩阵</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:150px">地区</th><th>资质</th><th>性质</th><th>可信度</th></tr></thead>
+    <tbody>
+      <tr><td>美国</td><td>MSB（FinCEN）</td><td>反洗钱登记，非交易所牌照</td><td>可查，但不等于合法经营</td></tr>
+      <tr><td>加拿大</td><td>MSB（FINTRAC）</td><td>同上</td><td>同上</td></tr>
+      <tr><td>澳大利亚</td><td>MSB（AUSTRAC）</td><td>同上</td><td>同上</td></tr>
+      <tr><td>塞舌尔</td><td>自称注册地</td><td>VASP 名单查不到</td><td class="neg">存疑</td></tr>
+      <tr><td>波兰</td><td>第三方称有本地授权</td><td>未证实</td><td class="neg">低</td></tr>
+      <tr><td>圣文森特和格林纳丁斯</td><td>第三方称有注册</td><td>离岸壳，无实质监管</td><td class="neg">低</td></tr>
+      <tr><td>中国台湾</td><td>第三方称有授权</td><td>判决书明确"未完成金管会防制洗钱登记"</td><td class="neg">已证伪</td></tr>
+      <tr><td>欧盟</td><td>无 MiCA</td><td>CoinPaprika 明确标注 not MiCA compliant</td><td>确认</td></tr>
+      <tr><td>中国香港</td><td>无 VASP；2026-07-30 终止服务</td><td>—</td><td>确认</td></tr>
+      <tr><td>韩国</td><td>未向 FIU 申报；2026-10-13 被封网</td><td>—</td><td>确认</td></tr>
+      <tr><td>新加坡</td><td>列为受限地区</td><td>—</td><td>官方</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn">
+    <span class="label">关键结论</span>
+    <p>CoinW 没有任何一个主流司法辖区的<strong>交易所牌照</strong>。它持有的全部是"反洗钱登记"（MSB），这类登记只要求报备可疑交易，不审查资本充足、客户资产隔离、治理结构。把它宣传成"持牌合规"，是行业普遍的话术误导。</p>
+  </div>
+
+  <h3>8.2 禁令与执法时间线</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:120px">时间</th><th style="width:180px">国家 / 机构</th><th>动作</th><th>影响</th></tr></thead>
+    <tbody>
+      <tr><td>2021（待证）</td><td>英国 FCA</td><td>违规广告警告</td><td>品牌</td></tr>
+      <tr><td>2025–2026</td><td>土耳其 SPK</td><td>访问禁令</td><td>土耳其市场转入地下 / 网红引流</td></tr>
+      <tr><td>2026-07-16</td><td>中国台湾士林地院</td><td>CoinW 台湾区负责人施启仁一审 22 年</td><td class="neg">最严重：判决书认定 CoinW 未完成 AML 登记</td></tr>
+      <tr><td>2026-07-30</td><td>CoinW 自行公告</td><td>终止香港服务；8-14 强平、8-31 停止登录</td><td>失去香港市场</td></tr>
+      <tr><td>2026-08-04</td><td>CoinW 官方</td><td>发布"平台服务正常运行"声明</td><td>回应香港退出后的市场传言，反映信任压力</td></tr>
+      <tr><td>2026-10-13</td><td>韩国 FIU</td><td>封网 27 家未申报平台（含 CoinW）</td><td>失去韩国市场；App Store / Google Play 早已限制</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>8.3 台湾案件：结构拆解</h3>
+  <p>这是理解 CoinW 合规模式的关键案例。判决书认定的事实链条：</p>
+  <pre><code>被害人现金
+  → 币想科技门店「入金机」
+  → 保全公司汇款至指定公司账户
+  → 结汇成美元
+  → 购买 USDT
+  → 转入 CoinW 钱包
+  → 再转匿名钱包（「水库钱包」）
+  → 资金流 + 币流双断点，警方难以追踪</code></pre>
+  <div class="tw"><table>
+    <thead><tr><th style="width:130px">要素</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>涉案人</td><td>施启仁（CoinW 台湾区负责人，天道盟正义会背景）；林可文（其妻，亚太区总监）；杨纪文（亚太区商务总监）</td></tr>
+      <tr><td>买壳</td><td>2023-10 以 1920 万新台币等值 61.3 万 USDT 收购已通过金管会洗钱防制法令遵循声明的"币想科技"</td></tr>
+      <tr><td>扩张</td><td>以"加盟"模式在 14 个县市开设 45 家门店；加盟主缴 100 万–数百万权利金 + 50–100 万保证金；对外称"全台唯一金管会授权"</td></tr>
+      <tr><td>受害规模</td><td class="num">1539 名被害人；财损 12.75 亿新台币；洗钱金额 23 亿新台币（2024-01 至 2025-04）</td></tr>
+      <tr><td>判决</td><td class="num">2026-07-16 一审：485 项罪名，合并执行 22 年；没收犯罪所得 4371 万新台币；查扣资产约 1.1 亿新台币</td></tr>
+      <tr><td>手法</td><td>① 买壳合规；② 加盟拆分主体规避审核；③ 假 KYC（招募不知情法遵长设计流程，却通过"中人"教诈骗成员如何应答）；④ "抓大放小"刻意拒绝部分客户以留下合规记录</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>对 CoinW 主体的影响</strong>：判决书明确记载"CoinW 未完成金管会防制洗钱登记"，涉案人员为 CoinW 台湾区负责人与亚太区商务总监。CoinW 总部是否被追究、是否切断与该团队的关系，公开信息未见说明。这是其治理结构（多主体、多层代理）的典型风险：<strong>区域代理人的犯罪行为会直接反噬主品牌，而主品牌可以用"独立主体"切割。</strong></p>
+
+  <h3>8.4 运营与口碑风险</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:150px">问题</th><th>表现</th><th style="width:90px">严重度</th></tr></thead>
+    <tbody>
+      <tr><td>提现冻结</td><td>大额盈利后触发风控，要求身份证、资金来源证明、全部充值交易录屏、设备记录；审核数周、反复补材料</td><td class="neg">高</td></tr>
+      <tr><td>链上已退不回账</td><td>用户反馈链上资金已退回但平台不入账</td><td class="neg">高</td></tr>
+      <tr><td>客服</td><td>仅 Telegram + LiveChat，响应慢；CertiK 客服评分 3.5/5；CWR 5.6/10</td><td>中</td></tr>
+      <tr><td>Trustpilot</td><td>评分页因"违反准则"被屏蔽（大量刷好评）；屏蔽前约 1.7/5，75% 一星</td><td class="neg">高</td></tr>
+      <tr><td>交易量水分</td><td>CoinPaprika：报告 13 亿 vs 估计 1.84 亿（7 倍）；信心值 7.46%</td><td class="neg">高</td></tr>
+      <tr><td>历史安全事件</td><td>2023 年据称两次被黑，损失约 300 万美元，平台自赔（未经官方确认）</td><td>中</td></tr>
+    </tbody>
+  </table></div>
+  <p>提现冻结与台湾案件要分开看：前者可能是真实风控（反洗钱、反套利），也可能是"选择性执法"；后者是明确的刑事犯罪。但两者叠加，会形成"这家所提不出钱"的市场认知——<strong>这是最难修复的</strong>。</p>
+
+  <h3>8.5 风险矩阵</h3>
+  <figure>
+    <svg viewBox="0 0 1000 400" role="img" aria-label="CoinW 风险矩阵">
+      <g font-family="-apple-system,PingFang SC,sans-serif">
+        <!-- axes -->
+        <line x1="110" y1="330" x2="930" y2="330" stroke="#c9c3ba"/>
+        <line x1="110" y1="330" x2="110" y2="40" stroke="#c9c3ba"/>
+        <text x="520" y="372" text-anchor="middle" font-size="12" fill="#7a7570">发生概率 →</text>
+        <text x="60" y="190" text-anchor="middle" font-size="12" fill="#7a7570" transform="rotate(-90 60 190)">影响程度 →</text>
+
+        <!-- quadrant shading -->
+        <rect x="520" y="40" width="410" height="145" fill="#fbeee8" opacity="0.6"/>
+        <text x="912" y="60" text-anchor="end" font-size="10.5" fill="#a8431f">高危区</text>
+
+        <!-- grid lines -->
+        <g stroke="#efebe5">
+          <line x1="520" y1="40" x2="520" y2="330"/>
+          <line x1="110" y1="185" x2="930" y2="185"/>
+        </g>
+
+        <!-- bubbles: x=prob, y=impact (inverse) -->
+        <g>
+          <circle cx="760" cy="95" r="34" fill="#a8431f" opacity="0.18"/>
+          <circle cx="760" cy="95" r="6" fill="#a8431f"/>
+          <text x="760" y="140" text-anchor="middle" font-size="11.5" fill="#1c1b1a">新增国家封禁</text>
+
+          <circle cx="640" cy="130" r="30" fill="#a8431f" opacity="0.18"/>
+          <circle cx="640" cy="130" r="6" fill="#a8431f"/>
+          <text x="640" y="173" text-anchor="middle" font-size="11.5" fill="#1c1b1a">提现流动性事件</text>
+
+          <circle cx="830" cy="215" r="26" fill="#5b3fa8" opacity="0.15"/>
+          <circle cx="830" cy="215" r="6" fill="#5b3fa8"/>
+          <text x="830" y="252" text-anchor="middle" font-size="11.5" fill="#1c1b1a">量真实性被质疑</text>
+
+          <circle cx="450" cy="120" r="24" fill="#a8431f" opacity="0.15"/>
+          <circle cx="450" cy="120" r="6" fill="#a8431f"/>
+          <text x="450" y="158" text-anchor="middle" font-size="11.5" fill="#1c1b1a">台湾案二审牵连主体</text>
+
+          <circle cx="700" cy="255" r="22" fill="#7a7570" opacity="0.15"/>
+          <circle cx="700" cy="255" r="6" fill="#7a7570"/>
+          <text x="700" y="290" text-anchor="middle" font-size="11.5" fill="#1c1b1a">CWC 失败</text>
+
+          <circle cx="360" cy="265" r="20" fill="#7a7570" opacity="0.15"/>
+          <circle cx="360" cy="265" r="6" fill="#7a7570"/>
+          <text x="360" y="297" text-anchor="middle" font-size="11.5" fill="#1c1b1a">被并购 / 重组</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>图 5</b>　CoinW 风险矩阵（主观评估）。右上为高危区：新增封禁、提现流动性、交易量真实性。<b>对合作方而言，最需要控制敞口的是提现流动性，而非品牌声誉。</b></figcaption>
+  </figure>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <h2><span class="num">09</span>竞争定位<span class="en">Competitive Landscape</span></h2>
+
+  <div class="tw"><table>
+    <thead><tr><th style="width:110px">维度</th><th>CoinW</th><th>MEXC</th><th>Gate</th><th>Bitget</th><th>BingX</th><th>WEEX</th></tr></thead>
+    <tbody>
+      <tr><td>定位</td><td>合约 + 生态</td><td>0 费 + 上新</td><td>老牌综合</td><td>跟单 + 体育</td><td>跟单 + 社交</td><td>合约 + 区域</td></tr>
+      <tr><td>现货 24h</td><td class="num">~6 亿</td><td class="num">~20 亿</td><td class="num">~15 亿</td><td class="num">~10 亿</td><td class="num">~8 亿</td><td class="num">~10 亿</td></tr>
+      <tr><td>合约 24h</td><td class="num">~240 亿</td><td class="num">~210 亿</td><td class="num">~150 亿</td><td class="num">~100 亿</td><td class="num">~60 亿</td><td class="num">~160 亿</td></tr>
+      <tr><td>现货基础费率</td><td class="num">0.10/0.10</td><td class="num">0.05/0.05</td><td class="num">0.10/0.20</td><td class="num">0.10/0.10</td><td class="num">0.10/0.10</td><td class="num">0.10/0.10</td></tr>
+      <tr><td>合约费率</td><td class="num">0.02/0.06</td><td class="num">0.00/0.02</td><td class="num">0.015/0.05</td><td class="num">0.02/0.06</td><td class="num">0.02/0.06</td><td class="num">0.02/0.06</td></tr>
+      <tr><td>牌照</td><td class="neg">无主流</td><td class="neg">无主流</td><td class="pos">欧盟（Gate EU）</td><td>多国 MSB / 部分牌照</td><td class="neg">无主流</td><td class="neg">无主流</td></tr>
+      <tr><td>特色</td><td>体育 IP、合约保险、反向跟单、DeriW</td><td>上新速度、0 费</td><td>生态完整、GT</td><td>跟单社区、梅西</td><td>社交跟单</td><td>区域深耕、体育</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:12.5px;color:#7a7570;">注：成交量为 CoinGecko 量级的近似值，仅用于排序，不作为精确数据引用。</p>
+
+  <h3>9.1 位置判断</h3>
+  <p>CoinW 处在三个参照系的交叉点：<strong>像 MEXC</strong>（都是"合约 + 长尾币 + 新兴市场"，但 MEXC 用 0 费获客，CoinW 用品牌获客，成本更高）；<strong>像 Bitget</strong>（都重跟单 + 体育营销，但 Bitget 的跟单社区规模与流动性远超 CoinW）；<strong>不像 Gate/Bybit</strong>（缺少合规护城河与机构业务）。</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:130px">护城河</th><th style="width:90px">强度</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>品牌</td><td>中</td><td>体育 IP 有辨识度，但负面事件抵消</td></tr>
+      <tr><td>产品</td><td>中</td><td>齐全，无绝对领先</td></tr>
+      <tr><td>流动性</td><td class="neg">弱</td><td>现货深度差，合约靠做市</td></tr>
+      <tr><td>合规</td><td class="neg">极弱</td><td>无主流牌照</td></tr>
+      <tr><td>技术</td><td>中</td><td>够用，无壁垒</td></tr>
+      <tr><td>用户资产</td><td class="neg">弱</td><td>无机构、无托管业务</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>结论</strong>：CoinW 没有真正的护城河，竞争力来自<strong>执行速度 + 营销效率 + 对监管真空市场的渗透能力</strong>。这类优势可被复制，且随监管收紧而衰减。</p>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <h2><span class="num">10</span>可借鉴与不可借鉴<span class="en">Lessons</span></h2>
+
+  <h3>10.1 值得借鉴的七个动作</h3>
+  <ol>
+    <li><strong>合约保险（原合约保障金）</strong>：把"爆仓补贴"做成产品，用户通过交易/打卡/邀请积累额度，强平后一键领最高 500 USDT。成本极低（月池 50 万美元、累计 800 万美元），但换来"这家所会赔我"的心智。这是二线所对抗头部所的<strong>最佳性价比武器</strong>。</li>
+    <li><strong>反向跟单</strong>：把链上"稳定亏损地址"产品化为信号源。技术上只是数据加工，但传播性极强，且解决了熊市"不知道信谁"的痛点。注意伦理与合规边界。</li>
+    <li><strong>CrazyEarn 的节奏设计</strong>：固定时间 + 短锁仓 + 高 APY + 限额秒罄。这是"用运营节奏替代买量"的范本。</li>
+    <li><strong>统一账户 + 跨场景策略引擎</strong>：CEX/DEX/Prop 一本账，是架构上的真功夫，也是提升资金效率的关键。</li>
+    <li><strong>TradFi 永续</strong>：用 USDT 结算的永续承接美股/黄金/原油需求，绕开券商牌照，7×24 交易。<strong>对中文用户尤其有吸引力</strong>（无需境外券商）。</li>
+    <li><strong>默克尔树 PoR + GitHub 验证工具</strong>：成本几万美元，信任收益极大。行业标准动作，但很多所做得不完整（只给根不给工具），CoinW 这一块扎实。</li>
+    <li><strong>区域 IP 而非全球 IP</strong>：东亚杯、西甲台澳，预算效率远高于世界杯/英超。</li>
+  </ol>
+
+  <h3>10.2 必须避开的五个坑</h3>
+  <ol>
+    <li><strong>用营销掩盖合规</strong>：台湾案是极端案例，但"拿最贵的奖、挨最狠的判"这个组合会摧毁品牌。合规不是成本，是资产。</li>
+    <li><strong>代币经济设计失败</strong>：CWT 九年 2500 万枚、无 utility、−99.8%、退市迁移。代币不是融资工具，是权益凭证；没有真实消耗场景就不要发。</li>
+    <li><strong>数据口径自相矛盾</strong>：50 亿 → 300 亿美元、1000 万 → 2000 万用户，同一个 PR 模板里两个数字打架，机构一眼看穿。对外只用一个口径，且能被第三方验证。</li>
+    <li><strong>多主体 + 区域代理的治理失控</strong>：区域负责人可以拿主品牌去犯罪，主品牌却难以切割。代理体系必须有强合规审计与熔断机制。</li>
+    <li><strong>人工风控导致的提现口碑</strong>：一旦形成"提不出钱"的认知，拉新成本会指数上升。风控要规则化、可申诉、有时限。</li>
+  </ol>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <h2><span class="num">11</span>未来 12–24 个月情景推演<span class="en">Scenarios</span></h2>
+
+  <div class="tw"><table>
+    <thead><tr><th style="width:150px">情景</th><th>触发条件</th><th>表现</th><th style="width:70px">概率</th></tr></thead>
+    <tbody>
+      <tr><td>A. 合规收缩稳态</td><td>继续退出主流市场，深耕中东/东南亚/非洲/拉美</td><td>用户增长停滞，合约量维持，靠 TradFi 与 PropW 找增量；CWC 缓慢失败</td><td class="num">45%</td></tr>
+      <tr><td>B. 生态突破</td><td>DeriW/GemW 真正起量，TradFi 成为差异化入口</td><td>从"合约所"变成"超级应用"，估值逻辑改变；但需解决牌照与透明度</td><td class="num">20%</td></tr>
+      <tr><td>C. 监管重击</td><td>欧盟/英国/日本等主要市场跟进封禁；或台湾案二审牵连主体</td><td>流动性骤降、挤兑风险、被并购</td><td class="num">25%</td></tr>
+      <tr><td>D. 被并购 / 重组</td><td>头部所或传统金融机构收购</td><td>品牌保留、团队整合</td><td class="num">10%</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>11.1 关键观察指标</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:40px">#</th><th>指标</th><th>当前值</th><th>看什么</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>CoinGecko 现货份额</td><td class="num">1.09%</td><td>是否止跌</td></tr>
+      <tr><td class="num">2</td><td>CoinGecko 衍生品 OI</td><td class="num">108 亿美元 / 第 3</td><td>是否维持前 5</td></tr>
+      <tr><td class="num">3</td><td>CWC 价格与季度销毁量</td><td class="num">上线不足半年</td><td>验证"回购"是否真执行</td></tr>
+      <tr><td class="num">4</td><td>韩国/土耳其封禁后替代域名流量</td><td>—</td><td>是否真的失去市场</td></tr>
+      <tr><td class="num">5</td><td>TradFi 上线标的数</td><td class="num">6+</td><td>是否扩到 100+</td></tr>
+      <tr><td class="num">6</td><td>PropW 配置资金</td><td class="num">8800 万美元</td><td>是否破 5 亿</td></tr>
+      <tr><td class="num">7</td><td>主流牌照</td><td class="neg">无</td><td>是否获 MiCA / 香港 VASP / 日本 FSA</td></tr>
+      <tr><td class="num">8</td><td>高管稳定性</td><td>Gary → Wade</td><td>交接是否平稳</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="s12">
+  <h2><span class="num">12</span>附录<span class="en">Appendix</span></h2>
+
+  <h3>12.1 数据冲突清单</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:130px">指标</th><th>口径 A</th><th>口径 B</th><th style="width:70px">差异</th><th>本文采信</th></tr></thead>
+    <tbody>
+      <tr><td>日交易量</td><td class="num">300 亿美元（官网 2026）</td><td class="num">50 亿美元（2025-10 官方）</td><td class="num">6x</td><td class="neg">均不采信，用第三方</td></tr>
+      <tr><td>注册用户</td><td class="num">2000 万（2026-09）</td><td class="num">1000 万（2025 PR 模板）</td><td class="num">2x</td><td class="neg">不采信</td></tr>
+      <tr><td>团队规模</td><td class="num">1000+（官方）</td><td class="num">325（LinkedIn）/ 369（Revelio）</td><td class="num">3x</td><td>采信 300–400 实际</td></tr>
+      <tr><td>币种数</td><td class="num">1000+（官方）</td><td class="num">589（CoinGecko）/ 271（CoinPaprika）</td><td class="num">2–4x</td><td>采信 300–600</td></tr>
+      <tr><td>总部</td><td>迪拜（官方/CertiK）</td><td>中国（CMC）</td><td>—</td><td>采信迪拜（运营），主体塞舌尔</td></tr>
+      <tr><td>创始人</td><td>Gary / 白明国 / Nan Gary</td><td>—</td><td>—</td><td class="neg">标注不确定</td></tr>
+      <tr><td>台湾资质</td><td>第三方称"有授权"</td><td>判决书"未完成 AML 登记"</td><td>—</td><td class="pos">采信判决书</td></tr>
+      <tr><td>塞舌尔注册</td><td>官网自称</td><td>FSA VASP 名单无记录</td><td>—</td><td class="neg">存疑</td></tr>
+      <tr><td>安全评级</td><td class="num">CER.live AAA（90）</td><td class="num">WikiBit 6.89/10；CWR 5.6/10</td><td>大</td><td>分列，说明方法差异</td></tr>
+      <tr><td>冷钱包比例</td><td>官方"绝大多数"</td><td>第三方称 62%（头部 85%）</td><td>—</td><td class="neg">存疑，需链上验证</td></tr>
+      <tr><td>合约/现货比</td><td>—</td><td class="num">38:1（CoinGecko）</td><td>远高于头部</td><td>作为分析结论使用</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>12.2 主要来源</h3>
+  <p><span class="tag a">官方</span>coinw.com / coinw.market 关于我们、里程碑、PoR 页面；帮助中心公告：现货费率体系（2025-07-03）、CWT 迁移（2026-07-21）、CWC 升级（2026-07-21）、香港终止服务（2026-07-30）；CoinW Academy：合约保障金/合约保险、Rocket Plan、反向跟单、TradFi vs 传统券商。</p>
+  <p><span class="tag">第三方数据</span>CoinGecko（交易所页、衍生品榜、Trust Score）；CoinPaprika（调整后现货、份额、信心值）；CoinMarketCap（CWT、公司信息）；ExchangeRank（与 Coinbase 对比）；CER.live / CertiK / Hacken；Revelio Labs（员工数）；LinkedIn。</p>
+  <p><span class="tag w">监管与司法</span>台湾士林地方法院 2026-07-16 一审判决（联合报、华视、壹苹、中国报报道）；韩国 FIU 2026-10-13 封网公告；土耳其 SPK 访问禁令；CoinW 香港终止服务公告。</p>
+  <p><span class="tag o">行业媒体</span>PR Newswire（东亚杯）；Finbold（八周年）；CoinMarketCap Community / BitcoinWorld（CrazyEarn）；PANews / 深潮 TechFlow / Odaily / 财华社（九周年、CWC、超级应用）；ABMedia 链新闻（安全体系）；FinanceFeeds（AI 超级应用）；WikiBit（风险榜第 31 期）；FX Daily Info / CryptoWinRate / Traders Union。</p>
+
+  <h3>12.3 研究局限</h3>
+  <ol>
+    <li>无财报、无审计报告，收入与成本均为估算模型，误差可能达 ±50%。</li>
+    <li>交易量真实性无法独立验证，只能依赖第三方信心值。</li>
+    <li>台湾案件为一审，二审可能改判；CoinW 总部与该案的法律关系未公开。</li>
+    <li>部分早期事件（2018 融资、2023 黑客）仅见于单一来源，未交叉验证。</li>
+    <li>CWC 上线不足半年，代币经济尚未经过完整周期检验。</li>
+  </ol>
+
+  <div class="foot">
+    <b>文件信息</b>　CoinW 交易所研究报告 v1.0 · 2026-12-01<br>
+    <b>配套文件</b>　coinw-research.md（同源 Markdown）<br>
+    <b>免责声明</b>　本文为行业研究，不构成投资建议。所有第三方数据均标注来源与时点，数字可能随后续市场变化而失效。
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+</body>
+</html>
