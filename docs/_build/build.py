@@ -176,7 +176,7 @@ def build_body(md):
                 buf.append(lines[i].strip().lstrip('>').strip())
                 i += 1
             if not deck and not out:
-                deck = ' '.join(buf)
+                deck = inline(' '.join(buf))
             else:
                 out.append(f'<blockquote><p>{inline(" ".join(buf))}</p></blockquote>')
             continue
@@ -265,11 +265,11 @@ code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1
 hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
 blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
 blockquote p{margin:0;}
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 26px;}
-.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;}
-.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;}
-.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
-.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;overflow-wrap:anywhere;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;overflow-wrap:anywhere;}
 .verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
 .vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
 .vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
@@ -310,7 +310,7 @@ footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-si
   figure{padding:10px 8px 4px;}
   th,td{padding:5px 7px;font-size:8.6pt;}
   th{white-space:normal;}
-  .stat-row{grid-template-columns:repeat(4,1fr);gap:8px;}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
   .stat{padding:10px 11px 8px;}
   .sl{font-size:8pt;margin-bottom:5px;}
   .sv{font-size:15pt;line-height:1.2;}
@@ -357,7 +357,13 @@ def main():
     slug = os.path.basename(path).replace('-research.md', '')
     name = {'mexc': 'MEXC', 'gate': 'Gate', 'xt': 'XT', 'bitunix': 'Bitunix',
             'bitget': 'Bitget', 'bybit': 'Bybit', 'coinw': 'CoinW',
-            'compare': '九家交易所横评', 'okx': 'OKX', 'binance': 'Binance'}.get(slug, slug)
+            'compare': '二十四家交易所横评', 'okx': 'OKX', 'binance': 'Binance',
+            'coinbase': 'Coinbase', 'kraken': 'Kraken', 'cryptocom': 'Crypto.com',
+            'htx': 'HTX', 'kucoin': 'KuCoin', 'bingx': 'BingX', 'lbank': 'LBank',
+            'hotcoin': 'Hotcoin', 'upbit': 'Upbit', 'bithumb': 'Bithumb',
+            'deribit': 'Deribit', 'bitvavo': 'Bitvavo', 'bitfinex': 'Bitfinex',
+            'bitstamp': 'Bitstamp', 'gemini': 'Gemini',
+            'compliance': '合规交易所专题'}.get(slug, slug)
     meta = (f'<span><b>研究标的</b> {name}</span>'
             '<span><b>数据截止</b> 2026-12-01</span>'
             '<span><b>版本</b> v1.0</span>')
