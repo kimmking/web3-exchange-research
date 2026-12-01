@@ -310,7 +310,11 @@ footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-si
   figure{padding:10px 8px 4px;}
   th,td{padding:5px 7px;font-size:8.6pt;}
   th{white-space:normal;}
-  .stat-row{grid-template-columns:repeat(4,1fr);}
+  .stat-row{grid-template-columns:repeat(4,1fr);gap:8px;}
+  .stat{padding:10px 11px 8px;}
+  .sl{font-size:8pt;margin-bottom:5px;}
+  .sv{font-size:15pt;line-height:1.2;}
+  .sn{font-size:8pt;margin-top:5px;line-height:1.4;}
   .verdicts{grid-template-columns:1fr 1fr;}
   a{color:inherit;text-decoration:none;}
   .pagebreak{break-before:page;}
@@ -353,7 +357,7 @@ def main():
     slug = os.path.basename(path).replace('-research.md', '')
     name = {'mexc': 'MEXC', 'gate': 'Gate', 'xt': 'XT', 'bitunix': 'Bitunix',
             'bitget': 'Bitget', 'bybit': 'Bybit', 'coinw': 'CoinW',
-            'compare': '二线交易所横评'}.get(slug, slug)
+            'compare': '九家交易所横评', 'okx': 'OKX', 'binance': 'Binance'}.get(slug, slug)
     meta = (f'<span><b>研究标的</b> {name}</span>'
             '<span><b>数据截止</b> 2026-12-01</span>'
             '<span><b>版本</b> v1.0</span>')
