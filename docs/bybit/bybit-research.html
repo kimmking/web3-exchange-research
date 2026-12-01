@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bybit 交易所研究报告 · 2026.12</title>
+<style>
+:root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+--line:#e3dfd9;--line-2:#efebe5;--accent:#5b3fa8;--accent-soft:#f0ecf8;
+--warn:#a8431f;--warn-soft:#fbeee8;--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:56px 0 40px;margin-bottom:40px;}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+h1{font-size:38px;line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;font-weight:700;}
+.deck{font-size:17px;color:var(--ink-2);max-width:820px;line-height:1.75;margin:0 0 22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--ink-3);}
+.meta b{color:var(--ink-2);font-weight:600;}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:52px;align-items:start;}
+nav.toc{position:sticky;top:28px;font-size:13px;border-left:2px solid var(--line);padding-left:16px;}
+nav.toc .tl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;line-height:1.45;}
+nav.toc a:hover{color:var(--accent);}
+main{min-width:0;}
+section{margin-bottom:46px;scroll-margin-top:20px;}
+h2{font-size:25px;line-height:1.35;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em;}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.06em;}
+h3{font-size:17.5px;margin:30px 0 10px;font-weight:650;}
+h4{font-size:15px;margin:0 0 6px;font-weight:650;}
+p{margin:0 0 14px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:650;}
+a{color:var(--accent);}
+ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+li{margin-bottom:6px;}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f;}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
+blockquote p{margin:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
+.vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
+.callout{background:var(--warn-soft);border:1px solid #f0d9cd;border-left:3px solid var(--warn);
+border-radius:6px;padding:14px 18px;margin:18px 0 22px;}
+.callout .ct{font-weight:650;color:var(--warn);margin-bottom:6px;font-size:14px;}
+.callout p{margin:0 0 8px;font-size:13.5px;}
+.callout p:last-child{margin:0;}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 20px 12px;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:10px;text-align:center;}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+.pos{color:#a8431f;font-weight:600;}
+.neg{color:#1f6b4f;font-weight:600;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}nav.toc{display:none;}
+.stat-row{grid-template-columns:1fr 1fr;}.verdicts{grid-template-columns:1fr;}h1{font-size:28px;}}
+@media print{
+  @page{size:A4;margin:15mm 13mm 14mm;}
+  body{background:#fff;font-size:10pt;line-height:1.65;}
+  .wrap{max-width:none;padding:0;}
+  header.hero{padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid #ddd;}
+  .hero-inner{padding:0;}
+  h1{font-size:22pt;}
+  .deck{font-size:10.5pt;}
+  nav.toc{display:none;}
+  .layout{display:block;}
+  section{margin-bottom:18pt;}
+  h2{font-size:14pt;break-after:avoid;}
+  h3{font-size:11pt;break-after:avoid;}
+  figure,table,.vc,.stat{break-inside:avoid;}
+  .tw{overflow:visible;break-inside:auto;}
+  figure{padding:10px 8px 4px;}
+  th,td{padding:5px 7px;font-size:8.6pt;}
+  th{white-space:normal;}
+  .stat-row{grid-template-columns:repeat(4,1fr);}
+  .verdicts{grid-template-columns:1fr 1fr;}
+  a{color:inherit;text-decoration:none;}
+  .pagebreak{break-before:page;}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="kicker">Exchange Research · Bybit</div>
+  <h1>Bybit 交易所研究报告</h1>
+  <p class="deck">全球第二大交易所，用一次 15 亿美元的被盗与 6 天内的全额兑付，证明了“规模 + 透明度”比“永不犯错”更有说服力。</p>
+  <div class="meta"><span><b>研究标的</b> Bybit</span><span><b>数据截止</b> 2026-12-01</span><span><b>版本</b> v1.0</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">目录</div><a href="#s1">一页结论</a>
+<a href="#s2">基础档案</a>
+<a href="#s3">历史沿革</a>
+<a href="#s4">规模与市场地位</a>
+<a href="#s5">产品体系</a>
+<a href="#s6">技术与安全</a>
+<a href="#s7">商业模式与收入</a>
+<a href="#s8">增长引擎与营销</a>
+<a href="#s9">合规与风险</a>
+<a href="#s10">竞争定位与启示</a>
+<a href="#s11">附录：数据冲突清单</a></nav>
+<main>
+<div class="stat-row">
+<div class="stat"><div class="sl">成立时间</div><div class="sv">2018-03</div><div class="sn">创始人 Ben Zhou，总部迪拜</div></div>
+<div class="stat"><div class="sl">注册用户</div><div class="sv">9000 万</div><div class="sn">2026-11-20，181 国家</div></div>
+<div class="stat"><div class="sl">日交易量</div><div class="sv">185.9 亿美元</div><div class="sn">2026-12-01，DefiLlama</div></div>
+<div class="stat"><div class="sl">平台储备</div><div class="sv">133.8 亿美元</div><div class="sn">DefiLlama，全球第 5</div></div>
+<div class="stat"><div class="sl">MiCA</div><div class="sv">已获（奥地利 FMA）</div><div class="sn">Bybit EU GmbH，2025-05</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>一页结论</h2>
+<p><strong>Bybit 是二线所里唯一真正完成“准一线化”的一家。</strong> 日交易量 186 亿美元、储备 134 亿美元、9000 万用户，按衍生品交易量稳居全球第二，仅次于币安。它的路径和 CoinW、MEXC 完全不同：从一开始就做合约深度、做 API、做专业交易者，而不是做长尾资产或免 KYC。</p>
+<p>2025 年 2 月 21 日的 15 亿美元被盗，是它的成人礼。朝鲜 Lazarus 组织通过 Safe{Wallet} 开发者机器篡改签名界面，盗走 401,347 枚 ETH。Bybit 在几天内用借款与自购补齐缺口、全程未停止提现、后来在美国法院起诉朝鲜——这套处置成为行业危机管理的标准案例。</p>
+<p>2026 年它做了两件正确的事：一是把欧盟用户整体迁移到持 MiCA 牌照的 Bybit EU（奥地利 FMA），二是把产品从“合约所”扩到“新金融平台”（股票、TradFi、支付、AI）。代价是法国退场、马来西亚退场、日本受限、荷兰与印度罚款——<strong>它的合规是“分区合规”，不是“全球合规”</strong>。</p>
+<div class="verdicts">
+<div class="vc"><h4>衍生品是真护城河</h4><p>日合约 160 亿美元、未平仓 53 亿美元，深度仅次于币安；BTC/ETH 滑点长期在 0.01% 以内。</p></div>
+<div class="vc"><h4>危机处置是信任资产</h4><p>15 亿美元被盗后 6 天内补齐、提现未停、起诉朝鲜，行业标准案例。</p></div>
+<div class="vc"><h4>MiCA 是结构性优势</h4><p>Bybit EU 独立实体持牌，EEA 用户整体迁移，2026-07 大限对它不构成威胁。</p></div>
+<div class="vc"><h4>分区合规的代价</h4><p>法国、马来西亚退出，日本受限，荷兰罚 225 万欧元，印度罚 106 万美元。</p></div>
+</div>
+<section id="s2"><h2><span class="num">02</span>基础档案</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>内容</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>品牌名</td>
+<td>Bybit</td>
+<td>无中文名</td>
+</tr>
+<tr>
+<td>成立时间</td>
+<td>2018 年 3 月</td>
+<td>新加坡起家</td>
+</tr>
+<tr>
+<td>全球总部</td>
+<td>迪拜（2022 年迁入）</td>
+<td>阿联酋 SCA VAPO 牌照</td>
+</tr>
+<tr>
+<td>欧盟总部</td>
+<td>维也纳</td>
+<td>Bybit EU GmbH</td>
+</tr>
+<tr>
+<td>创始人 / CEO</td>
+<td>Ben Zhou（周本）</td>
+<td>联合创始人，仍任 CEO</td>
+</tr>
+<tr>
+<td>前联席 CEO</td>
+<td>Helen Liu</td>
+<td>2026 年 4 月离职</td>
+</tr>
+<tr>
+<td>员工规模</td>
+<td>未披露，业内估算 2000–3000 人</td>
+<td>—</td>
+</tr>
+<tr>
+<td>用户规模</td>
+<td>9000 万</td>
+<td>2026-11-20</td>
+</tr>
+<tr>
+<td>覆盖国家</td>
+<td>181</td>
+<td>官方</td>
+</tr>
+<tr>
+<td>交易对</td>
+<td>1425 个（现货 493、USDT 永续 910、币本位 22）</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>储备</td>
+<td>133.8 亿美元</td>
+<td>DefiLlama，2026-12-01</td>
+</tr>
+<tr>
+<td>平台币</td>
+<td>无（生态代币 MNT 属 Mantle）</td>
+<td>与 Bitget/MEXC 不同</td>
+</tr>
+<tr>
+<td>牌照</td>
+<td>奥地利 MiCA（Bybit EU）、阿联酋 SCA VAPO、哈萨克斯坦 AFSA、印度 FIU、格鲁吉亚、土耳其</td>
+<td>分区持牌</td>
+</tr>
+<tr>
+<td>官方定位</td>
+<td>“New Financial Platform”</td>
+<td>2026 年新口号</td>
+</tr>
+</tbody></table></div>
+<p><strong>结构上的关键设计：</strong> Bybit 把“全球站”与“欧盟站”彻底分开——不同法人、不同域名（bybit.com vs bybit.eu）、不同产品（欧盟站不提供 USDT，改用 USDQ/EURQ）、不同 KYC。这不是合规装饰，而是把监管风险隔离在两个实体里。<strong>在所有研究对象中，只有 Bybit 和 Gate 做到了这种“双实体”结构。</strong></p>
+<section id="s3"><h2><span class="num">03</span>历史沿革</h2>
+<figure>
+<svg viewBox="0 0 1000 300" role="img" aria-label="Bybit 发展时间线">
+  <line x1="60" y1="150" x2="950" y2="150" stroke="#e3dfd9" stroke-width="2"/>
+  <g font-family="-apple-system,PingFang SC,sans-serif">
+    <g>
+      <circle cx="100" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="100" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2018.03</text>
+      <text x="100" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">Bybit 成立</text>
+      <text x="100" y="200" text-anchor="middle" font-size="11" fill="#7a7570">合约起家</text>
+    </g>
+    <g>
+      <circle cx="255" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="255" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2021</text>
+      <text x="255" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">用户破千万</text>
+      <text x="255" y="200" text-anchor="middle" font-size="11" fill="#7a7570">现货 + 期权</text>
+    </g>
+    <g>
+      <circle cx="410" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="410" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2022</text>
+      <text x="410" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">总部迁迪拜</text>
+      <text x="410" y="200" text-anchor="middle" font-size="11" fill="#7a7570">孵化 Mantle</text>
+    </g>
+    <g>
+      <circle cx="565" cy="150" r="9" fill="#a8431f"/>
+      <text x="565" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#a8431f">2025.02</text>
+      <text x="565" y="182" text-anchor="middle" font-size="11.5" fill="#a8431f">被盗 15 亿美元</text>
+      <text x="565" y="200" text-anchor="middle" font-size="11" fill="#a8431f">6 天补齐，提现未停</text>
+    </g>
+    <g>
+      <circle cx="720" cy="150" r="7" fill="#1f6b4f"/>
+      <text x="720" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2025.05</text>
+      <text x="720" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">MiCA 牌照</text>
+      <text x="720" y="200" text-anchor="middle" font-size="11" fill="#7a7570">Bybit EU 上线</text>
+    </g>
+    <g>
+      <circle cx="905" cy="150" r="7" fill="#1f6b4f"/>
+      <text x="905" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2026.11</text>
+      <text x="905" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">9000 万用户</text>
+      <text x="905" y="200" text-anchor="middle" font-size="11" fill="#7a7570">新金融平台</text>
+    </g>
+    <text x="60" y="36" font-size="12" fill="#7a7570">八年四阶段：合约专精 → 品类扩张 → 危机与合规 → 平台化</text>
+  </g>
+</svg>
+<figcaption>图 1　Bybit 发展时间线（2018–2026）</figcaption>
+</figure>
+<p><strong>2018–2020：合约专精。</strong> 只做永续合约，靠深度、API 稳定性、低延迟吸引专业交易者。这一阶段用户不多，但在量化与高频圈子里口碑极好。</p>
+<p><strong>2021–2022：品类扩张。</strong> 上线现货、期权、跟单、Earn，用户破千万；2022 年把总部从新加坡迁到迪拜，同时孵化 Mantle（L2，后成为其生态核心）。</p>
+<p><strong>2023–2024：规模跃升。</strong> 2024 年 6 月按交易量超越 Coinbase，成为全球第二（Kaiko 数据）。这一年 WSOT 交易赛创下吉尼斯纪录（24 小时内线上交易赛参赛人数最多）。</p>
+<p><strong>2025：危机与合规。</strong> 2 月 21 日被盗 15 亿美元，6 天内补齐；5 月获奥地利 FMA 的 MiCA 牌照，7 月 1 日 bybit.eu 上线；10 月获阿联酋 SCA 的 VAPO 牌照，成为该国首家正式获批的交易所。</p>
+<p><strong>2026：平台化。</strong> 11 月 20 日用户破 9000 万；产品扩到股票（1000+ 美股/ETF）、TradFi 永续、Bybit Card（400 万张）、Bybit AI Skills（3 月）；欧洲用户整体迁移至 Bybit EU。</p>
+<section id="s4"><h2><span class="num">04</span>规模与市场地位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th>数值</th>
+<th>时点/口径</th>
+<th>来源</th>
+</tr></thead><tbody>
+<tr>
+<td>注册用户</td>
+<td>9000 万</td>
+<td>2026-11-20</td>
+<td>官方</td>
+</tr>
+<tr>
+<td>日总交易量</td>
+<td>185.9 亿美元</td>
+<td>2026-12-01</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>日合约量</td>
+<td>159.9 亿美元（USDT）+ 2.67 亿（币本位）</td>
+<td>同上</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>日现货量</td>
+<td>23.4 亿美元（标准化 16.6 亿）</td>
+<td>同上</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>未平仓合约</td>
+<td>53.2 亿美元</td>
+<td>同上</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>平台储备</td>
+<td>133.8 亿美元</td>
+<td>同上</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>现货份额</td>
+<td>前十大 CEX 中 10%，第 2</td>
+<td>2026 Q2</td>
+<td>CoinGecko</td>
+</tr>
+<tr>
+<td>现货币种</td>
+<td>389–493 个</td>
+<td>2026</td>
+<td>CoinGecko / DefiLlama</td>
+</tr>
+<tr>
+<td>PoR</td>
+<td>BTC 104%、ETH 103%、USDT 110%</td>
+<td>2026-09</td>
+<td>Hacken</td>
+</tr>
+<tr>
+<td>信任分</td>
+<td>9/10</td>
+<td>2026-10</td>
+<td>CoinGecko</td>
+</tr>
+<tr>
+<td>CEX 综合评分</td>
+<td>72.6/100，全球第 5</td>
+<td>2026-12</td>
+<td>DefiLlama</td>
+</tr>
+</tbody></table></div>
+<figure>
+<svg viewBox="0 0 1000 330" role="img" aria-label="Bybit 双实体结构">
+  <g font-family="-apple-system,PingFang SC,sans-serif">
+    <text x="60" y="30" font-size="13" font-weight="600" fill="#1c1b1a">Bybit 的双实体结构：全球站与欧盟站彻底隔离</text>
+    <rect x="50" y="58" width="420" height="220" rx="8" fill="#faf8f5" stroke="#e3dfd9"/>
+    <rect x="530" y="58" width="420" height="220" rx="8" fill="#eef4f1" stroke="#cfe0d8"/>
+    <text x="70" y="86" font-size="13" font-weight="700" fill="#5b3fa8">Bybit Global（bybit.com）</text>
+    <text x="550" y="86" font-size="13" font-weight="700" fill="#1f6b4f">Bybit EU GmbH（bybit.eu）</text>
+    <g font-size="11.5" fill="#4a4744">
+      <text x="70" y="116">主体：Bybit Fintech Ltd（迪拜）</text>
+      <text x="70" y="140">监管：阿联酋 SCA VAPO、哈萨克 AFSA</text>
+      <text x="70" y="164">产品：全品类（含 USDT、高杠杆）</text>
+      <text x="70" y="188">用户：181 国，除受限地区</text>
+      <text x="70" y="212">储备：133.8 亿美元（集团口径）</text>
+      <text x="70" y="236">风险：分区罚款、部分地区退场</text>
+      <text x="70" y="262" fill="#a8431f">法国、马来西亚已退出；日本受限</text>
+
+      <text x="550" y="116">主体：Bybit EU GmbH（维也纳）</text>
+      <text x="550" y="140">监管：奥地利 FMA（MiCA CASP）</text>
+      <text x="550" y="164">产品：115+ 币种、135 对，无 USDT</text>
+      <text x="550" y="188">稳定币：USDQ / EURQ（MiCA 合规）</text>
+      <text x="550" y="212">用户：EEA 30 国（不含马耳他）</text>
+      <text x="550" y="236">要求：重新 KYC、旅行规则、资产隔离</text>
+      <text x="550" y="262" fill="#1f6b4f">2026-07-01 前完成全量迁移</text>
+    </g>
+    <line x1="470" y1="168" x2="530" y2="168" stroke="#c9bfe0" stroke-dasharray="4 3"/>
+    <text x="500" y="160" text-anchor="middle" font-size="11" fill="#7a7570">隔离</text>
+    <text x="60" y="306" font-size="11" fill="#7a7570">注：两个实体为不同法人、不同牌照、不同产品范围；用户资产不互通，需重新注册与 KYC。</text>
+  </g>
+</svg>
+<figcaption>图 2　Bybit 的“全球站 + 欧盟站”双实体架构</figcaption>
+</figure>
+<p><strong>三个判断：</strong></p>
+<ol>
+<li><strong>它是真正的全球第二。</strong> 日合约 160 亿美元，是 Bitget 的 2 倍、Gate 的 1.6 倍、MEXC 的 1.2 倍。未平仓 53 亿美元，说明持仓型交易者多，不是纯刷量。</li>
+<li><strong>储备最厚。</strong> 133.8 亿美元储备对应 186 亿美元日交易量，覆盖率在六家中最高（Gate 81.8 亿 / 100 亿，Bitget 55 亿 / 80 亿，Bitunix 3.8 亿 / 21 亿）。这是它能扛住 15 亿美元被盗的底气。</li>
+<li><strong>双实体是护城河。</strong> 2026 年 7 月 MiCA 大限，MEXC、XT、Bitunix 被迫退出欧盟，Bitget 还在申请，Bybit 已经完成迁移。这不是运气，是 2025 年 5 月就开始布局的结果。</li>
+</ol>
+<section id="s5"><h2><span class="num">05</span>产品体系</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>板块</th>
+<th>产品</th>
+<th>特点</th>
+</tr></thead><tbody>
+<tr>
+<td>合约</td>
+<td>910 个 USDT 永续 + 22 个币本位</td>
+<td>0.02%/0.055%，最高 100x，深度行业第二</td>
+</tr>
+<tr>
+<td>现货</td>
+<td>493 个交易对</td>
+<td>0.1%/0.1%，币种数少于 MEXC/Gate</td>
+</tr>
+<tr>
+<td>期权</td>
+<td>BTC/ETH 期权</td>
+<td>做市商体系成熟，机构用得多</td>
+</tr>
+<tr>
+<td>跟单</td>
+<td>现货 + 合约跟单</td>
+<td>规模小于 Bitget，但质量较高</td>
+</tr>
+<tr>
+<td>机器人</td>
+<td>网格、DCA、合约网格</td>
+<td>标配</td>
+</tr>
+<tr>
+<td>股票</td>
+<td>1000+ 美股/ETF（2026-10 起）</td>
+<td>合资格用户，代币化股票</td>
+</tr>
+<tr>
+<td>TradFi</td>
+<td>黄金、外汇、指数永续</td>
+<td>与加密同一账户</td>
+</tr>
+<tr>
+<td>支付</td>
+<td>Bybit Card（400 万张）</td>
+<td>Mastercard 网络</td>
+</tr>
+<tr>
+<td>钱包</td>
+<td>Bybit Wallet / Byreal</td>
+<td>自托管 + DEX</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Bybit AI Skills（2026-03）</td>
+<td>AI Agent 工具箱</td>
+</tr>
+<tr>
+<td>理财</td>
+<td>Earn、双币、结构化、链上质押</td>
+<td>机构级产品较多</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>API、托管、做市、OTC</td>
+<td>核心客群之一</td>
+</tr>
+</tbody></table></div>
+<p><strong>产品战略：深度优先，广度其次。</strong> Bybit 的现货只有 493 个币种，远少于 MEXC（3000+）和 Gate（4500+），但它把资源全投在合约深度、API 稳定性、机构服务上。这是一个明确的取舍：<strong>服务 10% 的专业交易者，赚 80% 的手续费。</strong></p>
+<section id="s6"><h2><span class="num">06</span>技术与安全</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>维度</th>
+<th>现状</th>
+<th>评价</th>
+</tr></thead><tbody>
+<tr>
+<td>吞吐</td>
+<td>宣称 100,000 TPS，99.9% 可用性</td>
+<td>官方口径，业内最高一档</td>
+</tr>
+<tr>
+<td>撮合延迟</td>
+<td>未公开具体值，业内估计 &lt;10ms</td>
+<td>与 Binance、OKX 同档</td>
+</tr>
+<tr>
+<td>深度</td>
+<td>BTC/ETH 合约 0.05% 内深度行业第二</td>
+<td>TokenInsight / CoinGecko 多次验证</td>
+</tr>
+<tr>
+<td>托管</td>
+<td>冷热分离、多签、MPC</td>
+<td>未披露具体托管方</td>
+</tr>
+<tr>
+<td>PoR</td>
+<td>月度 Merkle Tree，Hacken 审计</td>
+<td>BTC 104%、ETH 103%、USDT 110%</td>
+</tr>
+<tr>
+<td>保险/保障</td>
+<td>无公开保险基金，靠自有储备兜底</td>
+<td>与 Bitget 的 3.8 亿保护基金不同</td>
+</tr>
+<tr>
+<td>历史事件</td>
+<td>2025-02-21 被盗 15 亿美元</td>
+<td>已全额兑付</td>
+</tr>
+</tbody></table></div>
+<h3>15 亿美元被盗事件：为什么它反而成了信任资产</h3>
+<ul>
+<li><strong>攻击路径：</strong> 朝鲜 Lazarus（FBI 代号 TraderTraitor）入侵 Safe{Wallet} 一位开发者的电脑，篡改签名界面，诱导多签人签署恶意交易。<strong>问题不在 Bybit 自己的系统</strong>，而在供应链。</li>
+<li><strong>损失：</strong> 401,347 枚 ETH，约 14–15 亿美元，是史上最大单笔加密盗窃。</li>
+<li><strong>处置：</strong> 数天内通过借款与场外购买补齐 ETH 缺口；全程未停止提现；公开地址与资金流向；在美国法院起诉朝鲜；后续每月 PoR 持续披露。</li>
+<li><strong>结果：</strong> 用户零损失，2025 年用户从 7000 万涨到 8000 万，2026 年破 9000 万。<strong>市场用脚投票，认可了它的偿付能力与处置透明度。</strong></li>
+</ul>
+<div class="callout">
+<div class="ct">这件事的真正启示</div>
+<p>交易所的安全性不取决于“是否被黑”，而取决于“被黑之后能不能兑付”。Bybit 用 133 亿美元储备 + 6 天补齐，证明了偿付能力；XT 用 170 万美元被盗 + 暂停全部提现，证明了相反的东西。<strong>对用户而言，储备规模与 PoR 透明度，比“零事故”的宣传更可信。</strong></p>
+</div>
+<section id="s7"><h2><span class="num">07</span>商业模式与收入</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>收入项</th>
+<th>估算方式</th>
+<th>年收入区间</th>
+</tr></thead><tbody>
+<tr>
+<td>合约手续费</td>
+<td>日 160 亿美元 × 0.03% × 365</td>
+<td>17.5 亿美元</td>
+</tr>
+<tr>
+<td>现货手续费</td>
+<td>日 20 亿美元 × 0.07% × 365</td>
+<td>5.1 亿美元</td>
+</tr>
+<tr>
+<td>期权</td>
+<td>名义额较小，费率高</td>
+<td>1 亿–2 亿美元</td>
+</tr>
+<tr>
+<td>Earn / 借贷 / 结构化</td>
+<td>利差与产品费</td>
+<td>1.5 亿–2.5 亿美元</td>
+</tr>
+<tr>
+<td>卡 / 支付</td>
+<td>交换费分成</td>
+<td>0.3 亿–0.6 亿美元</td>
+</tr>
+<tr>
+<td>上币 / Launchpad</td>
+<td>中等</td>
+<td>0.3 亿–0.8 亿美元</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td><strong>约 26 亿–29 亿美元</strong></td>
+</tr>
+</tbody></table></div>
+<div class="callout">
+<div class="ct">收入估算的边界</div>
+<p>Bybit 无审计财报。上表按“交易量 × 有效费率”正推，未扣除 VIP 返佣、做市商返点、刷量占比。若按 70% 有效交易量折算，收入约 18 亿–20 亿美元。<strong>合理区间：18 亿–29 亿美元，量级为“二十亿美元级”。</strong></p>
+</div>
+<p><strong>成本端的三块大头：</strong></p>
+<ul>
+<li><strong>安全与合规：</strong> 15 亿美元被盗后的补库成本、MiCA 实体建设、各地牌照与律师费用，估计每年 3 亿–5 亿美元。</li>
+<li><strong>品牌：</strong> 红牛车队、阿根廷足协、WSOT 奖池，估计每年 1.5 亿–2.5 亿美元。</li>
+<li><strong>技术与人力：</strong> 2000–3000 人团队，估计 3 亿–4 亿美元。</li>
+</ul>
+<p><strong>净利率估计 35%–45%</strong>，在六家中属于健康水平。</p>
+<section id="s8"><h2><span class="num">08</span>增长引擎与营销</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>手段</th>
+<th>具体做法</th>
+<th>评价</th>
+</tr></thead><tbody>
+<tr>
+<td>F1 赞助</td>
+<td>Oracle Red Bull Racing 官方合作伙伴</td>
+<td>与 Gate 直接竞争同一标的，曝光量最大</td>
+</tr>
+<tr>
+<td>足球</td>
+<td>阿根廷足协（AFA）官方赞助</td>
+<td>借世界杯周期放大</td>
+</tr>
+<tr>
+<td>交易赛事</td>
+<td>WSOT（World Series of Trading），2025 年创吉尼斯纪录</td>
+<td>行业最强赛事 IP</td>
+</tr>
+<tr>
+<td>产品口碑</td>
+<td>深度、API、稳定性</td>
+<td>专业交易者的自然传播</td>
+</tr>
+<tr>
+<td>支付</td>
+<td>Bybit Card 400 万张</td>
+<td>从交易延伸到消费</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>做市商、API、托管</td>
+<td>高净值与机构客群</td>
+</tr>
+<tr>
+<td>危机公关</td>
+<td>被盗后的透明处置</td>
+<td>反向转化为信任资产</td>
+</tr>
+</tbody></table></div>
+<p><strong>营销评价：Bybit 是六家里“品牌投入产出比”最高的一家。</strong> 红牛车队 + 阿根廷 + WSOT 三件套，覆盖 F1 观众、足球迷、交易者三类人群，且都与“速度、极限、竞技”的品牌调性一致。相比之下，CoinW 的东亚杯与麦格雷戈更偏区域和话题，Gate 的国米更偏欧洲本地。</p>
+<section id="s9"><h2><span class="num">09</span>合规与风险</h2>
+<h3>监管记录（截至 2026-12）</h3>
+<div class="tw"><table>
+<thead><tr>
+<th>辖区</th>
+<th>机构</th>
+<th>时间</th>
+<th>措施</th>
+<th>性质</th>
+</tr></thead><tbody>
+<tr>
+<td>欧盟</td>
+<td>奥地利 FMA</td>
+<td>2025-05-28</td>
+<td>MiCA CASP 牌照（Bybit EU GmbH）</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>阿联酋</td>
+<td>SCA</td>
+<td>2025-10-11</td>
+<td>VAPO 牌照，该国首家</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>哈萨克斯坦</td>
+<td>AFSA</td>
+<td>2025</td>
+<td>牌照</td>
+<td>正面</td>
+</tr>
+<tr>
+<td>印度</td>
+<td>FIU</td>
+<td>2025-01-31</td>
+<td>罚款 9270 万卢比（约 106 万美元），后完成登记</td>
+<td>罚款</td>
+</tr>
+<tr>
+<td>荷兰</td>
+<td>DNB</td>
+<td>2024-10-22</td>
+<td>罚款 225 万欧元（无登记经营）</td>
+<td>罚款</td>
+</tr>
+<tr>
+<td>法国</td>
+<td>AMF</td>
+<td>2025-08</td>
+<td>警告后退出：8-02 只减仓、8-13 强平</td>
+<td>退出</td>
+</tr>
+<tr>
+<td>加拿大</td>
+<td>OSC</td>
+<td>2022–2023</td>
+<td>和解约 240 万美元，2023-05 退出</td>
+<td>退出</td>
+</tr>
+<tr>
+<td>马来西亚</td>
+<td>SC</td>
+<td>2024-12</td>
+<td>要求停止运营；2026-04 移出警示名单</td>
+<td>退出</td>
+</tr>
+<tr>
+<td>日本</td>
+<td>FSA</td>
+<td>2025-02 起</td>
+<td>下架 App、停新用户、逐步限制</td>
+<td>限制</td>
+</tr>
+<tr>
+<td>新加坡</td>
+<td>MAS</td>
+<td>2026-06-17</td>
+<td>列入投资者警示名单</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>中国台湾</td>
+<td>VASP 公会</td>
+<td>2026-06-11</td>
+<td>列入警示名单</td>
+<td>警告</td>
+</tr>
+</tbody></table></div>
+<h3>风险清单</h3>
+<div class="tw"><table>
+<thead><tr>
+<th>风险</th>
+<th>等级</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>被盗事件的长尾影响</td>
+<td>中</td>
+<td>已全额兑付，但 15 亿美元的品牌伤痕仍在</td>
+</tr>
+<tr>
+<td>分区合规的摩擦</td>
+<td>中高</td>
+<td>法国、加拿大、马来西亚退出，日本受限，用户可用性不稳定</td>
+</tr>
+<tr>
+<td>欧盟站产品缩水</td>
+<td>中</td>
+<td>无 USDT、杠杆受限、需重新 KYC，用户体验下降</td>
+</tr>
+<tr>
+<td>依赖合约收入</td>
+<td>中高</td>
+<td>合约占收入 65%+，熊市弹性向下</td>
+</tr>
+<tr>
+<td>无平台币</td>
+<td>低</td>
+<td>缺融资工具，但也避免了代币价格绑架</td>
+</tr>
+<tr>
+<td>储备真实性</td>
+<td>低</td>
+<td>133.8 亿美元、月度 PoR、Hacken 审计，透明度较高</td>
+</tr>
+<tr>
+<td>竞争</td>
+<td>高</td>
+<td>上有币安，下有 Bitget/Bitunix 抢合约份额</td>
+</tr>
+</tbody></table></div>
+<section id="s10"><h2><span class="num">10</span>竞争定位与启示</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>对手</th>
+<th>Bybit 的相对优势</th>
+<th>相对劣势</th>
+</tr></thead><tbody>
+<tr>
+<td>币安</td>
+<td>合约深度接近、产品更聚焦、机构服务更灵活</td>
+<td>现货广度、法币通道、品牌、合规全面落后</td>
+</tr>
+<tr>
+<td>Bitget</td>
+<td>储备厚 2.4 倍、MiCA 已获批、深度更强</td>
+<td>跟单生态、CFD 规模、UEX 落地速度不如</td>
+</tr>
+<tr>
+<td>Gate</td>
+<td>储备厚 1.6 倍、合约深度更强、品牌更国际化</td>
+<td>牌照广度、多资产、13 年历史不如</td>
+</tr>
+<tr>
+<td>MEXC</td>
+<td>合规、储备、深度、品牌全面领先</td>
+<td>上币速度、费率（0 vs 0.1%）不如</td>
+</tr>
+</tbody></table></div>
+<p><strong>可借鉴的三点：</strong></p>
+<ol>
+<li><strong>危机处置就是品牌建设。</strong> Bybit 被盗后的 6 天，比任何广告都更能建立信任。前提是：有足够的储备、有透明的披露、有不停提现的底气。</li>
+<li><strong>合规要做“实体隔离”，不是“口号合规”。</strong> Bybit EU 是独立法人、独立牌照、独立产品，这让欧盟业务在 2026 年 7 月大限时毫发无伤。</li>
+<li><strong>深度优先于广度。</strong> 493 个现货币种换来 160 亿美元日合约量，说明专业交易者的价值远高于长尾用户。这是与 MEXC 完全相反的战略选择，但同样成功。</li>
+</ol>
+<p><strong>不可借鉴的一点：</strong> 15 亿美元的储备门槛。Bybit 能扛住被盗，是因为它有 133 亿美元储备；多数二线所没有这个缓冲，一次同级别事件就是终局。</p>
+<section id="s11"><h2><span class="num">11</span>附录：数据冲突清单</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th>冲突值</th>
+<th>处理方式</th>
+</tr></thead><tbody>
+<tr>
+<td>用户数</td>
+<td>8000 万（2025 末）/ 8200 万（2026-02）/ 9000 万（2026-11-20）</td>
+<td>取 9000 万，标注时点</td>
+</tr>
+<tr>
+<td>日交易量</td>
+<td>180 亿美元（2026-08 官方）/ 185.9 亿（DefiLlama 12-01）</td>
+<td>取 DefiLlama</td>
+</tr>
+<tr>
+<td>现货币种</td>
+<td>389（CoinGecko）/ 493（DefiLlama）</td>
+<td>取 493，注明统计口径</td>
+</tr>
+<tr>
+<td>储备</td>
+<td>133.8 亿美元（DefiLlama 12-01）</td>
+<td>单一来源</td>
+</tr>
+<tr>
+<td>被盗金额</td>
+<td>14 亿 / 15 亿美元 / 401,347 ETH</td>
+<td>统一写“约 15 亿美元（40.1 万 ETH）”</td>
+</tr>
+<tr>
+<td>收入</td>
+<td>无官方数据，本报告 26–29 亿</td>
+<td>标注为估算</td>
+</tr>
+<tr>
+<td>MiCA 时间</td>
+<td>2025-05 获批 / 2025-07-01 上线 bybit.eu</td>
+<td>分别标注</td>
+</tr>
+</tbody></table></div>
+<p><strong>主要来源：</strong> DefiLlama（2026-12-01）、Bybit 官网与八周年文章、Bybit EU 官方公告与新闻稿、Hacken PoR（2026-09-23）、FBI 公告（2025-02-26）、荷兰 DNB 罚款公告（2024-10-22）、印度 FIU 处罚（2025-01）、法国 AMF 警告与退出公告（2025-08）、CoinGecko Q2 2026 现货份额报告、Kaiko（2024-06）。</p>
+<footer>本报告由公开资料整理，数据口径与来源见各章标注及附录。撰写日期 2026.12。不构成投资建议。</footer>
+</main>
+</div></div>
+</body>
+</html>

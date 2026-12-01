@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交易所研究库 · 2026.12</title>
+<style>
+  :root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+  --line:#e3dfd9;--accent:#5b3fa8;--warn:#a8431f;--ok:#1f6b4f;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.75;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;}
+  .hero{background:var(--paper);border-bottom:1px solid var(--line);padding:64px 0 44px;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 28px;}
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+  h1{font-size:38px;line-height:1.25;margin:0 0 14px;letter-spacing:-.02em;}
+  .deck{font-size:16px;color:var(--ink-2);max-width:760px;margin:0;}
+  .meta{margin-top:20px;font-size:12.5px;color:var(--ink-3);display:flex;gap:22px;flex-wrap:wrap;}
+  main{padding:40px 0 80px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 24px;
+  display:flex;flex-direction:column;gap:10px;}
+  .card h2{font-size:19px;margin:0;display:flex;align-items:baseline;gap:10px;}
+  .card h2 span{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--ink-3);}
+  .card p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.7;}
+  .kv{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin-top:2px;}
+  .kv b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums;}
+  .links{margin-top:auto;padding-top:10px;display:flex;gap:14px;font-size:12.5px;}
+  .links a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;}
+  .links a:hover{border-bottom-color:var(--accent);}
+  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:20px;margin-left:auto;font-weight:600;}
+  .t-ok{background:#e9f3ee;color:var(--ok);}
+  .t-warn{background:#fbeee8;color:var(--warn);}
+  .t-mid{background:#f0ecf8;color:var(--accent);}
+  .wide{grid-column:1 / -1;}
+  .wide h2{font-size:22px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
+  th{text-align:left;font-weight:650;padding:9px 10px;border-bottom:1px solid var(--line);background:#faf8f5;white-space:nowrap;}
+  td{padding:8px 10px;border-bottom:1px solid #efebe5;color:var(--ink-2);}
+  tr:last-child td{border-bottom:0;}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:12px;color:var(--ink-3);}
+  @media (max-width:820px){.grid{grid-template-columns:1fr;}h1{font-size:28px;}}
+  @media print{body{background:#fff;}.card{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="kicker">Exchange Research Library</div>
+  <h1>交易所研究库</h1>
+  <p class="deck">七家二线交易所的单所深度报告与一份横向对比。统一口径、统一模板、附数据冲突清单；每份含 md 源文件、html 主版本与 pdf 打印版。</p>
+  <div class="meta"><span>研究标的 7 家</span><span>数据截止 2026-12-01</span><span>版本 v1.0</span></div>
+</div></div>
+
+<main><div class="wrap">
+  <div class="grid">
+
+    <div class="card wide">
+      <h2>七家横评：五种活法 <span>COMPARISON</span><span class="tag t-mid">先读这篇</span></h2>
+      <p>把 CoinW、MEXC、Gate、XT、Bitunix、Bitget、Bybit 放在同一套口径下，比较规模、储备、合规、收入模型与产品差异。核心结论：合规已是分水岭，储备厚度决定抗风险能力。</p>
+      <table>
+        <thead><tr><th>类型</th><th>代表</th><th>核心打法</th><th>致命短板</th></tr></thead>
+        <tbody>
+          <tr><td>广度型</td><td>MEXC、XT</td><td>3000+ 资产、0 费/低费</td><td>合规</td></tr>
+          <tr><td>合规型</td><td>Gate、Bybit</td><td>提前 3–4 年铺牌照、做 PoR</td><td>增长慢</td></tr>
+          <tr><td>产品型</td><td>Bitunix</td><td>下单环节创新 + KOL</td><td>底子薄</td></tr>
+          <tr><td>生态型</td><td>Bitget</td><td>跟单网络 + UEX + 钱包</td><td>安全 / 区域合规</td></tr>
+          <tr><td>营销型</td><td>CoinW</td><td>体育赞助 + 高息理财</td><td>收入单一</td></tr>
+        </tbody>
+      </table>
+      <div class="links"><a href="compare/compare-research.html">阅读 HTML</a><a href="compare/compare-research.pdf">PDF</a><a href="compare/compare-research.md">Markdown</a></div>
+    </div>
+
+    <div class="card">
+      <h2>MEXC（抹茶）<span>2018</span><span class="tag t-warn">FinCEN 点名</span></h2>
+      <p>全球最激进的上币工厂：0 手续费 + 3000+ 资产换到 8%–9% 现货份额，也换来 2026 年 11 月的“主要洗钱关注对象”认定。</p>
+      <div class="kv"><span>用户 <b>4000 万</b></span><span>合约/日 <b>135 亿</b></span><span>储备 <b>50 亿</b></span></div>
+      <div class="links"><a href="mexc/mexc-research.html">HTML</a><a href="mexc/mexc-research.pdf">PDF</a><a href="mexc/mexc-research.md">MD</a></div>
+    </div>
+
+    <div class="card">
+      <h2>Gate（大门）<span>2013</span><span class="tag t-ok">MiCA 持牌</span></h2>
+      <p>十三年老所里唯一完成合规转身的一家：MiCA + VARA + 日本牌照，再用多资产与 AI 把自己重定义为 Web3 操作系统。</p>
+      <div class="kv"><span>用户 <b>5800 万</b></span><span>合约/日 <b>109 亿</b></span><span>储备 <b>81.8 亿</b></span></div>
+      <div class="links"><a href="gate/gate-research.html">HTML</a><a href="gate/gate-research.pdf">PDF</a><a href="gate/gate-research.md">MD</a></div>
+    </div>
+
+    <div class="card">
+      <h2>XT <span>2018</span><span class="tag t-warn">无有效牌照</span></h2>
+      <p>MEXC 模式的简化版：学上币、学免 KYC、学高杠杆，但 PoR 自证、CER.live CCC、VARA 认定无牌、加拿大罚 200 万加元。</p>
+      <div class="kv"><span>用户 <b>1200 万</b></span><span>合约/日 <b>69 亿</b></span><span>储备 <b>未披露</b></span></div>
+      <div class="links"><a href="xt/xt-research.html">HTML</a><a href="xt/xt-research.pdf">PDF</a><a href="xt/xt-research.md">MD</a></div>
+    </div>
+
+    <div class="card">
+      <h2>Bitunix <span>2021</span><span class="tag t-mid">产品驱动</span></h2>
+      <p>六家里唯一靠产品创新而非流量增长的：以损定仓、多仓位、超级预警，三项行业首创；代价是储备只有 3.8 亿美元。</p>
+      <div class="kv"><span>用户 <b>500 万</b></span><span>合约/日 <b>21 亿</b></span><span>储备 <b>3.8 亿</b></span></div>
+      <div class="links"><a href="bitunix/bitunix-research.html">HTML</a><a href="bitunix/bitunix-research.pdf">PDF</a><a href="bitunix/bitunix-research.md">MD</a></div>
+    </div>
+
+    <div class="card">
+      <h2>Bitget <span>2018</span><span class="tag t-warn">泰国刑事控告</span></h2>
+      <p>从跟单起家长成 UEX：1.25 亿用户、季度 1.86 万亿美元，CFD 已占 20%；代价是 9 月 3.88 亿美元被盗与 12 月泰国封网。</p>
+      <div class="kv"><span>用户 <b>1.25 亿</b></span><span>合约/日 <b>70 亿</b></span><span>储备 <b>55 亿</b></span></div>
+      <div class="links"><a href="bitget/bitget-research.html">HTML</a><a href="bitget/bitget-research.pdf">PDF</a><a href="bitget/bitget-research.md">MD</a></div>
+    </div>
+
+    <div class="card">
+      <h2>Bybit <span>2018</span><span class="tag t-ok">MiCA + VAPO</span></h2>
+      <p>真正的全球第二：日合约 160 亿美元、储备 133.8 亿美元、9000 万用户。用 15 亿美元被盗后的 6 天兑付，证明了偿付能力。</p>
+      <div class="kv"><span>用户 <b>9000 万</b></span><span>合约/日 <b>160 亿</b></span><span>储备 <b>133.8 亿</b></span></div>
+      <div class="links"><a href="bybit/bybit-research.html">HTML</a><a href="bybit/bybit-research.pdf">PDF</a><a href="bybit/bybit-research.md">MD</a></div>
+    </div>
+
+    <div class="card">
+      <h2>CoinW（币赢）<span>2017</span><span class="tag t-warn">合规高风险</span></h2>
+      <p>以合约为主要业务的离岸二线所：合约/现货比 38.6:1，靠东亚杯、麦格雷戈与高息理财支撑增长，台湾负责人一审被判 22 年。</p>
+      <div class="kv"><span>用户 <b>2000 万</b></span><span>合约/日 <b>241 亿</b></span><span>储备 <b>未披露</b></span></div>
+      <div class="links"><a href="coinw/coinw-research.html">HTML</a><a href="coinw/coinw-research.pdf">PDF</a><a href="coinw/coinw-research.md">MD</a></div>
+    </div>
+
+  </div>
+</div></main>
+
+<footer><div class="wrap">
+  全部报告基于公开资料整理，含监管机构公告、交易所官方披露、CoinGecko / DefiLlama / CoinGlass 数据与第三方评测。收入数据为估算，不构成投资建议。撰写：2026 年 12 月。
+</div></footer>
+</body>
+</html>
