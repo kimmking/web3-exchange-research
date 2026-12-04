@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>椭圆曲线 · ECDSA · EdDSA · 密码学算法笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:26px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:16px;font-size:13px}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper)}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">密码学<span>·</span>算法笔记</a>
+  <nav class="topnav"><a href="index.html">密码学算法地图</a><a href="rsa.html">RSA</a><a href="ecc.html" class="on">椭圆曲线 · ECDSA · EdDSA</a><a href="symmetric.html">对称加密与哈希</a><a href="compare.html">选型 · 实测 · 迁移</a></nav>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">Elliptic curve</div>
+  <h1>椭圆曲线 · ECDSA · EdDSA</h1>
+  <p class="deck">同样 128 位安全强度，RSA 要 3072 位密钥、256 字节签名；椭圆曲线只要 256 位密钥、64 字节签名。这不是压缩技巧，而是换了底层难题：从「分解大整数」换成「求椭圆曲线上离散对数」。代价是几何直觉更难，以及一个致命细节——签名时用的随机数只要重复一次，私钥当场泄露。</p>
+  <div class="meta"><span><b>主题</b> 应用密码学 · 算法原理与工程选型</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>版本</b> v1.0 · 2026.12</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本页目录</div><a href="#s1">曲线上的点，构成一个群</a>
+<a href="#s2">曲线参数：四个名字，四种取舍</a>
+<a href="#s3">ECDSA：签名方程</a>
+<a href="#s4">nonce 复用：一次重复，私钥归零</a>
+<a href="#s5">EdDSA：把随机数从流程里去掉</a>
+<a href="#s6">选型：三条硬规则</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本页速览</div>
+<p>椭圆曲线密码的全部内容可以概括为三件事：定义一个点群、用标量乘法制造单向性、用签名方程证明私钥持有。ECC 本身不「加密」，它提供的是密钥交换（ECDH）和签名（ECDSA/EdDSA）两种能力。</p>
+<p>本页先讲几何与代数，再拆 ECDSA 的签名方程，然后用两页篇幅讲 nonce 复用如何把私钥算出来——这是过去十五年造成真实资金损失最多的密码学漏洞，比特币、PS3、以太坊靓号钱包都栽在同一处。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">P-256 公钥</div><div class="sv">64 B</div><div class="sn">未压缩 65 B，压缩 33 B</div></div>
+<div class="stat"><div class="sl">P-256 签名</div><div class="sv">70–72 B</div><div class="sn">DER 编码，比 RSA-2048 小 72%</div></div>
+<div class="stat"><div class="sl">Ed25519 签名</div><div class="sv">64 B</div><div class="sn">定长，RFC 8032，无 DER 解析歧义</div></div>
+<div class="stat"><div class="sl">同等强度密钥</div><div class="sv">1/12</div><div class="sn">128 位强度下 ECC 256 位 vs RSA 3072 位</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>曲线上的点，构成一个群</h2>
+<p>椭圆曲线在有限域上定义为满足 <code>y² = x³ + ax + b (mod p)</code> 的所有点，外加一个「无穷远点」作为单位元。这些点可以做加法，并且满足封闭性、结合律、有单位元、有逆元——四条群公理。密码学用的曲线还要满足：点数是接近 p 的大素数倍（cofactor 小），且嵌入度足够大以抵抗配对攻击。</p>
+<figure>
+<svg viewBox="0 0 700 350" role="img" aria-label="椭圆曲线点加几何"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="11">
+    <!-- 坐标轴 -->
+    <line x1="60" y1="200" x2="380" y2="200" stroke="#e4e0da"/>
+    <line x1="207" y1="24" x2="207" y2="300" stroke="#e4e0da"/>
+    <text x="374" y="196" font-size="9.5" fill="#9a948d" text-anchor="end">x</text>
+    <text x="211" y="34" font-size="9.5" fill="#9a948d">y</text>
+
+    <!-- 曲线 y^2 = x^3 - 3x + 3 -->
+    <path d="M78.5 200 L84.6 150 L90.8 132.2 L96.9 119.9 L109.2 103.8 L121.5 94.5 L133.8 89.7 L146.2 88.2 L158.5 89.5 L170.8 93 L183.1 98.3 L195.4 105.3 L207.7 113.4 L220 122.4 L232.3 131.8 L244.6 140.5 L256.9 147.3 L269.2 150 L281.5 146.9 L293.8 137.9 L306.1 124.3 L318.4 107.4 L330.8 88.2 L343.1 67.3 L355.4 44.9 L361.5 33.3" fill="none" stroke="#5b3fa8" stroke-width="1.5"/>
+    <path d="M78.5 200 L84.6 250 L90.8 267.8 L96.9 280.1 L109.2 296.2 L121.5 305.5 L133.8 310.3 L146.2 311.8 L158.5 310.5 L170.8 307 L183.1 301.7 L195.4 294.7 L207.7 286.6 L220 277.6 L232.3 268.2 L244.6 259.5 L256.9 252.7 L269.2 250 L281.5 253.1 L293.8 262.1 L306.1 275.7 L318.4 292.6 L330.8 311.8 L343.1 332.7 L355.4 355.1 L361.5 366.7" fill="none" stroke="#5b3fa8" stroke-width="1.5"/>
+
+    <!-- 割线 P->Q-->
+    <line x1="146.2" y1="88.2" x2="269.2" y2="150" stroke="#a8431f" stroke-width="1.2"/>
+    <line x1="269.2" y1="150" x2="231.2" y2="130.9" stroke="#a8431f" stroke-width="1.2"/>
+    <line x1="231.2" y1="130.9" x2="231.2" y2="269.1" stroke="#a8431f" stroke-width="1" stroke-dasharray="3 3"/>
+
+    <!-- 点 -->
+    <circle cx="146.2" cy="88.2" r="4" fill="#5b3fa8"/>
+    <text x="136" y="80" font-size="10.5" font-weight="700" fill="#5b3fa8">P</text>
+    <circle cx="269.2" cy="150" r="4" fill="#5b3fa8"/>
+    <text x="278" y="146" font-size="10.5" font-weight="700" fill="#5b3fa8">Q</text>
+    <circle cx="231.2" cy="130.9" r="3.5" fill="#fff" stroke="#a8431f" stroke-width="1.4"/>
+    <text x="238" y="126" font-size="10" fill="#a8431f">−R</text>
+    <circle cx="231.2" cy="269.1" r="4" fill="#a8431f"/>
+    <text x="238" y="282" font-size="10.5" font-weight="700" fill="#a8431f">R = P + Q</text>
+
+    <!-- 右侧说明 -->
+    <line x1="404" y1="30" x2="404" y2="320" stroke="#efece7"/>
+    <text x="422" y="42" font-size="11" font-weight="650" fill="#1c1b1a">几何定义（实数域）</text>
+    <text x="422" y="64" font-size="10.5" fill="#454240">过 P、Q 作直线，交曲线于第三点 −R；</text>
+    <text x="422" y="82" font-size="10.5" fill="#454240">把 −R 关于 x 轴反射，得到 R = P + Q。</text>
+    <text x="422" y="104" font-size="10.5" fill="#454240">若 P = Q，用切线代替割线（倍点）。</text>
+    <text x="422" y="122" font-size="10.5" fill="#454240">若 P、Q 的 x 相同、y 相反，和为无穷远点。</text>
+
+    <rect x="422" y="140" width="262" height="82" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="436" y="158" font-size="10.3" font-weight="650" fill="#1c1b1a">代数形式（有限域上）</text>
+    <text x="436" y="176" font-size="10" fill="#454240" font-family="ui-monospace,monospace">λ = (y₂−y₁)/(x₂−x₁)</text>
+    <text x="436" y="194" font-size="10" fill="#454240" font-family="ui-monospace,monospace">x₃ = λ² − x₁ − x₂</text>
+    <text x="436" y="212" font-size="10" fill="#454240" font-family="ui-monospace,monospace">y₃ = λ(x₁−x₃) − y₁</text>
+
+    <rect x="422" y="238" width="262" height="70" rx="6" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="436" y="256" font-size="10.3" font-weight="650" fill="#a8431f">关键：实数图像只是直觉</text>
+    <text x="436" y="274" font-size="10" fill="#7d5340">真实曲线定义在 2²⁵⁶ 量级的有限域上，</text>
+    <text x="436" y="292" font-size="10" fill="#7d5340">图像是一团散点，没有「曲线」可看。</text>
+  </g>
+</svg>
+<figcaption>图 1　y² = x³ − 3x + 3 在实数域上的点加构造：P(−1, 2.236)、Q(1, 1)，割线交于 (0.382, 1.382)，反射得 R(0.382, −1.382)。密码学中同样的公式在有限域上执行，几何图像消失，但代数规则不变。</figcaption>
+</figure>
+<p>有了加法，就能定义<strong>标量乘法</strong>：<code>k·P = P + P + … + P</code>（k 次）。这一步是单向的——已知 k 和 P 算 Q = kP 很快（约 256 次点加，用 double-and-add），已知 P 和 Q 反推 k 就是椭圆曲线离散对数问题（ECDLP），目前最快的通用算法 Pollard's rho 需要约 √n ≈ 2¹²⁸ 步。<strong>这就是 256 位曲线提供 128 位安全强度的原因：安全位数是曲线阶的一半。</strong></p>
+</section>
+<section id="s2"><h2><span class="num">02</span>曲线参数：四个名字，四种取舍</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>曲线</th>
+<th>形式</th>
+<th>密钥</th>
+<th>签名</th>
+<th>主要用途</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>P-256（secp256r1）</td>
+<td>短 Weierstrass</td>
+<td>32 B</td>
+<td>70–72 B DER</td>
+<td>TLS、JWT ES256、FIDO2</td>
+<td>NIST 标准，参数来源可疑但无实际攻击</td>
+</tr>
+<tr>
+<td>P-384（secp384r1）</td>
+<td>短 Weierstrass</td>
+<td>48 B</td>
+<td>102–104 B</td>
+<td>高保证场景、Suite B</td>
+<td>192 位强度</td>
+</tr>
+<tr>
+<td>secp256k1</td>
+<td>短 Weierstrass</td>
+<td>32 B</td>
+<td>70–72 B DER</td>
+<td>比特币、以太坊</td>
+<td>参数可验证生成，a=0，b=7</td>
+</tr>
+<tr>
+<td>Ed25519</td>
+<td>扭曲 Edwards</td>
+<td>32 B</td>
+<td>64 B 定长</td>
+<td>SSH、TLS、Signal</td>
+<td>最快、最安全、无 DER 解析</td>
+</tr>
+<tr>
+<td>X25519</td>
+<td>Montgomery</td>
+<td>32 B</td>
+<td>—</td>
+<td>TLS 密钥交换</td>
+<td>只做 ECDH，不做签名</td>
+</tr>
+</tbody></table></div>
+<div class="note">
+<div class="ct">三条曲线的实际占有率</div>
+<p>TLS 生态以 <strong>P-256</strong> 为主（兼容性最好），<strong>X25519</strong> 在密钥交换上已超过 P-256；SSH 与新版协议偏好 <strong>Ed25519</strong>；链上生态锁定 <strong>secp256k1</strong>（历史原因：比特币 2009 年选它时，P-256 的参数被怀疑有 NSA 后门）。四条曲线都提供 128 位安全强度，互不兼容，选型由生态而非数学决定。</p>
+</div>
+</section>
+<section id="s3"><h2><span class="num">03</span>ECDSA：签名方程</h2>
+<p>ECDSA 的全部内容就是两个方程。设曲线阶为 n，私钥 d，公钥 Q = d·G，消息哈希为 z（取哈希值高位截断到 n 的位长）。</p>
+<figure>
+<svg viewBox="0 0 700 386" role="img" aria-label="ECDSA 签名与验签流程"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="11">
+    <!-- 签名侧 -->
+    <rect x="14" y="14" width="318" height="352" rx="8" fill="#fbfaf8" stroke="#e4e0da"/>
+    <text x="30" y="36" font-size="11" font-weight="650" fill="#5b3fa8">签名方（持有私钥 d）</text>
+
+    <rect x="30" y="50" width="286" height="34" rx="5" fill="#fff" stroke="#e4e0da"/>
+    <text x="42" y="65" font-size="10.2" fill="#454240">① 计算消息哈希　z = SHA-256(M)</text>
+    <text x="42" y="78" font-size="9.5" fill="#9a948d" font-family="ui-monospace,monospace">截断到 n 的位长</text>
+
+    <path d="M173 84 L173 96" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="30" y="96" width="286" height="50" rx="5" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="42" y="113" font-size="10.2" fill="#a8431f">② 生成一次性随机数 k ∈ [1, n−1]</text>
+    <text x="42" y="128" font-size="9.5" fill="#a8431f">CSPRNG 或 RFC 6979 确定性派生</text>
+    <text x="42" y="142" font-size="9.3" fill="#a8431f">★ 绝对不能重复，重复一次即泄露私钥</text>
+
+    <path d="M173 142 L173 154" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="30" y="154" width="286" height="34" rx="5" fill="#fff" stroke="#e4e0da"/>
+    <text x="42" y="170" font-size="10.2" fill="#454240">③ R = k·G，取横坐标　r = R.x mod n</text>
+    <text x="42" y="183" font-size="9.5" fill="#9a948d">r = 0 时重新选 k（极罕见）</text>
+
+    <path d="M173 188 L173 200" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="30" y="200" width="286" height="40" rx="5" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="42" y="220" font-size="10.5" font-weight="600" fill="#5b3fa8">④ s = k⁻¹ (z + r·d) mod n</text>
+    <text x="42" y="234" font-size="9.5" fill="#7b7671">签名 = (r, s)，DER 编码约 71 字节</text>
+
+    <path d="M173 240 L173 252" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="30" y="252" width="286" height="34" rx="5" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="42" y="274" font-size="10.2" fill="#1f6b4f">输出 (r, s)　不包含 k，也不包含 d</text>
+
+    <text x="30" y="308" font-size="9.8" fill="#7b7671">验证者只需要：消息 M、签名 (r,s)、公钥 Q。</text>
+    <text x="30" y="326" font-size="9.8" fill="#7b7671">整个过程没有加密，签名不是「密文」。</text>
+    <text x="30" y="344" font-size="9.8" fill="#9a948d">k 用完必须立即丢弃，且不可复用。</text>
+
+    <!-- 验证侧 -->
+    <rect x="348" y="14" width="338" height="352" rx="8" fill="#fbfaf8" stroke="#e4e0da"/>
+    <text x="364" y="36" font-size="11" font-weight="650" fill="#16636e">验证方（持有公钥 Q）</text>
+
+    <rect x="364" y="50" width="306" height="34" rx="5" fill="#fff" stroke="#e4e0da"/>
+    <text x="376" y="65" font-size="10.2" fill="#454240">① 检查 1 ≤ r, s ≤ n−1</text>
+    <text x="376" y="78" font-size="9.5" fill="#9a948d">越界直接拒绝，防可塑性变体</text>
+
+    <path d="M517 84 L517 96" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="364" y="96" width="306" height="40" rx="5" fill="#fff" stroke="#e4e0da"/>
+    <text x="376" y="112" font-size="10.2" fill="#454240">② w = s⁻¹ mod n</text>
+    <text x="376" y="128" font-size="9.5" fill="#9a948d">再把哈希同样截断为 z</text>
+
+    <path d="M517 136 L517 148" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="364" y="148" width="306" height="40" rx="5" fill="#fff" stroke="#e4e0da"/>
+    <text x="376" y="164" font-size="10.2" fill="#454240">③ u₁ = z·w　　u₂ = r·w</text>
+    <text x="376" y="180" font-size="9.5" fill="#9a948d">都在模 n 下计算</text>
+
+    <path d="M517 188 L517 200" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="364" y="200" width="306" height="40" rx="5" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="376" y="220" font-size="10.5" font-weight="600" fill="#16636e">④ X = u₁·G + u₂·Q</text>
+    <text x="376" y="234" font-size="9.5" fill="#7b7671">两次标量乘 + 一次点加</text>
+
+    <path d="M517 240 L517 252" stroke="#c9c3bb" marker-end="url(#ar-2)"/>
+
+    <rect x="364" y="252" width="306" height="34" rx="5" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="376" y="274" font-size="10.2" fill="#1f6b4f">⑤ 接受当且仅当　X.x mod n = r</text>
+
+    <text x="364" y="308" font-size="9.8" fill="#7b7671">为什么成立：X = (z/s)G + (r/s)dG</text>
+    <text x="364" y="326" font-size="9.8" fill="#7b7671">　　　　　= ((z + r·d)/s)G = kG = R</text>
+    <text x="364" y="344" font-size="9.8" fill="#9a948d">所以 X 的横坐标必然等于 r。</text>
+  </g>
+</svg>
+<figcaption>图 2　ECDSA 签名与验证。签名方做两次标量乘（k·G），验证方做两次（u₁·G + u₂·Q）；所有代数关系都绕开私钥 d，验证者只需公钥 Q。</figcaption>
+</figure>
+<p>代数上，验签成立的原因只有一行：把 s 的表达式代入 u₁、u₂，会发现 <code>u₁G + u₂Q = ((z + rd)/s)G = kG = R</code>，而 r 就是 R 的横坐标。<strong>整个方案的安全性依赖一个事实：从 (r, s) 和 z 无法解出 d，除非知道 k。</strong></p>
+</section>
+<section id="s4"><h2><span class="num">04</span>nonce 复用：一次重复，私钥归零</h2>
+<p>上面那句话反过来读就是攻击：<strong>如果能知道 k，就能算出 d。</strong> 而如果同一个 k 被用于两条不同消息的签名，两个方程两个未知数，初中代数即可求解。</p>
+<figure>
+<svg viewBox="0 0 700 316" role="img" aria-label="ECDSA nonce 复用导致私钥泄露的推导"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="11">
+    <!-- 两个签名 -->
+    <rect x="14" y="18" width="316" height="70" rx="6" fill="#fff" stroke="#e4e0da"/>
+    <text x="28" y="38" font-size="10.5" font-weight="650" fill="#454240">签名 1（消息哈希 z₁）</text>
+    <text x="28" y="58" font-size="10.8" fill="#5b3fa8" font-family="ui-monospace,monospace">s₁ = k⁻¹(z₁ + r·d) mod n</text>
+    <text x="28" y="76" font-size="9.5" fill="#9a948d">同一个随机数 k，同一个 r</text>
+
+    <rect x="14" y="104" width="316" height="70" rx="6" fill="#fff" stroke="#e4e0da"/>
+    <text x="28" y="124" font-size="10.5" font-weight="650" fill="#454240">签名 2（消息哈希 z₂）</text>
+    <text x="28" y="144" font-size="10.8" fill="#5b3fa8" font-family="ui-monospace,monospace">s₂ = k⁻¹(z₂ + r·d) mod n</text>
+    <text x="28" y="162" font-size="9.5" fill="#9a948d">r 相同 ⇒ 攻击者立刻知道 k 被复用了</text>
+
+    <!-- 推导 -->
+    <path d="M330 90 L360 90" stroke="#c9c3bb" marker-end="url(#ar-3)"/>
+
+    <rect x="360" y="18" width="326" height="156" rx="6" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="374" y="38" font-size="10.5" font-weight="650" fill="#a8431f">两式相减，k 与 d 的关系被消掉一层</text>
+    <text x="374" y="60" font-size="10.5" fill="#454240" font-family="ui-monospace,monospace">s₁ − s₂ = k⁻¹(z₁ − z₂) mod n</text>
+    <text x="374" y="84" font-size="10.5" font-weight="650" fill="#a8431f">① 直接解出 nonce</text>
+    <text x="374" y="104" font-size="10.5" fill="#454240" font-family="ui-monospace,monospace">k = (z₁ − z₂) / (s₁ − s₂) mod n</text>
+    <text x="374" y="128" font-size="10.5" font-weight="650" fill="#a8431f">② 代回任一条签名解私钥</text>
+    <text x="374" y="148" font-size="10.5" fill="#454240" font-family="ui-monospace,monospace">d = (s₁·k − z₁) / r mod n</text>
+    <text x="374" y="166" font-size="9.8" fill="#7d5340">全程只需要两条公开签名，不需要任何暴力搜索。</text>
+
+    <!-- 案例 -->
+    <line x1="14" y1="200" x2="686" y2="200" stroke="#efece7"/>
+    <text x="14" y="220" font-size="10.5" font-weight="650" fill="#1c1b1a">真实事故</text>
+
+    <circle cx="22" cy="242" r="3" fill="#a8431f"/>
+    <text x="32" y="246" font-size="10.2" fill="#454240"><tspan font-weight="650">Sony PS3（2010）</tspan>：固件签名把 k 写成常量，fail0verflow 用两条签名恢复出索尼的私钥，从此可签任意固件。</text>
+
+    <circle cx="22" cy="266" r="3" fill="#a8431f"/>
+    <text x="32" y="270" font-size="10.2" fill="#454240"><tspan font-weight="650">Android SecureRandom（2013）</tspan>：Java 的 RNG 在启动早期状态重复，多个比特币钱包的 k 碰撞，资金被扫。</text>
+
+    <circle cx="22" cy="290" r="3" fill="#a8431f"/>
+    <text x="32" y="294" font-size="10.2" fill="#454240"><tspan font-weight="650">靓号钱包 Profanity（2022）</tspan>：地址生成器只用 32 位随机种子，私钥空间被压缩到 2³²，约 330 万美元被批量取走。</text>
+  </g>
+</svg>
+<figcaption>图 3　nonce 复用的完整推导。注意第 ① 步不需要知道任何秘密，第 ② 步也只是模逆运算——从漏洞到私钥泄露的距离是「一次减法」。</figcaption>
+</figure>
+<p>即使 k 没有完全重复，只要它有偏置（比如高 200 位是 0，只有 56 位随机），也能用格基约简（lattice）从几百条签名中恢复私钥。2019 年的「Return of the Hidden Number Problem」和 2022 年的 Profanity 事件都是这个模式。<strong>结论：nonce 必须由 CSPRNG 生成且每条消息唯一，或者干脆用 RFC 6979 的确定性派生，把随机性从私钥和消息哈希中推导出来。</strong></p>
+<pre class="code"><code>// 错误：用时间戳或计数器当 k
+const k = Date.now();                       // 可预测、可能重复
+
+// 正确：RFC 6979 确定性 nonce（HMAC-DRBG，输入 = 私钥 + 消息哈希）
+// 大多数库已内置：Node 的 crypto.sign(&#x27;sha256&#x27;, data, key) 默认安全
+const sig = crypto.sign(&#x27;sha256&#x27;, msg, { key, dsaEncoding: &#x27;ieee-p1363&#x27; });</code></pre>
+<div class="warnb">
+<div class="ct">ECDSA 的另外两个实现陷阱</div>
+<p><strong>① 不验证公钥在曲线上</strong>：如果验证方把攻击者提供的点直接代入运算，会泄露自己的私钥（无效曲线攻击）。所有库都应在验签前检查点满足曲线方程且在正确子群内。</p>
+<p><strong>② 签名可塑性</strong>：ECDSA 的 (r, s) 与 (r, n−s) 都合法。比特币因此出现过 txid 被篡改导致交易追踪混乱的问题，最终用 BIP-62 强制 low-S（s ≤ n/2）。以太坊不需要，因为它用 v 值做公钥恢复。</p>
+</div>
+</section>
+<section id="s5"><h2><span class="num">05</span>EdDSA：把随机数从流程里去掉</h2>
+<p>Ed25519 是 EdDSA 在 Curve25519 上的实例，2011 年提出、2017 年成为 RFC 8032。它改了三件事，恰好对应 ECDSA 的三个痛点：</p>
+<div class="tw"><table>
+<thead><tr>
+<th>维度</th>
+<th>ECDSA（P-256）</th>
+<th>Ed25519</th>
+</tr></thead><tbody>
+<tr>
+<td>nonce 来源</td>
+<td>外部 CSPRNG，可被复用/偏置</td>
+<td>确定性：<code>r = SHA-512(prefix ‖ M) mod L</code></td>
+</tr>
+<tr>
+<td>签名编码</td>
+<td>ASN.1 DER，长度可变（70–72 B），解析器有歧义历史</td>
+<td>定长 64 字节，<code>R ‖ S</code> 直接拼接</td>
+</tr>
+<tr>
+<td>曲线形式</td>
+<td>短 Weierstrass，点加公式分支多</td>
+<td>扭曲 Edwards，统一公式，天然抗侧信道</td>
+</tr>
+<tr>
+<td>验证方程</td>
+<td><code>X = u₁G + u₂Q</code>，两次标量乘</td>
+<td><code>[S]B = R + [k]A</code>，可批量验证</td>
+</tr>
+<tr>
+<td>标准</td>
+<td>FIPS 186-5 / SEC1</td>
+<td>RFC 8032 / FIPS 186-5</td>
+</tr>
+<tr>
+<td>公钥</td>
+<td>64 B（未压缩）</td>
+<td>32 B</td>
+</tr>
+<tr>
+<td>签名</td>
+<td>70–72 B</td>
+<td>64 B</td>
+</tr>
+</tbody></table></div>
+<p>Ed25519 的签名只有两行：</p>
+<div class="formula">
+<b>签名</b>　r = SHA-512(prefix ‖ M) mod L　　R = r·B　　S = (r + SHA-512(R ‖ A ‖ M)·s) mod L<br>
+<b>输出</b>　(R, S)，64 字节　　<b>验签</b>　[S]B = R + [SHA-512(R ‖ A ‖ M) mod L]·A
+</div>
+<p>因为 r 完全由私钥前缀和消息决定，<strong>同一消息永远得到同一签名，不同消息得到不相关的 r</strong>，不存在「随机数质量」这个攻击面。这也意味着 Ed25519 不需要熵源——在嵌入式设备、容器冷启动、虚拟机快照回滚这些熵容易出问题的场景里，这是决定性的优势。</p>
+<div class="note">
+<div class="ct">为什么 Ed25519 不是「更快的 ECDSA」</div>
+<p>两者的安全假设相同（ECDLP 难解），但威胁模型不同。ECDSA 把安全性的一部分外包给了运行时的随机数生成器，Ed25519 把它收回到了算法内部。工程上这意味着：<strong>Ed25519 的失败模式只有「实现 bug」，ECDSA 还多一个「环境熵不足」。</strong></p>
+</div>
+</section>
+<section id="s6"><h2><span class="num">06</span>选型：三条硬规则</h2>
+<div class="cards">
+<div class="card"><h4>签名一律 Ed25519，除非必须兼容</h4><p>TLS 证书、JWT、代码签名、API 请求签名都可以用。需要与现有 P-256 生态互通时才选 ECDSA，并且必须用 RFC 6979 或高质量 CSPRNG。</p></div>
+<div class="card"><h4>密钥交换用 X25519</h4><p>32 字节公钥、单次标量乘、恒定时间实现。TLS 1.3 里 X25519 的使用率已超过 P-256，且是后量子混合方案 X25519MLKEM768 的经典分量。</p></div>
+<div class="card"><h4>曲线参数只用标准曲线</h4><p>自己生成曲线几乎必然引入小子群、异常曲线或嵌入度问题。P-256、P-384、secp256k1、Curve25519/Ed25519 之外的曲线不要碰。</p></div>
+</div>
+<p>链上场景是唯一必须用 secp256k1 的地方：比特币和以太坊的地址、交易签名、钱包派生全部绑定这条曲线。以太坊的 <code>ecrecover</code> 还要求签名携带恢复 ID（v），能从签名直接推出公钥，这在账户抽象和 meta-transaction 里被大量使用。做交易所钱包对接时，这是绕不过去的兼容性约束。</p>
+</section>
+<div class="lede">
+<div class="lh">下一页</div>
+<p>公钥算法负责「建立信任」，但真正加密数据的是对称算法。下一页讲 AES 与 ChaCha20 的结构、GCM 的认证机制、SHA-2 与 SHA-3 的差异，以及为什么「加密后自己算 MAC」这种手工组合已经被 AEAD 淘汰。</p>
+</div>
+<footer class="pager"><a href="rsa.html"><b>上一页</b>RSA</a><a href="symmetric.html"><b>下一页</b>对称加密与哈希</a></footer>
+<p class="foot">本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准。实测数据来自本机单线程基准，用于相对比较，不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>
