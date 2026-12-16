@@ -21,13 +21,13 @@
 - **储备断层比规模断层更陡。** 最高 Binance 1,093 亿，最低 Hotcoin 1.37 亿，差 798 倍。**但"储备/日量"这个比率反而暴露了另一件事：托管型交易所（Kraken 11.8、Bitfinex 41、Gemini 319、Bitstamp 8.9）的钱是"存着不动的"，交易型交易所（Hotcoin 0.083、Bitunix 0.17、MEXC 0.35）的钱是"当天就要用的"。**
 - **2026 年真正改变格局的只有四件事：** Binance 被盗 63.6 亿美元 + 失去欧盟；HTX 被欧盟交易禁令；MEXC 被 FinCEN 认定为"主要洗钱关注对象"；Coinbase 收购 Deribit、OKX 接入纽交所。**两进两退，中间的人没动。**
 
-**第一梯队（>150 亿）**　Binance、OKX、Bybit、CoinW（存疑）。四家占全样本交易量的 68%。
+**第一梯队（6 家）**　Binance、OKX、Bybit、Bitget、Coinbase、Crypto.com。头部六家占全样本交易量的 62%。
 
-**第二梯队（30–150 亿）**　MEXC、Gate、XT、Bitget、KuCoin、Deribit。靠上币、衍生品或期权活着。
+**第二梯队（6 家）**　MEXC、Gate、CoinW、XT、KuCoin、HTX。靠上币、衍生品或离岸市场活着。
 
-**第三梯队（10–50 亿）**　Kraken、Bitunix、HTX、Coinbase、Crypto.com、BingX、Hotcoin、LBank、Upbit。**这一层最杂：有最合规的，也有最不合规的。**
+**第三梯队（6 家）**　Deribit、Kraken、Bitunix、BingX、LBank、Upbit。**这一层最杂：有最合规的，也有最不合规的。**
 
-**第四梯队（<10 亿）**　Bithumb、Bitvavo、Bitfinex、Bitstamp、Gemini。**规模小，但五家里四家有完整牌照。**
+**第四梯队（6 家）**　Hotcoin、Bithumb、Bitvavo、Bitfinex、Bitstamp、Gemini。**规模最小，六家里四家有完整牌照。**
 
 ## 02 核心指标总表（按日交易量排序）
 
