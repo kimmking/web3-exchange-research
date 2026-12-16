@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KuCoin：把"证明有钱"做到满分，把"证明守规矩"做到零分 · 2026.12</title>
+<style>
+:root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+--line:#e3dfd9;--line-2:#efebe5;--accent:#5b3fa8;--accent-soft:#f0ecf8;
+--warn:#a8431f;--warn-soft:#fbeee8;--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:56px 0 40px;margin-bottom:40px;}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+h1{font-size:38px;line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;font-weight:700;}
+.deck{font-size:17px;color:var(--ink-2);max-width:820px;line-height:1.75;margin:0 0 22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--ink-3);}
+.meta b{color:var(--ink-2);font-weight:600;}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:52px;align-items:start;}
+nav.toc{position:sticky;top:28px;font-size:13px;border-left:2px solid var(--line);padding-left:16px;}
+nav.toc .tl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;line-height:1.45;}
+nav.toc a:hover{color:var(--accent);}
+main{min-width:0;}
+section{margin-bottom:46px;scroll-margin-top:20px;}
+h2{font-size:25px;line-height:1.35;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em;}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.06em;}
+h3{font-size:17.5px;margin:30px 0 10px;font-weight:650;}
+h4{font-size:15px;margin:0 0 6px;font-weight:650;}
+p{margin:0 0 14px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:650;}
+a{color:var(--accent);}
+ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+li{margin-bottom:6px;}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f;}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
+blockquote p{margin:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;overflow-wrap:anywhere;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;overflow-wrap:anywhere;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
+.vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
+.callout{background:var(--warn-soft);border:1px solid #f0d9cd;border-left:3px solid var(--warn);
+border-radius:6px;padding:14px 18px;margin:18px 0 22px;}
+.callout .ct{font-weight:650;color:var(--warn);margin-bottom:6px;font-size:14px;}
+.callout p{margin:0 0 8px;font-size:13.5px;}
+.callout p:last-child{margin:0;}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 20px 12px;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:10px;text-align:center;}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+.pos{color:#a8431f;font-weight:600;}
+.neg{color:#1f6b4f;font-weight:600;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}nav.toc{display:none;}
+.stat-row{grid-template-columns:1fr 1fr;}.verdicts{grid-template-columns:1fr;}h1{font-size:28px;}}
+@media print{
+  @page{size:A4;margin:15mm 13mm 14mm;}
+  body{background:#fff;font-size:10pt;line-height:1.65;}
+  .wrap{max-width:none;padding:0;}
+  header.hero{padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid #ddd;}
+  .hero-inner{padding:0;}
+  h1{font-size:22pt;}
+  .deck{font-size:10.5pt;}
+  nav.toc{display:none;}
+  .layout{display:block;}
+  section{margin-bottom:18pt;}
+  h2{font-size:14pt;break-after:avoid;}
+  h3{font-size:11pt;break-after:avoid;}
+  figure,table,.vc,.stat{break-inside:avoid;}
+  .tw{overflow:visible;break-inside:auto;}
+  figure{padding:10px 8px 4px;}
+  th,td{padding:5px 7px;font-size:8.6pt;}
+  th{white-space:normal;}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .stat{padding:10px 11px 8px;}
+  .sl{font-size:8pt;margin-bottom:5px;}
+  .sv{font-size:15pt;line-height:1.2;}
+  .sn{font-size:8pt;margin-top:5px;line-height:1.4;}
+  .verdicts{grid-template-columns:1fr 1fr;}
+  a{color:inherit;text-decoration:none;}
+  .pagebreak{break-before:page;}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="kicker">Exchange Research · KuCoin</div>
+  <h1>KuCoin：把"证明有钱"做到满分，把"证明守规矩"做到零分</h1>
+  <p class="deck">它的储备证明是全行业最细的：BTC 112%、ETH 115%、USDT 110%、USDC 127%，每月更新，用户可自验。它同时是美国司法部罚了 2.97 亿美元、CFTC 永久禁止服务美国、迪拜 VARA 罚款、奥地利 FMA 禁止开业、加拿大罚 1,955 万加元、Trustpilot 直接删掉它全部评分的一家交易所。</p>
+  <div class="meta"><span><b>研究标的</b> KuCoin</span><span><b>数据截止</b> 2026-12-01</span><span><b>版本</b> v1.0</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">目录</div><a href="#s1">一页结论</a>
+<a href="#s2">基础档案</a>
+<a href="#s3">历史沿革</a>
+<a href="#s4">规模与市场地位</a>
+<a href="#s5">产品体系</a>
+<a href="#s6">技术与安全</a>
+<a href="#s7">商业模型与收入</a>
+<a href="#s8">营销与品牌</a>
+<a href="#s9">合规与风险</a>
+<a href="#s10">竞争定位</a>
+<a href="#s11">可借鉴与不可借鉴</a>
+<a href="#s12">情景推演</a>
+<a href="#s13">附录：数据冲突</a></nav>
+<main>
+<div class="stat-row">
+<div class="stat"><div class="sl">用户</div><div class="sv">4,500 万</div><div class="sn">2026H1 官方，200+ 国家</div></div>
+<div class="stat"><div class="sl">24h 交易量</div><div class="sv">54 亿美元</div><div class="sn">2026Q2 季度 4,900 亿折算</div></div>
+<div class="stat"><div class="sl">现货份额</div><div class="sv">6.69%（Q1） / 2.96%（Q2）</div><div class="sn">两套口径差异极大</div></div>
+<div class="stat"><div class="sl">储备率</div><div class="sv">BTC 112% / USDC 127%</div><div class="sn">2026-10-31 快照</div></div>
+<div class="stat"><div class="sl">DOJ 罚没</div><div class="sv">2.97 亿美元</div><div class="sn">2025-01 认罪</div></div>
+<div class="stat"><div class="sl">可疑交易量</div><div class="sv">约 27%</div><div class="sn">BTCC 引用链上数据</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>一页结论</h2>
+<p><strong>KuCoin 是"技术透明、法律不透明"的最极端案例。</strong></p>
+<ul>
+<li><strong>PoR 是行业标杆。</strong> 每月快照、默克尔树自验、四大资产全部超额覆盖，2026 年还成了全球首家同时持有 SOC 2 Type II + ISO 27001:2022 + ISO 27701:2019 + CCSS 四项认证的交易所。<strong>在"证明自己有钱"这件事上，它比 Binance 做得还细。</strong></li>
+<li><strong>但它的执法记录是现存大所里最长的。</strong> 2023 年纽约州 2,200 万美元和解；2025 年 1 月 DOJ 认罪、罚没 2.97 亿；2025 年加拿大 1,955 万加元；2026 年 3 月 CFTC 永久禁令 + 50 万美元；2026 年 6 月迪拜 VARA 罚款与停止令；2026 年 2 月奥地利 FMA 禁止其 MiCA 实体开业。<strong>六件事，跨越五个法域，八年。</strong></li>
+<li><strong>它的 MiCA 牌照拿而不用。</strong> 2025 年 11 月 27 日获批，2026 年 2 月 18 日被 FMA 以"合规人员配置不足"为由禁止开展业务，直到 5 月才恢复。<strong>这是 MiCA 实施以来第一张"批了但不许开"的牌照。</strong></li>
+<li><strong>它的交易量有 27% 被质疑。</strong> BTCC 引用链上数据称约 400 亿美元/月的交易量属于可疑交易量。<strong>这解释了为什么它的现货份额从 Q1 的 6.69% 掉到 Q2 的 2.96%——一半是口径变化，一半是刷量退潮。</strong></li>
+<li><strong>它的用户是"猎新币的人"。</strong> 1,000+ 币种、0.1% 费率、上币速度仅次于 MEXC。<strong>这是一门靠广度而非深度活着的生意。</strong></li>
+</ul>
+<div class="verdicts">
+<div class="vc"><h4>技术</h4><p>强。PoR 最细、四项安全认证、CER.live AAA。这些是真的。</p></div>
+<div class="vc"><h4>法律</h4><p>差。五个法域、六次处罚，美国永久禁入。这也是真的。</p></div>
+<div class="vc"><h4>商业模式</h4><p>靠币种广度和低门槛吸长尾用户，费率无优势，深度弱，储备约 35 亿美元。</p></div>
+</div>
+</section>
+<section id="s2"><h2><span class="num">02</span>基础档案</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td>成立</td>
+<td>2017-09，创始人 Michael Gan（Chun Gan）、Eric Tang（Ke Tang），均中国籍</td>
+</tr>
+<tr>
+<td>主体</td>
+<td>Peken Global Limited（DOJ 称塞舌尔，CFTC 称特克斯和凯科斯）</td>
+</tr>
+<tr>
+<td>总部</td>
+<td>无公开地址；条款受特克斯和凯科斯法律管辖</td>
+</tr>
+<tr>
+<td>CEO</td>
+<td>Johnny Lyu（吕），2017 年加入，2020-03 起任</td>
+</tr>
+<tr>
+<td>员工</td>
+<td>约 1,000 人（估）</td>
+</tr>
+<tr>
+<td>业务</td>
+<td>现货、合约、杠杆、Earn、交易机器人、Spotlight 打新、KuCard</td>
+</tr>
+<tr>
+<td>代币</td>
+<td>KCS（每日手续费分红）</td>
+</tr>
+<tr>
+<td>牌照</td>
+<td>奥地利 MiCA（受限）、澳洲 AUSTRAC；美国永久禁止</td>
+</tr>
+<tr>
+<td>用户</td>
+<td>4,500 万（2026H1）</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2><span class="num">03</span>历史沿革</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>时间</th>
+<th>事件</th>
+<th>意义</th>
+</tr></thead><tbody>
+<tr>
+<td>2017-09</td>
+<td>上线，主打"币种多、上币快"</td>
+<td>差异化定位</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>推出 Spotlight（IEO）</td>
+<td>打新业务起点</td>
+</tr>
+<tr>
+<td>2020-09</td>
+<td>热钱包被 Lazarus 攻破，损失约 2.75 亿美元</td>
+<td>史上第五大交易所被盗</td>
+</tr>
+<tr>
+<td>2020-10</td>
+<td>全额赔付，恢复提币</td>
+<td>兑付能力验证</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>KCS 分红机制上线；用户破 1,000 万</td>
+<td>增长期</td>
+</tr>
+<tr>
+<td>2023-12</td>
+<td>纽约州 NYDFS 和解，罚 2,200 万美元</td>
+<td>第一次执法</td>
+</tr>
+<tr>
+<td>2024-03</td>
+<td>DOJ 起诉 KuCoin 与两位创始人（BSA 违规、无牌汇款）</td>
+<td>刑事指控</td>
+</tr>
+<tr>
+<td>2025-01-27</td>
+<td>认罪，罚 1.129 亿 + 没收 1.845 亿 = 2.97 亿；退出美国两年</td>
+<td>第二次执法</td>
+</tr>
+<tr>
+<td>2025-06</td>
+<td>CER.live AAA，全球前六</td>
+<td>安全评级</td>
+</tr>
+<tr>
+<td>2025-11-27</td>
+<td>奥地利 FMA 颁发 MiCA 牌照</td>
+<td>欧盟准入</td>
+</tr>
+<tr>
+<td>2026-02-18</td>
+<td>FMA 禁止其开展业务（合规人员不足）</td>
+<td>牌照冻结</td>
+</tr>
+<tr>
+<td>2026-03-30</td>
+<td>CFTC 同意令，永久禁止服务美国 + 50 万美元</td>
+<td>第三次执法</td>
+</tr>
+<tr>
+<td>2026-05</td>
+<td>恢复欧盟 onboarding</td>
+<td>解冻</td>
+</tr>
+<tr>
+<td>2026-06</td>
+<td>迪拜 VARA 罚款与停止令</td>
+<td>第四次执法</td>
+</tr>
+<tr>
+<td>2026</td>
+<td>成为首家持 SOC2+ISO27001+ISO27701+CCSS 四项认证的交易所</td>
+<td>安全叙事</td>
+</tr>
+<tr>
+<td>2026Q2</td>
+<td>总交易量 4,900 亿美元，份额 2.96%；合约 OI 份额 6.20%</td>
+<td>结构变化</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2><span class="num">04</span>规模与市场地位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th style="text-align:right">数值</th>
+<th>口径</th>
+</tr></thead><tbody>
+<tr>
+<td>用户</td>
+<td style="text-align:right">4,500 万</td>
+<td>官方</td>
+</tr>
+<tr>
+<td>24h 交易量</td>
+<td style="text-align:right">54 亿美元</td>
+<td>Q2 季度 4,900 亿 ÷ 90</td>
+</tr>
+<tr>
+<td>现货份额</td>
+<td style="text-align:right">6.69%（Q1）/ 2.96%（Q2）</td>
+<td>两套统计口径</td>
+</tr>
+<tr>
+<td>合约 OI 份额</td>
+<td style="text-align:right">6.20%</td>
+<td>Q2，从 2.23% 跃升</td>
+</tr>
+<tr>
+<td>上线币种</td>
+<td style="text-align:right">1,000+</td>
+<td>官方</td>
+</tr>
+<tr>
+<td>总资产</td>
+<td style="text-align:right">约 35 亿美元</td>
+<td>CoinMarketCap</td>
+</tr>
+<tr>
+<td>现货费率</td>
+<td style="text-align:right">0.1% / 0.1%（A 类）</td>
+<td>B 类 0.2%、C 类 0.3%</td>
+</tr>
+</tbody></table></div>
+<p><strong>三个读数：</strong></p>
+<ol>
+<li><strong>份额从 6.69% 掉到 2.96%，是 2026 年二线所最大的单季跌幅。</strong> 官方没解释，但两个可能：一是统计口径从"含刷量"换成"标准化"，二是美国退出的连带效应。<strong>无论哪种，都说明 6.69% 这个数字不可持续。</strong></li>
+<li><strong>合约 OI 份额从 2.23% 升到 6.20%，是真实的增长。</strong> 现货退、合约进，这是所有二线所的共性——<strong>现货费率被压到 0.1%，只有合约还能赚钱。</strong></li>
+<li><strong>深度是短板。</strong> 10,000 美元 BTC 买单的实际成本 0.10%，10 万美元升到 0.1036%；BTC 在最优卖价 0.1% 内的深度只有 18 BTC。<strong>这个深度撑不起大额交易。</strong></li>
+</ol>
+</section>
+<section id="s5"><h2><span class="num">05</span>产品体系</h2>
+<p><strong>五条线，核心是"广度"。</strong></p>
+<ul>
+<li><strong>现货：</strong> 1,000+ 币种，分 A/B/C 三类费率，A 类主流币 0.1%，C 类小币 0.3%。<strong>用费率分层来补偿小币的做市成本，这是聪明的设计。</strong></li>
+<li><strong>合约：</strong> USDT 本位与币本位永续，最高 100x，0.02%/0.06%。<strong>深度弱于 Bitget、Bybit，但费率有竞争力。</strong></li>
+<li><strong>Spotlight（打新）：</strong> 2018 年就开始，是行业最早的 IEO 之一。<strong>KCS 持有者优先，这是 KCS 的主要用途。</strong></li>
+<li><strong>Earn 与借贷：</strong> 活期、定期、双币投资、结构化产品。</li>
+<li><strong>KuCard：</strong> 欧洲发行，KCS 返现。<strong>规模很小，更多是品牌。</strong></li>
+</ul>
+<p><strong>KCS 是它最强也最弱的资产。</strong> 每日把 50% 的手续费收入按持仓比例分给 KCS 持有者——这是行业里最"现金流"的代币模型。<strong>但它的市值从未进入前 50，因为分红需要 KYC、需要持币、需要每天领取，门槛太高。</strong></p>
+</section>
+<section id="s6"><h2><span class="num">06</span>技术与安全</h2>
+<ul>
+<li><strong>PoR 最细：</strong> 每月快照、默克尔树、用户自验、四大资产超额覆盖（BTC 112%、ETH 115%、USDT 110%、USDC 127%）。<strong>缺点是验证方不具名——它说"独立第三方"，但从不说是谁。</strong></li>
+<li><strong>四项认证：</strong> SOC 2 Type II（安全与可用性）、ISO 27001:2022（信息安全）、ISO 27701:2019（隐私）、CCSS（加密资产安全标准）。<strong>同时持有四项的，全球第一家。</strong></li>
+<li><strong>历史事件：</strong> 2020 年 2.75 亿美元被盗，全额赔付，是行业兑付的正面案例；2025 年 Twitter 账号被黑发布假空投，未造成资金损失。</li>
+<li><strong>技术短板：</strong> API 延迟 465ms（第三方实测，2026-07），是主流所里偏慢的；撮合引擎无公开性能指标。</li>
+</ul>
+<div class="callout">
+<div class="ct">"合规投入"与"合规能力"是两件事</div>
+<p>KuCoin 2025 年 4 月启动 20 亿美元的"Trust Project"，覆盖安全、合规治理、透明度、用户保护、运营韧性五个方向。2026 年 2 月，奥地利 FMA 以"合规人员配置不足"为由禁止其开业。<strong>钱花了，人没到位，牌照就是一张纸。</strong> 这是所有"突击合规"的交易所都会撞的墙。</p>
+</div>
+</section>
+<section id="s7"><h2><span class="num">07</span>商业模型与收入</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>来源</th>
+<th style="text-align:right">占比（估）</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>合约手续费</td>
+<td style="text-align:right">45%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>现货手续费</td>
+<td style="text-align:right">30%</td>
+<td>含 B/C 类高费率小币</td>
+</tr>
+<tr>
+<td>上币费</td>
+<td style="text-align:right">15%</td>
+<td>Spotlight 与直接上币</td>
+</tr>
+<tr>
+<td>借贷与 Earn</td>
+<td style="text-align:right">10%</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>年收入估 4–6 亿美元</strong>（按 Q2 交易量 4,900 亿 × 4 × 0.025% ≈ 4.9 亿）。<strong>注意：如果 27% 的交易量是可疑的，实际收入要打七折，约 3.4 亿。</strong></p>
+</section>
+<section id="s8"><h2><span class="num">08</span>营销与品牌</h2>
+<ul>
+<li><strong>几乎不做品牌广告。</strong> 没有体育赞助、没有明星代言。<strong>它的增长完全靠"币种多"这一件事，以及早期中文社区的口碑。</strong></li>
+<li><strong>KCS 分红是最大的营销。</strong> 每日分红带来的"现金流"叙事，比任何广告都能留住老用户。</li>
+<li><strong>Trustpilot 评分被删除。</strong> 删除前约 1.9/5，回复率 31%，平均响应时间超过一个月。<strong>Trustpilot 认定其违反评价政策，直接移除了全部评分——这是主流所里唯一一家。</strong></li>
+<li><strong>应用商店评分正常（4.4–4.5）。</strong> 说明"活跃交易者"和"出问题的用户"是两个完全不同的群体。</li>
+</ul>
+</section>
+<section id="s9"><h2><span class="num">09</span>合规与风险</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>辖区</th>
+<th>状态</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>美国</td>
+<td>❌ 永久禁止</td>
+<td>DOJ 认罪 + CFTC 永久禁令</td>
+</tr>
+<tr>
+<td>欧盟</td>
+<td>⚠️ 牌照受限</td>
+<td>奥地利 MiCA，2026-02 至 05 被禁开业</td>
+</tr>
+<tr>
+<td>加拿大</td>
+<td>❌</td>
+<td>安大略禁止，罚 1,955 万加元</td>
+</tr>
+<tr>
+<td>阿联酋</td>
+<td>❌</td>
+<td>VARA 罚款与停止令（2026-06）</td>
+</tr>
+<tr>
+<td>新加坡</td>
+<td>❌</td>
+<td>不可用</td>
+</tr>
+<tr>
+<td>香港</td>
+<td>❌</td>
+<td>不可用</td>
+</tr>
+<tr>
+<td>澳洲</td>
+<td>⚠️ AUSTRAC</td>
+<td>仅反洗钱登记</td>
+</tr>
+</tbody></table></div>
+<p><strong>四个风险：</strong></p>
+<ol>
+<li><strong>美国永久禁入。</strong> CFTC 的禁令没有到期日。要恢复，必须注册为外国交易委员会（FBOT）并拿到全美汇款牌照——<strong>这在当前政治环境下不可能。</strong></li>
+<li><strong>欧盟牌照脆弱。</strong> 一次"人员不足"就能被禁业，说明它的合规体系是拼凑的。<strong>MiCA 大限后，这张牌照的价值取决于 FMA 的心情。</strong></li>
+<li><strong>可疑交易量 27%。</strong> 如果被主要数据商下调评级，做市商会撤，深度会更薄。</li>
+<li><strong>创始人被边缘化。</strong> DOJ 认罪后，两位创始人被禁止担任管理职务，目前"退居幕后"。<strong>治理结构不透明，是机构客户最大的顾虑。</strong></li>
+</ol>
+</section>
+<section id="s10"><h2><span class="num">10</span>竞争定位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>对手</th>
+<th>它的优势</th>
+<th>它的劣势</th>
+</tr></thead><tbody>
+<tr>
+<td>MEXC</td>
+<td>PoR 更细、安全认证更全、合约 OI 份额更高</td>
+<td>上币速度、费率（MEXC 0%）、合规（MEXC 被 FinCEN 点名但没被刑事定罪）</td>
+</tr>
+<tr>
+<td>Gate</td>
+<td>品牌认知、安全叙事</td>
+<td>币种数（4,500 vs 1,000）、费率、合规</td>
+</tr>
+<tr>
+<td>XT</td>
+<td>深度、安全、储备</td>
+<td>上币速度、费率</td>
+</tr>
+<tr>
+<td>LBank</td>
+<td>合规（好歹有 MiCA）、深度</td>
+<td>上币速度、币种数、活动运营</td>
+</tr>
+</tbody></table></div>
+<p><strong>一句话：KuCoin 是"最透明的黑市"。</strong> 它把能公开的都公开了，唯独公开不了"为什么被罚了六次"。</p>
+</section>
+<section id="s11"><h2><span class="num">11</span>可借鉴与不可借鉴</h2>
+<p><strong>可借鉴：</strong></p>
+<ol>
+<li><strong>每月 PoR + 默克尔树自验。</strong> 这是二线所建立信任的最低成本方式。</li>
+<li><strong>费率按币种分级（A/B/C）。</strong> 主流币低价引流、小币高价覆盖成本，比"全站 0.1%"更可持续。</li>
+<li><strong>四项安全认证。</strong> 对机构客户来说，SOC 2 + ISO 27001 的组合比"我们很安全"有用一百倍。</li>
+</ol>
+<p><strong>不可借鉴：</strong></p>
+<ol>
+<li><strong>先扩张后合规。</strong> 六次处罚的累计成本（2.97 亿 + 2,200 万 + 1,955 万加元 + 50 万 + VARA 罚款）超过 3.5 亿美元，<strong>比它三年的利润还多。</strong></li>
+<li><strong>20 亿美元的"Trust Project"式宣言。</strong> 合规是人，不是预算。</li>
+<li><strong>靠币种广度做增长。</strong> 1,000 个币种带来的用户，是"猎人"不是"居民"，留存率极低。</li>
+</ol>
+</section>
+<section id="s12"><h2><span class="num">12</span>情景推演</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>情景</th>
+<th>触发条件</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td>乐观</td>
+<td>欧盟牌照恢复、合约份额破 8%</td>
+<td>收入 6 亿，估值 40 亿</td>
+</tr>
+<tr>
+<td>中性</td>
+<td>牌照维持受限、现货份额 3%</td>
+<td>收入 4 亿，估值 25 亿</td>
+</tr>
+<tr>
+<td>悲观</td>
+<td>VARA/欧盟升级为禁令、做市商撤离</td>
+<td>收入 2.5 亿，被迫卖身</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s13"><h2><span class="num">13</span>附录：数据冲突</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>本报告取值</th>
+<th>冲突</th>
+</tr></thead><tbody>
+<tr>
+<td>用户数</td>
+<td>4,500 万</td>
+<td>官方 2026H1；另有 4,000 万、2,700 万（2026-03 媒体）两种说法</td>
+</tr>
+<tr>
+<td>24h 交易量</td>
+<td>54 亿美元</td>
+<td>由 Q2 季度量折算；CoinGecko 显示约 30 亿</td>
+</tr>
+<tr>
+<td>储备</td>
+<td>35 亿美元</td>
+<td>CoinMarketCap 总资产；PoR 只披露比率不披露总额</td>
+</tr>
+<tr>
+<td>现货份额</td>
+<td>2.96%（Q2）</td>
+<td>Q1 为 6.69%，差异源于统计口径，官方未解释</td>
+</tr>
+<tr>
+<td>罚没总额</td>
+<td>2.97 亿美元</td>
+<td>1.129 亿罚款 + 1.845 亿没收</td>
+</tr>
+<tr>
+<td>API 延迟</td>
+<td>465ms</td>
+<td>第三方实测（2026-07），非官方</td>
+</tr>
+</tbody></table></div>
+<p><strong>主要来源：</strong> DOJ 南纽约州法院公告（2025-01-27）、CFTC 同意令（2026-03-30）、奥地利 FMA 决定（2026-02-18）、迪拜 VARA（2026-06）、KuCoin PoR 页面（2026-10-31）、ChainWatch Daily、BTCC 链上分析、CER.live。</p>
+</section>
+<footer>本报告由公开资料整理，数据口径与来源见各章标注及附录。撰写日期 2026.12。不构成投资建议。<br><a href="../index.html" style="color:inherit">← 返回研究库首页</a> · <a href="kucoin-research.pdf" style="color:inherit">下载本报告 PDF</a></footer>
+</main>
+</div></div>
+</body>
+</html>

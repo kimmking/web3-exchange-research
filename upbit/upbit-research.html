@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upbit：韩国 62% 的市场，和一张 15 年来第一次亏损的财报 · 2026.12</title>
+<style>
+:root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+--line:#e3dfd9;--line-2:#efebe5;--accent:#5b3fa8;--accent-soft:#f0ecf8;
+--warn:#a8431f;--warn-soft:#fbeee8;--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:56px 0 40px;margin-bottom:40px;}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+h1{font-size:38px;line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;font-weight:700;}
+.deck{font-size:17px;color:var(--ink-2);max-width:820px;line-height:1.75;margin:0 0 22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--ink-3);}
+.meta b{color:var(--ink-2);font-weight:600;}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:52px;align-items:start;}
+nav.toc{position:sticky;top:28px;font-size:13px;border-left:2px solid var(--line);padding-left:16px;}
+nav.toc .tl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;line-height:1.45;}
+nav.toc a:hover{color:var(--accent);}
+main{min-width:0;}
+section{margin-bottom:46px;scroll-margin-top:20px;}
+h2{font-size:25px;line-height:1.35;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em;}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.06em;}
+h3{font-size:17.5px;margin:30px 0 10px;font-weight:650;}
+h4{font-size:15px;margin:0 0 6px;font-weight:650;}
+p{margin:0 0 14px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:650;}
+a{color:var(--accent);}
+ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+li{margin-bottom:6px;}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f;}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
+blockquote p{margin:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;overflow-wrap:anywhere;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;overflow-wrap:anywhere;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
+.vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
+.callout{background:var(--warn-soft);border:1px solid #f0d9cd;border-left:3px solid var(--warn);
+border-radius:6px;padding:14px 18px;margin:18px 0 22px;}
+.callout .ct{font-weight:650;color:var(--warn);margin-bottom:6px;font-size:14px;}
+.callout p{margin:0 0 8px;font-size:13.5px;}
+.callout p:last-child{margin:0;}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 20px 12px;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:10px;text-align:center;}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+.pos{color:#a8431f;font-weight:600;}
+.neg{color:#1f6b4f;font-weight:600;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}nav.toc{display:none;}
+.stat-row{grid-template-columns:1fr 1fr;}.verdicts{grid-template-columns:1fr;}h1{font-size:28px;}}
+@media print{
+  @page{size:A4;margin:15mm 13mm 14mm;}
+  body{background:#fff;font-size:10pt;line-height:1.65;}
+  .wrap{max-width:none;padding:0;}
+  header.hero{padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid #ddd;}
+  .hero-inner{padding:0;}
+  h1{font-size:22pt;}
+  .deck{font-size:10.5pt;}
+  nav.toc{display:none;}
+  .layout{display:block;}
+  section{margin-bottom:18pt;}
+  h2{font-size:14pt;break-after:avoid;}
+  h3{font-size:11pt;break-after:avoid;}
+  figure,table,.vc,.stat{break-inside:avoid;}
+  .tw{overflow:visible;break-inside:auto;}
+  figure{padding:10px 8px 4px;}
+  th,td{padding:5px 7px;font-size:8.6pt;}
+  th{white-space:normal;}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .stat{padding:10px 11px 8px;}
+  .sl{font-size:8pt;margin-bottom:5px;}
+  .sv{font-size:15pt;line-height:1.2;}
+  .sn{font-size:8pt;margin-top:5px;line-height:1.4;}
+  .verdicts{grid-template-columns:1fr 1fr;}
+  a{color:inherit;text-decoration:none;}
+  .pagebreak{break-before:page;}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="kicker">Exchange Research · Upbit</div>
+  <h1>Upbit：韩国 62% 的市场，和一张 15 年来第一次亏损的财报</h1>
+  <p class="deck">它一家占韩国加密交易量的 62%，比 Bithumb、Coinone、Korbit 三家加起来还多。2026 年第三季度，它交出了 2017 年成立以来的第一份营业亏损财报：营收 1,517 亿韩元（同比 −60.7%），营业亏损 35 亿韩元。韩国前四大交易所上半年合计亏损近 5,000 亿韩元。</p>
+  <div class="meta"><span><b>研究标的</b> Upbit</span><span><b>数据截止</b> 2026-12-01</span><span><b>版本</b> v1.0</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">目录</div><a href="#s1">一页结论</a>
+<a href="#s2">基础档案</a>
+<a href="#s3">历史沿革</a>
+<a href="#s4">规模与市场地位</a>
+<a href="#s5">产品体系</a>
+<a href="#s6">技术与安全</a>
+<a href="#s7">商业模型与收入</a>
+<a href="#s8">营销与品牌</a>
+<a href="#s9">合规与风险</a>
+<a href="#s10">竞争定位</a>
+<a href="#s11">可借鉴与不可借鉴</a>
+<a href="#s12">情景推演</a>
+<a href="#s13">附录：数据冲突</a></nav>
+<main>
+<div class="stat-row">
+<div class="stat"><div class="sl">国内份额</div><div class="sv">62.2%</div><div class="sn">2026-11-19，CoinMarketCap 口径</div></div>
+<div class="stat"><div class="sl">2026Q3 营收</div><div class="sv">1,517 亿韩元</div><div class="sn">同比 −60.7%</div></div>
+<div class="stat"><div class="sl">2026Q3 营业利润</div><div class="sv">−35 亿韩元</div><div class="sn">成立以来首次亏损</div></div>
+<div class="stat"><div class="sl">前三季营收</div><div class="sv">5,598 亿韩元</div><div class="sn">同比 −52.9%</div></div>
+<div class="stat"><div class="sl">手续费依赖</div><div class="sv">96.04%</div><div class="sn">前三季度占总营收</div></div>
+<div class="stat"><div class="sl">24h 现货量</div><div class="sv">10.4 亿美元</div><div class="sn">平静日；峰值 18.4 亿</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>一页结论</h2>
+<p><strong>Upbit 是"单一市场垄断 + 单一收入来源"的双重极端，2026 年这两个极端同时反噬。</strong></p>
+<ul>
+<li><strong>它的份额是垄断级的。</strong> 62.2% vs Bithumb 25.1%，差距 37 个百分点。<strong>在全球任何一个主要市场，都没有第二家交易所有这种集中度。</strong></li>
+<li><strong>它的收入 96% 来自手续费。</strong> 没有托管、没有 SaaS、没有稳定币分成、没有机构业务。<strong>当韩国交易量从 Q1 的 2,188 亿美元掉到 Q3 的 1,332 亿美元（−39%），收入就必然腰斩。</strong></li>
+<li><strong>它被韩国股市抽走了流动性。</strong> 2026 年上半年 KOSPI 翻倍，三星、SK 海力士因 AI 内存需求暴涨。<strong>韩国散户的钱去了股市，没去加密。</strong> 这是它亏损的直接原因，也是它无法控制的原因。</li>
+<li><strong>它正在被并入 Naver。</strong> Dunamu 与 Naver Financial 的换股交易将使其成为 Naver 的全资子公司，合并后的实体考虑 5 年内在纳斯达克上市。<strong>Hana Financial 已持股 6.55%，三星三家关联公司合计约 4%。</strong></li>
+<li><strong>它的合规是韩国式的。</strong> ISMS 认证 + FSC VASP 注册 + 实名账户（K bank）+ 旅行规则。<strong>它不是 MiCA 意义上的持牌交易所，但它是韩国唯一全牌照的一家。</strong></li>
+</ul>
+<div class="verdicts">
+<div class="vc"><h4>垄断</h4><p>62% 的国内份额，来自 2017 年第一家拿到 VASP 资质的先发优势 + Kakao 生态导流。</p></div>
+<div class="vc"><h4>脆弱</h4><p>96% 收入靠手续费，交易量一跌就亏。没有第二曲线。</p></div>
+<div class="vc"><h4>变量</h4><p>并入 Naver 后，可能拿到支付、搜索、内容入口——这是它唯一可能的第二曲线。</p></div>
+</div>
+</section>
+<section id="s2"><h2><span class="num">02</span>基础档案</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td>成立</td>
+<td>2017-10（运营方 Dunamu 成立于 2012，原做社交股票 App）</td>
+</tr>
+<tr>
+<td>主体</td>
+<td>Dunamu Inc.，韩国</td>
+</tr>
+<tr>
+<td>总部</td>
+<td>首尔江南区</td>
+</tr>
+<tr>
+<td>创始人</td>
+<td>Song Chi-hyung（宋致亨）</td>
+</tr>
+<tr>
+<td>主要股东</td>
+<td>Kakao 系、Hana Financial（6.55%）、三星关联公司（约 4%）；Naver Financial 换股进行中</td>
+</tr>
+<tr>
+<td>业务</td>
+<td>现货交易、Upbit 研究所、NFT（Upbit NFT）、质押</td>
+</tr>
+<tr>
+<td>牌照</td>
+<td>韩国 FSC VASP 注册（首家）、ISMS 认证、实名账户合作（K bank）、新加坡 MAS MPI</td>
+</tr>
+<tr>
+<td>上线币种</td>
+<td>180+</td>
+</tr>
+<tr>
+<td>员工</td>
+<td>约 1,000 人</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2><span class="num">03</span>历史沿革</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>时间</th>
+<th>事件</th>
+<th>意义</th>
+</tr></thead><tbody>
+<tr>
+<td>2012</td>
+<td>Dunamu 成立，做社交股票交易 App</td>
+<td>金融基因</td>
+</tr>
+<tr>
+<td>2017-10</td>
+<td>Upbit 上线，Kakao 生态导流</td>
+<td>快速起量</td>
+</tr>
+<tr>
+<td>2018-01</td>
+<td>韩国实名制监管落地，Upbit 与 K bank 合作</td>
+<td>唯一合规通道</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>韩国交易量一度占全球 30%</td>
+<td>"泡菜溢价"巅峰</td>
+</tr>
+<tr>
+<td>2019-11</td>
+<td>被盗 34.2 万枚 ETH（约 5,000 万美元），全额赔付</td>
+<td>最大安全事件</td>
+</tr>
+<tr>
+<td>2021-04</td>
+<td>韩国《特定金融信息法》实施，Upbit 首家完成 VASP 注册</td>
+<td>合规护城河</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>牛市日交易量破 20 万亿韩元</td>
+<td>历史峰值</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>Terra/LUNA 崩盘，Upbit 上 LUNA 交易量巨大</td>
+<td>争议</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>上线 Upbit Singapore（后获 MAS MPI）</td>
+<td>海外扩张</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>用户破 1,000 万（韩国人口 5,100 万）</td>
+<td>渗透率 20%</td>
+</tr>
+<tr>
+<td>2025-09</td>
+<td>签约 T1 Faker 做品牌代言</td>
+<td>韩国本土营销</td>
+</tr>
+<tr>
+<td>2026-H1</td>
+<td>KOSPI 翻倍，资金流出加密；营收 −49.1%</td>
+<td>转折点</td>
+</tr>
+<tr>
+<td>2026-Q3</td>
+<td>首次营业亏损（35 亿韩元）</td>
+<td>周期见底</td>
+</tr>
+<tr>
+<td>2026</td>
+<td>Naver Financial 换股，将成全资子公司</td>
+<td>结构性变化</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2><span class="num">04</span>规模与市场地位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th style="text-align:right">2026Q1</th>
+<th style="text-align:right">2026Q2</th>
+<th style="text-align:right">2026Q3</th>
+</tr></thead><tbody>
+<tr>
+<td>韩国五大所总交易量（亿美元）</td>
+<td style="text-align:right">2,188</td>
+<td style="text-align:right">1,467</td>
+<td style="text-align:right">1,332</td>
+</tr>
+<tr>
+<td>Upbit 份额</td>
+<td style="text-align:right">57%</td>
+<td style="text-align:right">43%–57%</td>
+<td style="text-align:right">62.2%</td>
+</tr>
+<tr>
+<td>Dunamu 营收（亿韩元）</td>
+<td style="text-align:right">2,300（估）</td>
+<td style="text-align:right">1,781</td>
+<td style="text-align:right">1,517</td>
+</tr>
+<tr>
+<td>营业利润（亿韩元）</td>
+<td style="text-align:right">约 70</td>
+<td style="text-align:right">约 40</td>
+<td style="text-align:right">−35</td>
+</tr>
+</tbody></table></div>
+<p><strong>三个读数：</strong></p>
+<ol>
+<li><strong>市场在缩，它在涨份额。</strong> 韩国总交易量三个季度 −39%，Upbit 的份额从 57% 升到 62.2%。<strong>这是"熊市里强者更强"的典型——小所先死，用户向头部集中。</strong></li>
+<li><strong>但份额涨得再多，也抵不过市场萎缩。</strong> Q3 营收 1,517 亿韩元，比 Q1 的约 2,300 亿少 34%。<strong>垄断不能对抗周期。</strong></li>
+<li><strong>Bithumb 的"第一名"只维持了一天。</strong> 2026-11-18 Bithumb 宣布以 50.4% 重夺第一，11-19 就被 Upbit 以 62.2% 反超。<strong>原因是 Bithumb 在做"交易排名赛"——用奖励买量，奖励一停就回落。</strong></li>
+</ol>
+</section>
+<section id="s5"><h2><span class="num">05</span>产品体系</h2>
+<p><strong>极简：只有现货，只有韩元。</strong></p>
+<ul>
+<li><strong>现货：</strong> 180+ 币种，全部韩元计价。<strong>没有合约、没有杠杆、没有期权。</strong> 韩国的《特定金融信息法》事实上禁止了零售杠杆。</li>
+<li><strong>Upbit NFT：</strong> 与 HYBE、SM 等娱乐公司合作发 NFT。<strong>规模很小，是品牌动作。</strong></li>
+<li><strong>Upbit 研究所：</strong> 发布行业报告，是它在韩国的"思想领导力"工具。</li>
+<li><strong>Upbit Singapore：</strong> 2024 年获 MAS MPI，服务东南亚机构与专业用户。<strong>规模未披露，是它的海外试验田。</strong></li>
+<li><strong>质押：</strong> 支持部分 PoS 资产的委托质押，抽成 15%–25%。</li>
+</ul>
+<p><strong>为什么不做合约？</strong> 不是不想，是不能。韩国监管要求所有加密交易实名、且杠杆产品需符合资本市场法。<strong>这既是保护（用户不会爆仓），也是限制（收入只有现货手续费）。</strong></p>
+</section>
+<section id="s6"><h2><span class="num">06</span>技术与安全</h2>
+<ul>
+<li><strong>2019 年 34.2 万枚 ETH 被盗（约 5,000 万美元）。</strong> 攻击者从 Upbit 热钱包转出，Upbit 全额赔付并暂停提币两周。<strong>这是韩国最大的一次交易所被盗，也是它唯一一次重大安全事件。</strong></li>
+<li><strong>安全体系：</strong> ISMS 认证、冷钱包 70%+、多签、异常交易监控、与 K bank 的实名账户绑定。<strong>在韩国监管框架下，这是标准配置。</strong></li>
+<li><strong>技术架构：</strong> 撮合自研，2021 年牛市高峰出现过多次宕机（单日交易量 20 万亿韩元时）。<strong>2026 年无重大故障记录。</strong></li>
+<li><strong>储备证明：</strong> 韩国监管不要求 PoR，Upbit 也不发布。<strong>这是它在透明度上最大的空白。</strong></li>
+</ul>
+</section>
+<section id="s7"><h2><span class="num">07</span>商业模型与收入</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>来源</th>
+<th style="text-align:right">占比</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>现货手续费</td>
+<td style="text-align:right">96.04%</td>
+<td>0.05%–0.25%，按等级</td>
+</tr>
+<tr>
+<td>质押抽成</td>
+<td style="text-align:right">2%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>NFT 与其他</td>
+<td style="text-align:right">1.96%</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>2025 年全年营收约 1.4 万亿韩元（约 10 亿美元），营业利润约 5,000 亿韩元（约 3.6 亿美元）。2026 年前三季营收 5,598 亿韩元（约 4 亿美元），全年可能不到 6 亿美元。</strong></p>
+<div class="callout">
+<div class="ct">96% 的手续费依赖是结构性的</div>
+<p>韩国的监管框架把交易所限制成"现货撮合所"：不能做合约、不能做借贷、不能做托管收费。这让 Upbit 的收入结构被锁死。<strong>它唯一能做的，是把现货份额做到极致——而它已经做到了 62%。</strong> 剩下的增长只能来自：一，韩国市场整体变大；二，海外扩张；三，被 Naver 收购后的生态协同。</p>
+</div>
+</section>
+<section id="s8"><h2><span class="num">08</span>营销与品牌</h2>
+<ul>
+<li><strong>T1 Faker 代言（2025-09）：</strong> 韩国电竞传奇，口号"我们的挑战，成为世界标准"。<strong>这是韩国最有效的本土营销——Faker 在韩国的认知度高于任何国际明星。</strong> 但 2026 年 T1 在世界杯四强出局，代言的"势"没接上。</li>
+<li><strong>娱乐公司合作：</strong> 与 HYBE、SM、JYP 的 NFT 合作，把 K-pop 粉丝转化为用户。</li>
+<li><strong>没有国际广告。</strong> 它的品牌投入 100% 在韩国。</li>
+<li><strong>2026 年品牌转向：</strong> 从"交易"转向"资产管理"，主推长期持有与质押。<strong>这是在交易量下滑时的必然选择。</strong></li>
+</ul>
+</section>
+<section id="s9"><h2><span class="num">09</span>合规与风险</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>辖区</th>
+<th>状态</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>韩国</td>
+<td>✅ 全牌照</td>
+<td>FSC VASP 首家、ISMS、实名账户</td>
+</tr>
+<tr>
+<td>新加坡</td>
+<td>✅ MAS MPI</td>
+<td>Upbit Singapore</td>
+</tr>
+<tr>
+<td>欧盟</td>
+<td>❌</td>
+<td>无 MiCA</td>
+</tr>
+<tr>
+<td>美国</td>
+<td>❌</td>
+<td>不可用</td>
+</tr>
+<tr>
+<td>日本</td>
+<td>❌</td>
+<td>不可用</td>
+</tr>
+</tbody></table></div>
+<p><strong>四个风险：</strong></p>
+<ol>
+<li><strong>单一市场依赖。</strong> 95% 以上收入来自韩国。<strong>韩国人口 5,100 万，渗透率已达 20%，天花板可见。</strong></li>
+<li><strong>监管单点风险。</strong> 韩国的 Travel Rule 2026 年 8 月扩大到所有金额，VASP 注册与反洗钱要求收紧。<strong>任何一次政策变化，都会直接冲击它的商业模式。</strong></li>
+<li><strong>竞争格局变化。</strong> Mirae Asset 正在洽谈以最高 1,400 亿韩元收购 Korbit，传统金融集团入场。<strong>如果大财团用银行渠道做交易所，Upbit 的 K bank 优势会被稀释。</strong></li>
+<li><strong>被收购后的战略不确定性。</strong> 并入 Naver 后，它可能从"独立交易所"变成"Naver 的一个业务部门"，<strong>增长优先级会让位于集团协同。</strong></li>
+</ol>
+</section>
+<section id="s10"><h2><span class="num">10</span>竞争定位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>对手</th>
+<th>它的优势</th>
+<th>它的劣势</th>
+</tr></thead><tbody>
+<tr>
+<td>Bithumb</td>
+<td>份额（62% vs 25%）、合规先发、Kakao/Naver 生态</td>
+<td>币种数（180 vs 440）、产品（Bithumb 有更多衍生尝试）</td>
+</tr>
+<tr>
+<td>Coinone</td>
+<td>份额、品牌、流动性</td>
+<td>无</td>
+</tr>
+<tr>
+<td>Korbit（Digital X）</td>
+<td>一切</td>
+<td>规模（日交易量约 1,100 万美元）</td>
+</tr>
+<tr>
+<td>Binance / OKX</td>
+<td>韩国本地合规、韩元通道</td>
+<td>全球流动性、币种数、合约</td>
+</tr>
+</tbody></table></div>
+<p><strong>一句话：Upbit 是"韩国加密市场的基础设施"，它的天花板就是韩国市场的天花板。</strong></p>
+</section>
+<section id="s11"><h2><span class="num">11</span>可借鉴与不可借鉴</h2>
+<p><strong>可借鉴：</strong></p>
+<ol>
+<li><strong>实名账户 + 银行的绑定。</strong> 这是韩国模式的核心：交易所不能自己管法币，必须与银行合作。<strong>这既保护了用户，也让合规所获得了排他性优势。</strong></li>
+<li><strong>本土明星而非国际明星。</strong> Faker 的代言效率远高于任何全球代言人。</li>
+<li><strong>在熊市里做份额。</strong> 市场缩 39%，份额涨 5 个点——<strong>小所死掉的市场，是头部最好的扩张机会。</strong></li>
+</ol>
+<p><strong>不可借鉴：</strong></p>
+<ol>
+<li><strong>96% 的收入依赖。</strong> 任何单一收入源超过 80% 都是危险的。</li>
+<li><strong>只做现货。</strong> 在韩国是合规要求，在其他市场是自我限制。</li>
+<li><strong>不发布 PoR。</strong> 在 1,000 万用户的体量上，这是不可接受的。</li>
+</ol>
+</section>
+<section id="s12"><h2><span class="num">12</span>情景推演</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>情景</th>
+<th>触发条件</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td>乐观</td>
+<td>韩国市场回暖、Naver 协同落地、新加坡放量</td>
+<td>2027 年营收 1.2 万亿韩元，恢复盈利</td>
+</tr>
+<tr>
+<td>中性</td>
+<td>KOSPI 继续吸金、份额维持 62%</td>
+<td>2027 年营收 7,000 亿韩元，微利</td>
+</tr>
+<tr>
+<td>悲观</td>
+<td>监管收紧杠杆禁令延伸至质押、大财团入场</td>
+<td>营收 5,000 亿韩元，持续亏损</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s13"><h2><span class="num">13</span>附录：数据冲突</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>本报告取值</th>
+<th>冲突</th>
+</tr></thead><tbody>
+<tr>
+<td>国内份额</td>
+<td>62.2%</td>
+<td>CoinMarketCap 24h 口径（2026-11-19）；日间波动极大（43%–62%）</td>
+</tr>
+<tr>
+<td>2026Q3 营收</td>
+<td>1,517 亿韩元</td>
+<td>Dunamu 财报；另一版本写 1,517 亿（一致）</td>
+</tr>
+<tr>
+<td>24h 交易量</td>
+<td>10.4 亿美元</td>
+<td>平静日快照；峰值 18.4 亿</td>
+</tr>
+<tr>
+<td>用户数</td>
+<td>约 1,000 万</td>
+<td>2024 年数据，2026 年未更新</td>
+</tr>
+<tr>
+<td>币种数</td>
+<td>180+</td>
+<td>官方；Bithumb 为 440+</td>
+</tr>
+<tr>
+<td>2025 年营收</td>
+<td>约 1.4 万亿韩元</td>
+<td>推算值，官方未单独披露</td>
+</tr>
+</tbody></table></div>
+<p><strong>主要来源：</strong> Dunamu 2026Q3 财报（2026-11-16）、Dunamu 2026H1 财报、CoinGecko 韩国市场数据、CoinMarketCap 份额数据、韩国 FSC/FSS 公告、crypto.report（2026-H1 对比）、BigGo Finance（2026-11-19 份额反转）。</p>
+</section>
+<footer>本报告由公开资料整理，数据口径与来源见各章标注及附录。撰写日期 2026.12。不构成投资建议。<br><a href="../index.html" style="color:inherit">← 返回研究库首页</a> · <a href="upbit-research.pdf" style="color:inherit">下载本报告 PDF</a></footer>
+</main>
+</div></div>
+</body>
+</html>

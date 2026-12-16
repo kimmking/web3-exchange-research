@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKX 交易所研究报告 · 2026.12</title>
+<style>
+:root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+--line:#e3dfd9;--line-2:#efebe5;--accent:#5b3fa8;--accent-soft:#f0ecf8;
+--warn:#a8431f;--warn-soft:#fbeee8;--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:56px 0 40px;margin-bottom:40px;}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+h1{font-size:38px;line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;font-weight:700;}
+.deck{font-size:17px;color:var(--ink-2);max-width:820px;line-height:1.75;margin:0 0 22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--ink-3);}
+.meta b{color:var(--ink-2);font-weight:600;}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:52px;align-items:start;}
+nav.toc{position:sticky;top:28px;font-size:13px;border-left:2px solid var(--line);padding-left:16px;}
+nav.toc .tl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;line-height:1.45;}
+nav.toc a:hover{color:var(--accent);}
+main{min-width:0;}
+section{margin-bottom:46px;scroll-margin-top:20px;}
+h2{font-size:25px;line-height:1.35;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em;}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.06em;}
+h3{font-size:17.5px;margin:30px 0 10px;font-weight:650;}
+h4{font-size:15px;margin:0 0 6px;font-weight:650;}
+p{margin:0 0 14px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:650;}
+a{color:var(--accent);}
+ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+li{margin-bottom:6px;}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f;}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
+blockquote p{margin:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;overflow-wrap:anywhere;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;overflow-wrap:anywhere;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
+.vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
+.callout{background:var(--warn-soft);border:1px solid #f0d9cd;border-left:3px solid var(--warn);
+border-radius:6px;padding:14px 18px;margin:18px 0 22px;}
+.callout .ct{font-weight:650;color:var(--warn);margin-bottom:6px;font-size:14px;}
+.callout p{margin:0 0 8px;font-size:13.5px;}
+.callout p:last-child{margin:0;}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 20px 12px;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:10px;text-align:center;}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+.pos{color:#a8431f;font-weight:600;}
+.neg{color:#1f6b4f;font-weight:600;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}nav.toc{display:none;}
+.stat-row{grid-template-columns:1fr 1fr;}.verdicts{grid-template-columns:1fr;}h1{font-size:28px;}}
+@media print{
+  @page{size:A4;margin:15mm 13mm 14mm;}
+  body{background:#fff;font-size:10pt;line-height:1.65;}
+  .wrap{max-width:none;padding:0;}
+  header.hero{padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid #ddd;}
+  .hero-inner{padding:0;}
+  h1{font-size:22pt;}
+  .deck{font-size:10.5pt;}
+  nav.toc{display:none;}
+  .layout{display:block;}
+  section{margin-bottom:18pt;}
+  h2{font-size:14pt;break-after:avoid;}
+  h3{font-size:11pt;break-after:avoid;}
+  figure,table,.vc,.stat{break-inside:avoid;}
+  .tw{overflow:visible;break-inside:auto;}
+  figure{padding:10px 8px 4px;}
+  th,td{padding:5px 7px;font-size:8.6pt;}
+  th{white-space:normal;}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .stat{padding:10px 11px 8px;}
+  .sl{font-size:8pt;margin-bottom:5px;}
+  .sv{font-size:15pt;line-height:1.2;}
+  .sn{font-size:8pt;margin-top:5px;line-height:1.4;}
+  .verdicts{grid-template-columns:1fr 1fr;}
+  a{color:inherit;text-decoration:none;}
+  .pagebreak{break-before:page;}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="kicker">Exchange Research · OKX</div>
+  <h1>OKX 交易所研究报告</h1>
+  <p class="deck">衍生品全球第二、综合第三的交易所，也是唯一把“合规”当成产品来卖的一家：用马耳他 MiCA 换下整个欧盟，用 ICE 的 2 亿美元换下纽交所，用 X Layer 与钱包换下链上入口。</p>
+  <div class="meta"><span><b>研究标的</b> OKX</span><span><b>数据截止</b> 2026-12-01</span><span><b>版本</b> v1.0</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">目录</div><a href="#s1">一页结论</a>
+<a href="#s2">基础档案</a>
+<a href="#s3">历史沿革</a>
+<a href="#s4">规模与市场地位</a>
+<a href="#s5">产品体系</a>
+<a href="#s6">技术与安全</a>
+<a href="#s7">商业模式与收入</a>
+<a href="#s8">增长引擎与营销</a>
+<a href="#s9">合规与风险</a>
+<a href="#s10">竞争定位与启示</a>
+<a href="#s11">附录：数据冲突清单</a></nav>
+<main>
+<div class="stat-row">
+<div class="stat"><div class="sl">成立时间</div><div class="sv">2017-05（OKEx）</div><div class="sn">前身 OKCoin 2013 年，创始人徐明星</div></div>
+<div class="stat"><div class="sl">注册用户</div><div class="sv">1.2 亿</div><div class="sn">2026-03，ICE 公告口径</div></div>
+<div class="stat"><div class="sl">日交易量</div><div class="sv">213.3 亿美元</div><div class="sn">2026-11-30，DefiLlama</div></div>
+<div class="stat"><div class="sl">储备</div><div class="sv">338.7 亿美元</div><div class="sn">第 49 期 PoR，2026-11-01</div></div>
+<div class="stat"><div class="sl">MiCA</div><div class="sv">已获（马耳他 MFSA）</div><div class="sn">2025-01-27，可通行 30 个 EEA 国家</div></div>
+<div class="stat"><div class="sl">估值</div><div class="sv">250 亿美元</div><div class="sn">2026-03，ICE 战略投资</div></div>
+<div class="stat"><div class="sl">平台币</div><div class="sv">OKB 2,100 万枚</div><div class="sn">2025-08 后总量永久固定</div></div>
+<div class="stat"><div class="sl">年收入</div><div class="sv">19 亿美元</div><div class="sn">2024 年，融资文件披露</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>一页结论</h2>
+<p><strong>OKX 是“第二名”，但它走的路和第一名完全相反。</strong> 日交易量 213 亿美元、储备 338.7 亿美元、1.2 亿用户，衍生品规模约为币安的一半；但它的资源没有砸在规模上，而是砸在三件币安没做成的事：欧盟牌照、美国合规实体、链上基础设施。</p>
+<p>2026 年它做成了三笔交易，每一笔都指向同一个方向——<strong>把自己变成传统金融与链上世界之间的持牌接口</strong>：</p>
+<ol>
+<li><strong>3 月 5 日，ICE（纽交所母公司）以 250 亿美元估值投资 2 亿美元</strong>，拿走一个董事席位，并把 OKX 的现货价格授权给 ICE 做美国合规期货。</li>
+<li><strong>6 月，双方成立 50/50 合资公司 OKXICE</strong>，前纽约州州长科莫任联合主席；11 月 24 日，代币化证券交易平台（TSV）上线，首批 70+ 资产、确认 113 项，支持 7×24 交易。</li>
+<li><strong>7 月 1 日 MiCA 大限，币安因希腊申请撤回被迫关闭欧盟账户，OKX 却已完成 30 国通行</strong>。按 OKX 官方社区披露的数据，欧洲 App 下载量在币安宣布退场后 12 天内涨了 158%。</li>
+</ol>
+<p>代价同样明确：2025 年 2 月因“无牌汇款 + 反洗钱缺陷”向美国司法部认罪，罚没 5.04 亿美元；2020 年因私钥持有人配合警方调查暂停提币 41 天；用户端投诉集中在“账户被风控、6 个月观察期、申诉无门”。<strong>它的合规是机构级的，散户体验不是。</strong></p>
+<div class="verdicts">
+<div class="vc"><h4>牌照最全的第二名</h4><p>MiCA（马耳他）+ 美国 43 州 MTL + 阿联酋 VARA + 新加坡 MAS + 澳大利亚，五个核心市场全部持牌。</p></div>
+<div class="vc"><h4>唯一接入纽交所的交易所</h4><p>ICE 投资 + OKXICE 合资 + TSV 上线，美国用户可在 OKX App 内 7×24 交易代币化美股。</p></div>
+<div class="vc"><h4>代币模型最激进</h4><p>2025-08 一次销毁 6526 万枚 OKB，总量永久锁死 2100 万枚，对标 BTC 的固定供应。</p></div>
+<div class="vc"><h4>散户体验是短板</h4><p>Trustpilot 2.4/5，64% 一星；冻结、观察期、申诉无门是高频投诉，与机构级合规形成割裂。</p></div>
+</div>
+</section>
+<section id="s2"><h2><span class="num">02</span>基础档案</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>内容</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>品牌名</td>
+<td>OKX（中文“欧易”）</td>
+<td>2022-01 由 OKEx 更名</td>
+</tr>
+<tr>
+<td>成立时间</td>
+<td>2017 年 5 月（OKEx）</td>
+<td>前身 OKCoin 成立于 2013 年</td>
+</tr>
+<tr>
+<td>创始人 / CEO</td>
+<td>徐明星（Star Xu）</td>
+<td>2026 年 4 月称“远离江湖是非，专注内部管理”</td>
+</tr>
+<tr>
+<td>全球主体</td>
+<td>Aux Cayes FinTech Co. Ltd（塞舌尔）</td>
+<td>2025 年 DOJ 案的被告主体</td>
+</tr>
+<tr>
+<td>美洲总部</td>
+<td>圣何塞（美国加州）</td>
+<td>2025-04 美国站重启后设立</td>
+</tr>
+<tr>
+<td>中东总部</td>
+<td>迪拜</td>
+<td>2022 年起设区域枢纽</td>
+</tr>
+<tr>
+<td>员工规模</td>
+<td>7,905 人（2026 Q1）</td>
+<td>2025 Q4 为 7,969 人</td>
+</tr>
+<tr>
+<td>用户规模</td>
+<td>1.2 亿</td>
+<td>2025 年末官方；ICE 2026-03 引用同一数字</td>
+</tr>
+<tr>
+<td>交易对</td>
+<td>1,808 个（现货 1,250、USDT 永续 543、币本位 15）</td>
+<td>DefiLlama，2026-11-30</td>
+</tr>
+<tr>
+<td>储备</td>
+<td>338.7 亿美元（PoR）/ 262.8 亿（DefiLlama）</td>
+<td>口径差异见附录</td>
+</tr>
+<tr>
+<td>平台币</td>
+<td>OKB，总量 2,100 万枚</td>
+<td>2025-08 后永久固定</td>
+</tr>
+<tr>
+<td>估值</td>
+<td>250 亿美元</td>
+<td>ICE 投资时点，2026-03</td>
+</tr>
+<tr>
+<td>年收入</td>
+<td>19 亿美元（2024）</td>
+<td>融资文件披露，第三方转引</td>
+</tr>
+<tr>
+<td>官方定位</td>
+<td>“Crypto exchange + Web3 infrastructure”</td>
+<td>交易所 + 钱包 + 公链 + 代币化证券</td>
+</tr>
+</tbody></table></div>
+<p><strong>结构上的关键设计：</strong> OKX 用<strong>三套实体</strong>把三个监管区彻底切开——全球站（塞舌尔 Aux Cayes）、欧洲站（OKX Europe Ltd，马耳他 MiCA）、美国站（OKX INC.，前身 OKCoin USA，43 州 MTL）。三者产品范围、费率、KYC 都不同，用户资产不互通。这套结构比 Bybit 的双实体更彻底，也是它能在 2026 年 7 月 1 日不受影响的原因。</p>
+</section>
+<section id="s3"><h2><span class="num">03</span>历史沿革</h2>
+<figure>
+<svg viewBox="0 0 1000 220" role="img" aria-label="OKX 发展时间线">
+  <line x1="60" y1="150" x2="950" y2="150" stroke="#e3dfd9" stroke-width="2"/>
+  <g font-family="-apple-system,PingFang SC,sans-serif">
+    <g>
+      <circle cx="100" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="100" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2013</text>
+      <text x="100" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">OKCoin 成立</text>
+      <text x="100" y="200" text-anchor="middle" font-size="11" fill="#7a7570">币行，北京</text>
+    </g>
+    <g>
+      <circle cx="255" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="255" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2017.05</text>
+      <text x="255" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">OKEx 上线</text>
+      <text x="255" y="200" text-anchor="middle" font-size="11" fill="#7a7570">香港，合约起家</text>
+    </g>
+    <g>
+      <circle cx="410" cy="150" r="9" fill="#a8431f"/>
+      <text x="410" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#a8431f">2020.10</text>
+      <text x="410" y="182" text-anchor="middle" font-size="11.5" fill="#a8431f">暂停提币 41 天</text>
+      <text x="410" y="200" text-anchor="middle" font-size="11" fill="#a8431f">私钥人配合调查</text>
+    </g>
+    <g>
+      <circle cx="565" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="565" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2022.01</text>
+      <text x="565" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">更名 OKX</text>
+      <text x="565" y="200" text-anchor="middle" font-size="11" fill="#7a7570">从交易所转向 Web3</text>
+    </g>
+    <g>
+      <circle cx="720" cy="150" r="7" fill="#1f6b4f"/>
+      <text x="720" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2025</text>
+      <text x="720" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">MiCA + 5.04 亿罚金</text>
+      <text x="720" y="200" text-anchor="middle" font-size="11" fill="#7a7570">1 月持牌，2 月认罪</text>
+    </g>
+    <g>
+      <circle cx="905" cy="150" r="9" fill="#1f6b4f"/>
+      <text x="905" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2026.11</text>
+      <text x="905" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">OKXICE 上线</text>
+      <text x="905" y="200" text-anchor="middle" font-size="11" fill="#7a7570">代币化美股 7×24</text>
+    </g>
+    <text x="60" y="36" font-size="12" fill="#7a7570">十三年四阶段：币行 → 合约所 → Web3 平台 → 持牌金融接口</text>
+  </g>
+</svg>
+<figcaption>图 1　OKX 发展时间线（2013–2026）</figcaption>
+</figure>
+<p><strong>2013–2016：OKCoin 时期。</strong> 徐明星做的是法币入金的现货交易所，与火币、比特币中国并列为“三大”。这一阶段积累了两样东西：一是中国市场的人脉与用户，二是后来所有合规问题的历史包袱。</p>
+<p><strong>2017–2021：OKEx 与合约。</strong> 2017 年 5 月 OKEx 在香港上线，主攻合约与杠杆，靠深度和产品速度做到全球前三。2020 年 10 月，一位私钥持有人配合警方调查，平台暂停提币 41 天——这是它历史上最严重的一次信任危机，也是后来“合规优先”战略的起点。2021 年 9 月，中国十部委发文后清退大陆用户。</p>
+<p><strong>2022–2024：更名与全球化。</strong> 2022 年 1 月更名 OKX，定位从“交易所”扩到“Web3 平台”，推出 OKX Wallet、X Layer（zkEVM L2）、OKX OS。2024 年在中东、新加坡、澳大利亚、土耳其连拿牌照。</p>
+<p><strong>2025：左手牌照，右手罚单。</strong> 1 月 27 日拿到马耳他 MiCA 牌照，成为首批可通行欧盟的全球交易所；2 月 24 日因 2018–2024 年服务美国用户、无牌汇款，向美国司法部认罪，罚没 5.04 亿美元；4 月美国站以 OKX INC. 重启（43 州，仅现货）；8 月 13 日一次销毁 6,526 万枚 OKB，总量锁死 2,100 万枚。</p>
+<p><strong>2026：接入纽交所。</strong> 3 月 ICE 以 250 亿美元估值投资并获董事席位；6 月成立 OKXICE 合资公司；7 月 1 日 MiCA 大限，币安退场、OKX 完成 30 国通行；10 月 6 日完成新一轮战略融资（Circle Ventures、QRT、Ripple、SC Ventures）；11 月 24 日 OKXICE 代币化证券平台上线。</p>
+</section>
+<section id="s4"><h2><span class="num">04</span>规模与市场地位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th>数值</th>
+<th>时点/口径</th>
+<th>来源</th>
+</tr></thead><tbody>
+<tr>
+<td>注册用户</td>
+<td>1.2 亿</td>
+<td>2025 年末 / 2026-03</td>
+<td>官方 / ICE 公告</td>
+</tr>
+<tr>
+<td>日总交易量</td>
+<td>213.3 亿美元</td>
+<td>2026-11-30</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>日合约量</td>
+<td>196.5 亿（USDT）+ 4.8 亿（币本位）</td>
+<td>同上</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>日现货量</td>
+<td>11.9 亿美元（标准化后同值）</td>
+<td>同上</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>未平仓合约</td>
+<td>53.3 亿（USDT）+ 9.6 亿（币本位）</td>
+<td>同上</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>储备</td>
+<td>338.7 亿美元 / 262.8 亿美元</td>
+<td>2026-11-01 / 11-30</td>
+<td>官方 PoR / DefiLlama</td>
+</tr>
+<tr>
+<td>市场份额</td>
+<td>衍生品全球第二</td>
+<td>2026 Q1</td>
+<td>第三方统计</td>
+</tr>
+<tr>
+<td>Q1 衍生品交易量</td>
+<td>2.19 万亿美元</td>
+<td>2026 Q1</td>
+<td>第三方统计</td>
+</tr>
+<tr>
+<td>交易对</td>
+<td>1,808 个</td>
+<td>2026-11-30</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>CEX 综合评分</td>
+<td>77.8/100，全球第 2</td>
+<td>2026-11-30</td>
+<td>DefiLlama</td>
+</tr>
+<tr>
+<td>PoR 储备率</td>
+<td>BTC 108%、ETH 101%、USDT 106%、USDC 100%、OKB 100%</td>
+<td>2026-11-01</td>
+<td>第 49 期 PoR</td>
+</tr>
+</tbody></table></div>
+<figure>
+<svg viewBox="0 0 1000 300" role="img" aria-label="OKX 三套实体的合规架构">
+  <g font-family="-apple-system,PingFang SC,sans-serif">
+    <text x="50" y="30" font-size="13" font-weight="600" fill="#1c1b1a">三套实体、三张牌照、三份产品清单：OKX 的监管隔离结构</text>
+
+    <rect x="50" y="56" width="286" height="196" rx="8" fill="#faf8f5" stroke="#e3dfd9"/>
+    <text x="68" y="84" font-size="12.5" font-weight="700" fill="#5b3fa8">全球站 · okx.com</text>
+    <g font-size="11" fill="#4a4744">
+      <text x="68" y="112">主体：Aux Cayes FinTech（塞舌尔）</text>
+      <text x="68" y="136">用户：1.2 亿，180+ 地区</text>
+      <text x="68" y="160">产品：全品类，最高 100x</text>
+      <text x="68" y="184">监管：无统一牌照，靠分区注册</text>
+      <text x="68" y="208" fill="#a8431f">英国：禁合约 / 杠杆 / 机器人</text>
+      <text x="68" y="232" fill="#a8431f">美国：全球站不可用</text>
+    </g>
+
+    <rect x="356" y="56" width="286" height="196" rx="8" fill="#eef4f1" stroke="#cfe0d8"/>
+    <text x="374" y="84" font-size="12.5" font-weight="700" fill="#1f6b4f">欧洲站 · OKX Europe</text>
+    <g font-size="11" fill="#4a4744">
+      <text x="374" y="112">主体：OKX Europe Ltd（马耳他）</text>
+      <text x="374" y="136">牌照：MFSA MiCA CASP，2025-01-27</text>
+      <text x="374" y="160">范围：30 个 EEA 国家通行</text>
+      <text x="374" y="184">产品：240+ 币、300+ 对、60+ 欧元对</text>
+      <text x="374" y="208" fill="#1f6b4f">无 USDT，仅 USDC / USDG</text>
+      <text x="374" y="232">期货由 OKX Europe Markets 持 MiFID</text>
+    </g>
+
+    <rect x="662" y="56" width="288" height="196" rx="8" fill="#f0ecf8" stroke="#c9bfe0"/>
+    <text x="680" y="84" font-size="12.5" font-weight="700" fill="#5b3fa8">美国站 · OKX INC.</text>
+    <g font-size="11" fill="#4a4744">
+      <text x="680" y="112">主体：OKX INC.（前 OKCoin USA）</text>
+      <text x="680" y="136">牌照：FinCEN MSB + 43 州 MTL</text>
+      <text x="680" y="160">范围：45 个辖区，不含纽约州</text>
+      <text x="680" y="184">产品：仅现货 / 买卖 / 兑换</text>
+      <text x="680" y="208" fill="#a8431f">费率 0.20%/0.35%，全球版 0.08%/0.10%</text>
+      <text x="680" y="232">合约留在全球站，美国用户不可用</text>
+    </g>
+    <text x="50" y="282" font-size="11" fill="#7a7570">注：三个实体为不同法人，用户资产不互通，需分别注册与 KYC；费率与产品范围差异由监管要求决定，非促销。</text>
+  </g>
+</svg>
+<figcaption>图 2　OKX 的“全球站 + 欧洲站 + 美国站”三实体架构</figcaption>
+</figure>
+<p><strong>三个判断：</strong></p>
+<ol>
+<li><strong>它是唯一在“规模”和“合规”两个维度同时进前二的一家。</strong> 衍生品 2.19 万亿美元/季，仅次于币安；同时持有欧盟、美国、阿联酋、新加坡、澳洲五套牌照。Bybit 规模接近但缺美国，Gate 牌照多但规模只有它一半。</li>
+<li><strong>储备口径要分清。</strong> 官方 PoR 338.7 亿美元覆盖 21 种资产、含第三方托管；DefiLlama 只统计链上可验证储备 262.8 亿美元。两个数都真实，但回答问题不同：前者是“有没有”，后者是“能不能立刻动”。</li>
+<li><strong>增长来自别人的退场。</strong> 2026 年 7 月币安失去欧盟资格后，按 OKX 官方口径，欧洲下载量 12 天涨 158%、Binance 用户转入量同比涨 830%、欧洲净流入超 12 亿美元。<strong>这不是产品胜利，是牌照胜利。</strong></li>
+</ol>
+</section>
+<section id="s5"><h2><span class="num">05</span>产品体系</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>板块</th>
+<th>产品</th>
+<th>特点</th>
+</tr></thead><tbody>
+<tr>
+<td>合约</td>
+<td>USDT 永续 543 个 + 币本位 15 个</td>
+<td>0.02%/0.05%，最高 100x，统一账户</td>
+</tr>
+<tr>
+<td>现货</td>
+<td>1,250 个交易对</td>
+<td>0.08%/0.10%（开通衍生品账户），否则 0.20%/0.35%</td>
+</tr>
+<tr>
+<td>期权</td>
+<td>BTC/ETH 期权</td>
+<td>做市商体系成熟</td>
+</tr>
+<tr>
+<td>跟单</td>
+<td>现货 + 合约跟单</td>
+<td>规模小于 Bitget</td>
+</tr>
+<tr>
+<td>机器人</td>
+<td>网格、DCA、冰山、TWAP</td>
+<td>标配，API 口碑好</td>
+</tr>
+<tr>
+<td>钱包</td>
+<td>OKX Wallet</td>
+<td>多链自托管，5,000 万+ 用户，聚合 DEX</td>
+</tr>
+<tr>
+<td>公链</td>
+<td>X Layer</td>
+<td>Polygon CDK 的 zkEVM L2，OKB 为唯一 Gas，5,000 TPS</td>
+</tr>
+<tr>
+<td>支付</td>
+<td>OKX Money（2026-10）</td>
+<td>稳定币储蓄 + 虚拟/实体卡，50+ 法币入金，USDG 最高 10% APY</td>
+</tr>
+<tr>
+<td>代币化证券</td>
+<td>OKXICE TSV（2026-11）</td>
+<td>113 项资产，7×24 交易，美国合资格用户</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>OKX Institutional、托管、OTC、清算</td>
+<td>2026 年 1 月裁撤 1/3 机构销售</td>
+</tr>
+<tr>
+<td>理财</td>
+<td>Simple Earn、双币、链上质押、Jumpstart</td>
+<td>OKB 持有者年化加成约 8.5%</td>
+</tr>
+</tbody></table></div>
+<p><strong>产品战略：CEX 是现金流，钱包是流量，X Layer 是估值，OKXICE 是期权。</strong> 四层结构里，只有 CEX 现在赚钱；钱包和 X Layer 负责讲“基础设施”的故事，OKXICE 负责把美国市场重新打开。这是一个典型的“用成熟业务养新业务”的结构，风险在于四条线同时投入，管理复杂度极高——2026 年 1 月裁撤机构销售团队就是信号。</p>
+</section>
+<section id="s6"><h2><span class="num">06</span>技术与安全</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>维度</th>
+<th>现状</th>
+<th>评价</th>
+</tr></thead><tbody>
+<tr>
+<td>撮合</td>
+<td>宣称微秒级、99.99% 可用性</td>
+<td>与币安、Bybit 同档，无第三方基准</td>
+</tr>
+<tr>
+<td>统一账户</td>
+<td>跨币种保证金、组合保证金</td>
+<td>机构与专业交易者的核心卖点</td>
+</tr>
+<tr>
+<td>公链</td>
+<td>X Layer，zkEVM，5,000 TPS</td>
+<td>真实在用，但 Gas 收入很低</td>
+</tr>
+<tr>
+<td>托管</td>
+<td>冷热分离、多签、MPC、第三方托管</td>
+<td>PoR 中列明第三方托管余额</td>
+</tr>
+<tr>
+<td>PoR</td>
+<td>月度，49 期，zk-STARK</td>
+<td>覆盖 21 种资产，BTC 108%</td>
+</tr>
+<tr>
+<td>历史事件</td>
+<td>2020-10 暂停提币 41 天</td>
+<td>私钥持有人配合警方调查</td>
+</tr>
+<tr>
+<td>合规处罚</td>
+<td>2025-02 罚没 5.04 亿美元</td>
+<td>无牌汇款 + AML 缺陷</td>
+</tr>
+<tr>
+<td>用户投诉</td>
+<td>冻结、6 个月观察期、申诉无门</td>
+<td>Trustpilot 2.4/5</td>
+</tr>
+</tbody></table></div>
+<h3>5.04 亿美元罚单：罚的是什么</h3>
+<ul>
+<li><strong>事实：</strong> 2018 年至 2024 年初，OKX 官方政策禁止美国用户交易，但实际服务了大量美国零售与机构客户，累计交易额超 1 万亿美元，并从中获得数亿美元手续费。</li>
+<li><strong>指控：</strong> 未在 FinCEN 注册为 MSB、未执行有效 AML 与 KYC；2022 年 11 月前允许不完成 KYC 就开户交易；明知 IP 封锁可被 VPN 绕过；甚至有员工指导客户填写虚假信息。</li>
+<li><strong>处罚：</strong> 8,440 万美元罚金 + 4.203 亿美元没收，合计 5.04 亿美元；需聘请外部合规顾问至 2027 年 2 月。</li>
+<li><strong>影响：</strong> 美国全球站彻底关闭，2025 年 4 月以 OKX INC. 持牌重启，仅现货、43 州。<strong>这笔罚单与其说是损失，不如说是入场费——它换来了今天与 ICE 合资的资格。</strong></li>
+</ul>
+<div class="callout">
+<div class="ct">合规的两面性</div>
+<p>OKX 是研究对象里唯一同时具备“最全牌照”和“最大罚单”的一家。这两件事并不矛盾：<strong>它的合规是为了进入机构与发达市场，而不是为了改善散户体验。</strong> 机构看牌照，散户看提现；前者它做到了行业前二，后者它常年被投诉。评价 OKX 时必须分开看这两个市场。</p>
+</div>
+</section>
+<section id="s7"><h2><span class="num">07</span>商业模式与收入</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>收入项</th>
+<th>估算方式</th>
+<th>年收入</th>
+</tr></thead><tbody>
+<tr>
+<td>合约手续费</td>
+<td>日 196 亿美元 × 0.025% × 365</td>
+<td>17.9 亿美元</td>
+</tr>
+<tr>
+<td>现货手续费</td>
+<td>日 12 亿美元 × 0.09% × 365</td>
+<td>3.9 亿美元</td>
+</tr>
+<tr>
+<td>期权 / 结构化</td>
+<td>名义额较小，费率高</td>
+<td>0.5 亿–1 亿美元</td>
+</tr>
+<tr>
+<td>Earn / 借贷 / 质押</td>
+<td>利差与产品费</td>
+<td>0.8 亿–1.2 亿美元</td>
+</tr>
+<tr>
+<td>钱包 / DEX / X Layer</td>
+<td>Gas、聚合器分成</td>
+<td>0.2 亿–0.4 亿美元</td>
+</tr>
+<tr>
+<td>机构 / OTC / 托管</td>
+<td>服务费</td>
+<td>0.5 亿–1 亿美元</td>
+</tr>
+<tr>
+<td>OKXICE / 代币化证券</td>
+<td>上线初期，贡献极小</td>
+<td>&lt; 0.2 亿美元</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td><strong>约 24 亿–25 亿美元</strong></td>
+</tr>
+</tbody></table></div>
+<div class="callout">
+<div class="ct">收入估算的边界</div>
+<p>2024 年实际收入 19 亿美元（融资文件披露），本报告按 2026 年交易量正推得到 24–25 亿美元，两者量级一致，说明模型可用。未扣除 VIP 返佣、做市商返点与刷量；若按 75% 有效量折算，约 18 亿–19 亿美元。<strong>合理区间 19 亿–25 亿美元。</strong></p>
+</div>
+<p><strong>成本端：</strong> 7,905 人团队（约 12 亿美元）、合规与牌照（2 亿–3 亿美元）、迈凯伦与曼城赞助（1 亿–1.5 亿美元）、X Layer 与钱包研发（2 亿–3 亿美元）。<strong>净利率估计 30%–40%</strong>，低于币安，因为它把利润投进了基础设施与合规。</p>
+<p><strong>单用户价值：</strong> 262.8 亿美元储备 / 1.2 亿用户 = 219 美元/人；币安是 326 美元/人，Bybit 是 149 美元/人。OKX 的用户“含金量”介于两者之间。</p>
+</section>
+<section id="s8"><h2><span class="num">08</span>增长引擎与营销</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>手段</th>
+<th>具体做法</th>
+<th>评价</th>
+</tr></thead><tbody>
+<tr>
+<td>F1</td>
+<td>迈凯伦车队 Primary Partner，2022 年起，2026-11 续约三年</td>
+<td>与 Bybit 的红牛、Gate 的国米正面竞争；联名涂装（Senna、Riviera、Future Mode）是行业标杆</td>
+</tr>
+<tr>
+<td>足球</td>
+<td>曼城衣袖赞助</td>
+<td>英超全球曝光</td>
+</tr>
+<tr>
+<td>高尔夫</td>
+<td>LIV Golf  Majesticks GC 首个全球赞助商</td>
+<td>触达高净值人群</td>
+</tr>
+<tr>
+<td>运动员</td>
+<td>单板滑雪奥运冠军 Scotty James 等</td>
+<td>雪季与年轻群体</td>
+</tr>
+<tr>
+<td>牌照营销</td>
+<td>“首个 MiCA 持牌全球交易所”</td>
+<td>把合规做成品牌资产，欧洲迁移期直接转化</td>
+</tr>
+<tr>
+<td>机构背书</td>
+<td>ICE 投资、纽交所代币化资产</td>
+<td>2026 年最强背书，OKB 单日涨 32%</td>
+</tr>
+<tr>
+<td>产品拉新</td>
+<td>OKX Money 10% APY、Jumpstart 打新</td>
+<td>高息 + 打新是留存主力</td>
+</tr>
+<tr>
+<td>钱包</td>
+<td>5,000 万用户，DEX 聚合</td>
+<td>链上流量入口，成本低</td>
+</tr>
+</tbody></table></div>
+<p><strong>营销评价：OKX 是 24 家里“品牌调性最统一”的一家。</strong> 迈凯伦的“速度 + 工程”、曼城的“全球冠军”、LIV 的“高净值”、ICE 的“华尔街”，四条线都指向同一个词——<strong>可信赖的高性能基础设施</strong>。相比之下，CoinW 的东亚杯和麦格雷戈是纯曝光，Gate 的国米是区域情感，Bitget 的梅西是流量。OKX 的营销花钱更多，但每一笔都在给“持牌、专业、机构级”加分。</p>
+</section>
+<section id="s9"><h2><span class="num">09</span>合规与风险</h2>
+<h3>监管记录（截至 2026-12）</h3>
+<div class="tw"><table>
+<thead><tr>
+<th>辖区</th>
+<th>机构</th>
+<th>时间</th>
+<th>措施</th>
+<th>性质</th>
+</tr></thead><tbody>
+<tr>
+<td>欧盟</td>
+<td>马耳他 MFSA</td>
+<td>2025-01-27</td>
+<td>MiCA CASP 牌照，通行 30 国</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>欧盟</td>
+<td>马耳他 MFSA</td>
+<td>2026</td>
+<td>支付机构牌照（OKX Money 基础）</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>美国</td>
+<td>DOJ / FinCEN</td>
+<td>2025-02-24</td>
+<td>认罪，罚没 5.04 亿美元</td>
+<td>处罚</td>
+</tr>
+<tr>
+<td>美国</td>
+<td>43 州 + DC + PR</td>
+<td>2025-04 起</td>
+<td>OKX INC. 货币转移牌照（NMLS 1767779）</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>阿联酋</td>
+<td>VARA</td>
+<td>2024–2026</td>
+<td>虚拟资产服务牌照</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>新加坡</td>
+<td>MAS</td>
+<td>2024</td>
+<td>MPI 牌照</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>澳大利亚</td>
+<td>ASIC / AUSTRAC</td>
+<td>2024</td>
+<td>注册与牌照</td>
+<td><strong>正面</strong></td>
+</tr>
+<tr>
+<td>土耳其</td>
+<td>SPK / MASAK</td>
+<td>2024–2025</td>
+<td>当地实体与牌照</td>
+<td>正面</td>
+</tr>
+<tr>
+<td>加拿大</td>
+<td>FINTRAC / OSC</td>
+<td>2023-06</td>
+<td>退出市场；FINTRAC 注册状态被指“已撤销”</td>
+<td>退出</td>
+</tr>
+<tr>
+<td>英国</td>
+<td>FCA</td>
+<td>2021 起</td>
+<td>无牌照，仅限现货；禁合约、杠杆、机器人</td>
+<td>限制</td>
+</tr>
+<tr>
+<td>中国</td>
+<td>十部委</td>
+<td>2021-09</td>
+<td>清退大陆用户</td>
+<td>退出</td>
+</tr>
+</tbody></table></div>
+<h3>风险清单</h3>
+<div class="tw"><table>
+<thead><tr>
+<th>风险</th>
+<th>等级</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>散户体验与合规割裂</td>
+<td>高</td>
+<td>冻结、观察期、申诉无门，Trustpilot 2.4/5；机构级合规没有转化为散户信任</td>
+</tr>
+<tr>
+<td>美国处罚的长尾</td>
+<td>中</td>
+<td>5.04 亿美元已付，但合规顾问任期到 2027-02，期间任何瑕疵都会被放大</td>
+</tr>
+<tr>
+<td>收入依赖合约</td>
+<td>中高</td>
+<td>合约占收入 70%+，熊市弹性向下</td>
+</tr>
+<tr>
+<td>OKB 的估值支撑</td>
+<td>中</td>
+<td>总量锁死 2,100 万枚，但 Gas 收入极低，价值主要靠“叙事 + 打新权益”</td>
+</tr>
+<tr>
+<td>X Layer 采用度</td>
+<td>中</td>
+<td>5,000 TPS 但生态活跃度远低于 Base、Arbitrum</td>
+</tr>
+<tr>
+<td>OKXICE 监管不确定</td>
+<td>中高</td>
+<td>TSV 依赖 SEC 创新豁免，政策变化即中断</td>
+</tr>
+<tr>
+<td>竞争</td>
+<td>高</td>
+<td>上有币安压价，下有 Bybit、Gate 抢欧盟份额</td>
+</tr>
+<tr>
+<td>储备真实性</td>
+<td>低</td>
+<td>49 期月度 PoR，zk-STARK，透明度行业前列</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s10"><h2><span class="num">10</span>竞争定位与启示</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>对手</th>
+<th>OKX 的相对优势</th>
+<th>相对劣势</th>
+</tr></thead><tbody>
+<tr>
+<td>币安</td>
+<td>MiCA 已获、美国持牌、ICE 背书、PoR 更细</td>
+<td>规模只有其 1/4，现货深度、品牌、法币通道全面落后</td>
+</tr>
+<tr>
+<td>Bybit</td>
+<td>牌照更全（美国 43 州 + 欧盟）、储备厚 2 倍（262 vs 134 亿）、代币化证券领先</td>
+<td>合约深度与未平仓规模、危机处置的公信力、欧盟以外的品牌声量</td>
+</tr>
+<tr>
+<td>Gate</td>
+<td>规模大 1 倍、美国与欧盟双持牌、机构业务强</td>
+<td>币种广度（1,250 vs 4,500）、费率（0.08% vs 0.1%）、13 年历史不如</td>
+</tr>
+<tr>
+<td>Bitget</td>
+<td>合规、储备、机构业务全面领先</td>
+<td>跟单生态、UEX、新兴市场渗透不如</td>
+</tr>
+</tbody></table></div>
+<p><strong>可借鉴的三点：</strong></p>
+<ol>
+<li><strong>合规要做成“产品”，不是成本。</strong> OKX 把 MiCA 牌照当成营销素材，在币安退场的窗口期直接转化为下载量与净流入。同样的牌照，Gate 拿到了但没有这样用。</li>
+<li><strong>用股权换基础设施。</strong> 2 亿美元把 ICE 拉进董事会，换来的不只是钱，还有纽交所的代币化资产、美国合规期货的定价权、以及“华尔街认可”的品牌背书。这是 24 家里唯一一笔“战略级”融资。</li>
+<li><strong>代币要做“减法”。</strong> 一次销毁 6,526 万枚、总量锁死 2,100 万枚，比任何回购计划都更能改变预期。代价是放弃了通过增发做生态激励的工具。</li>
+</ol>
+<p><strong>不可借鉴的一点：</strong> 三套实体 + 四条产品线的复杂度。OKX 有 7,905 人支撑这套结构，二线所没有这个人力；照搬的结果通常是每条线都做不深。</p>
+</section>
+<section id="s11"><h2><span class="num">11</span>附录：数据冲突清单</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th>冲突值</th>
+<th>处理方式</th>
+</tr></thead><tbody>
+<tr>
+<td>用户数</td>
+<td>5,000 万（2023）/ 1 亿+（2026-06 官方页）/ 1.2 亿（2025 末，ICE 引用）</td>
+<td>取 1.2 亿，标注时点；官方页面长期未更新</td>
+</tr>
+<tr>
+<td>日交易量</td>
+<td>213 亿（DefiLlama 11-30）/ 215 亿（11-28）/ 官方未给统一口径</td>
+<td>取 DefiLlama</td>
+</tr>
+<tr>
+<td>储备</td>
+<td>338.7 亿（PoR，含第三方托管）/ 262.8 亿（DefiLlama 链上）</td>
+<td>并列，正文说明差异</td>
+</tr>
+<tr>
+<td>衍生品规模</td>
+<td>Q1 2.19 万亿美元（季度）/ DefiLlama 日 196 亿（年化 7.2 万亿）</td>
+<td>口径不同，Q1 数据可能含更多产品线，正文并列</td>
+</tr>
+<tr>
+<td>年收入</td>
+<td>19 亿美元（2024，融资文件）/ 本报告 24–25 亿（2026 估算）</td>
+<td>分别标注年份与性质</td>
+</tr>
+<tr>
+<td>估值</td>
+<td>250 亿美元（2026-03 ICE）/ 250 亿（2026-10 扩展轮）</td>
+<td>一致，取 250 亿</td>
+</tr>
+<tr>
+<td>OKB 价格</td>
+<td>84.68（DefiLlama 11-30）/ 86.28（8 月）/ 104（2026 初高点）</td>
+<td>取 84.68，历史值标注时点</td>
+</tr>
+<tr>
+<td>员工数</td>
+<td>7,905（2026 Q1）/ 6,296（第三方抓取）</td>
+<td>取 7,905，融资材料口径</td>
+</tr>
+<tr>
+<td>美国州数</td>
+<td>43 州 + DC + PR（官方牌照页）/ 部分来源称 45 州</td>
+<td>取官方牌照页：45 个辖区</td>
+</tr>
+</tbody></table></div>
+<p><strong>主要来源：</strong> DefiLlama（2026-11-30）、OKX 官方 PoR 第 49 期（2026-11-01）、OKX 美国牌照页（2026-09-15 更新）、ICE 投资者关系公告（2026-03-05）、DOJ / FBI 新闻稿（2025-02-24）、CNBC / 路透（2025-02-24）、PANews《OKB 2026：一场决绝的供给侧革命》、McLaren Racing 官方新闻（2026）、Euronews（2026-06-25）、SetterVC / Multiples 融资数据、WikiBit 第 54 期评测。</p>
+</section>
+<footer>本报告由公开资料整理，数据口径与来源见各章标注及附录。撰写日期 2026.12。不构成投资建议。<br><a href="../index.html" style="color:inherit">← 返回研究库首页</a> · <a href="okx-research.pdf" style="color:inherit">下载本报告 PDF</a></footer>
+</main>
+</div></div>
+</body>
+</html>
