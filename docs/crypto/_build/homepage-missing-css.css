@@ -1,0 +1,6 @@
+  .c-data .ic svg{color:var(--cyan)}
+  .c-research .ic svg{color:var(--gold)}
+  .vlinks{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+  .vlink{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--soft);
+         border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;transition:.2s}
+  .vlink:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-1px)}
