@@ -2,20 +2,20 @@
 # 发布应用密码学工程笔记到 kimmking.cn/crypto
 # 用法：bash docs/crypto/_build/deploy.sh
 # 可覆盖：CRYPTO_SSH_HOST（默认 kkex）、CRYPTO_WEB_ROOT（默认 /root/public）
-# 幂等：重复执行不会重复插入首页卡片或 nginx location，只会重新上传页面/PDF。
+# 幂等：重复执行不会重复插入首页卡片、研究区或 nginx location，只会重新上传页面/PDF。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOST="${CRYPTO_SSH_HOST:-kkex}"
 BASE="${CRYPTO_WEB_ROOT:-/root/public}"
 
-echo "[1/4] 上传 HTML / PDF 到 $HOST:$BASE/crypto/"
+echo "[1/5] 上传 HTML / PDF 到 $HOST:$BASE/crypto/"
 ssh "$HOST" "mkdir -p $BASE/crypto"
 # shellcheck disable=SC2086
 scp -q -C "$ROOT"/*.html "$ROOT"/*.pdf "$HOST:$BASE/crypto/"
 ssh "$HOST" "chmod 644 $BASE/crypto/*.html $BASE/crypto/*.pdf && printf '  %s files, %s\n' \"\$(ls $BASE/crypto | wc -l)\" \"\$(du -sh $BASE/crypto | cut -f1)\""
 
-echo "[2/4] 首页卡片（幂等）"
+echo "[2/5] 首页卡片（幂等）"
 scp -q "$ROOT/_build/homepage-card.html" "$HOST:/tmp/crypto-homepage-card.html"
 ssh "$HOST" python3 - "$BASE/home/index.html" /tmp/crypto-homepage-card.html <<'PY'
 import datetime
@@ -43,7 +43,32 @@ print('  已插入卡片，原文件已备份')
 PY
 ssh "$HOST" "chmod 644 $BASE/home/index.html"
 
-echo "[3/4] nginx /crypto 路由（幂等）"
+echo "[3/5] 首页 04 研究分析区（幂等，防止旧版覆盖后丢失）"
+scp -q "$ROOT/_build/homepage-research.html" "$HOST:/tmp/crypto-homepage-research.html"
+ssh "$HOST" python3 - "$BASE/home/index.html" /tmp/crypto-homepage-research.html <<'PY'
+import datetime
+import shutil
+import sys
+
+page, section_path = sys.argv[1:]
+s = open(page, encoding='utf-8').read()
+if '<section id="research">' in s:
+    print('  研究区已存在，跳过')
+    sys.exit(0)
+section = open(section_path, encoding='utf-8').read()
+anchor = '  <footer>'
+assert s.count(anchor) == 1, '首页 footer 锚点不唯一'
+desc_old = '出版著作，以及 GitHub'
+assert s.count(desc_old) == 1, '首页描述锚点不唯一'
+shutil.copy2(page, page + '.bak.research.' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))
+s = s.replace(anchor, section + anchor)
+s = s.replace(desc_old, '出版著作、BTC/GOLD 价格走势分析与 Web3 交易所研究库，以及 GitHub')
+open(page, 'w', encoding='utf-8').write(s)
+print('  已恢复 04 研究分析区（两张卡片），原文件已备份')
+PY
+ssh "$HOST" "chmod 644 $BASE/home/index.html"
+
+echo "[4/5] nginx /crypto 路由（幂等）"
 scp -q "$ROOT/_build/nginx-crypto.conf" "$HOST:/tmp/crypto-nginx.conf"
 ssh "$HOST" python3 - /etc/nginx/nginx.conf /tmp/crypto-nginx.conf <<'PY'
 import datetime
@@ -64,6 +89,6 @@ print('  已写入路由，原配置已备份')
 PY
 ssh "$HOST" 'nginx -t >/dev/null && nginx -s reload && echo "  nginx 已重载"'
 
-echo "[4/4] 线上校验"
-ssh "$HOST" 'for u in /crypto/ /crypto/index.html /crypto/01-rsa.html /crypto/crypto-book.pdf /; do printf "  %-34s " "$u"; curl -sk -o /dev/null -w "%{http_code} %{content_type}\n" "https://kimmking.cn$u" --resolve kimmking.cn:443:127.0.0.1; done; printf "  %-34s " "首页 /crypto/ 卡片"; curl -sk https://kimmking.cn/ --resolve kimmking.cn:443:127.0.0.1 | grep -c "card c-crypto"'
+echo "[5/5] 线上校验"
+ssh "$HOST" 'for u in /crypto/ /crypto/index.html /crypto/01-rsa.html /crypto/crypto-book.pdf /; do printf "  %-34s " "$u"; curl -sk -o /dev/null -w "%{http_code} %{content_type}\n" "https://kimmking.cn$u" --resolve kimmking.cn:443:127.0.0.1; done; printf "  %-34s " "首页 /crypto/ 卡片"; curl -sk https://kimmking.cn/ --resolve kimmking.cn:443:127.0.0.1 | grep -c "card c-crypto"; printf "  %-34s " "首页 04 研究卡片"; curl -sk https://kimmking.cn/ --resolve kimmking.cn:443:127.0.0.1 | grep -c "card c-research"'
 echo "完成：https://kimmking.cn/crypto/"
