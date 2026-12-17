@@ -451,3 +451,14 @@ docs/crypto/
 收尾时修正的问题：04 卷碰撞图未包 `<figure>` 且编号重复（现 5 图，编号 1–5）；08/11/12/13/16 卷原始 HTML 块与 SVG `<text>` 中残留 `**`（改为 `<strong>` / `<tspan>`）；10 卷 `（05/19）` 笔误改 `（05/09）`；17/A/B 二级标题去掉手写序号避免与自动编号重复；17 卷四张新图逐张截图校对（时间线标签重叠、阶段 1 文案出框、握手图注裁切、矩阵补 KMS 信封项）；A 卷台账表由 CSV 程序生成并逐条校验。
 
 未做（可选项）：TLS 回环握手真实抓包/耗时（07/17 卷的字节数为编码估算）、JOSE 签名耗时独立微基准（12 卷用同机传统算法实测换算）、BIP-39 PBKDF2 2048 轮专测。以上均已在正文标注口径，如需可继续补入台账。
+
+---
+
+## 12. 线上发布（2026-12-18）
+
+- 地址：**https://kimmking.cn/crypto/**，入口即 00 卷系列地图；`/crypto` 301 到 `/crypto/`。
+- 远端：`kkex:/root/public/crypto/`，42 个文件（20 卷 + 合订本的 HTML/PDF，61 MB），权限 644；`crypto-book.pdf` 可直接下载。
+- nginx：新增 `location = /crypto` 跳转与 `location /crypto/` 静态路由（`charset utf-8`、`no-cache`），改动前已备份 `/etc/nginx/nginx.conf.bak.*`，`nginx -t` 通过后重载。
+- 首页：`kimmking.cn/` 的「作品与系列」加入「应用密码学工程笔记」卡片（锁形 SVG、18 卷 + 2 附录、62 图 / 73 条实测），改动前已备份 `/root/public/home/index.html.bak.crypto.*`。
+- 复现：`bash docs/crypto/_build/deploy.sh`（可覆盖 `CRYPTO_SSH_HOST` / `CRYPTO_WEB_ROOT`）；上传与两项远端改动均幂等，已二次执行验证。
+- 校验：服务端与本机直连均 200；首页卡片、单卷页、合订本 PDF 均通过浏览器截图目检。
