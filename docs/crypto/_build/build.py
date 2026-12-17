@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-密码学算法笔记 · 多页静态站构建器
+应用密码学工程笔记 · 多卷静态站构建器
     python3 docs/crypto/_build/build.py
 
-源：docs/crypto/pages/*.md
+源：docs/crypto/pages/*.md + docs/crypto/series.json（卷目单一来源）
 出：docs/crypto/*.html（单文件，内联 CSS，无外链、无 JS 依赖）
 
 支持语法
-  # 标题            每页一个
+  # 标题            每卷一个
   > 副标题          可多行，合并为 deck
   ## 节 / ### 小节
   | 表格 |
@@ -19,31 +19,29 @@
   :::note 标题 ... :::
   :::warn 标题 ... :::
   <svg>...</svg> / <figure>...</figure> / <div>...</div>  原样直通
+  <!--SERIES_MAP-->  仅 index.md 使用，注入由 series.json 生成的系列地图
 """
 import os
 import re
-import sys
+import json
 import html as H
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+DATA_ASOF = '2026-12-18'
 
-PAGES = [
-    ("index", "密码学算法地图", "Overview",
-     "从三个安全目标出发，把哈希、MAC、对称加密、公钥加密、密钥交换与数字签名放到同一张地图上。"),
-    ("rsa", "RSA", "Public-key encryption",
-     "大整数分解的陷门：模幂运算、密钥生成、三种填充方案，以及在 2030 年弃用倒计时下的工程选择。"),
-    ("ecc", "椭圆曲线 · ECDSA · EdDSA", "Elliptic curve",
-     "同样的 128 位安全强度，256 位密钥、64 字节签名。曲线几何、签名代数，以及一次 nonce 复用如何交出私钥。"),
-    ("symmetric", "对称加密与哈希", "Symmetric & hash",
-     "AES-GCM 与 ChaCha20-Poly1305、SHA-2 与 SHA-3、HMAC 与 HKDF——真正承担数据量的那一半，失败模式也最致命。"),
-    ("compare", "选型 · 实测 · 迁移", "Decision",
-     "一张对照表、一组本机实测数字、一份按场景开出的处方，以及 2030/2035 后量子迁移时间线。"),
-]
+with open(os.path.join(ROOT, 'series.json'), encoding='utf-8') as f:
+    SERIES = json.load(f)
+
+BY_SLUG = {v['slug']: v for v in SERIES}
+PARTS = []
+for v in SERIES:
+    if v['part'] not in PARTS:
+        PARTS.append(v['part'])
 
 CSS = r"""
 :root{
---bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
 --line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
 --teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
 --ok:#1f6b4f;--ok-soft:#e9f3ee;
@@ -57,13 +55,15 @@ a{color:var(--accent)}
 /* top bar */
 .topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
 backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:26px;height:56px}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
 .brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
 .brand span{color:var(--accent)}
-.topnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
 .topnav a:hover{background:var(--line-2);color:var(--ink)}
 .topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
 /* hero */
 header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
 .hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
@@ -81,6 +81,7 @@ nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color
 nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
 nav.toc a:hover{color:var(--accent)}
 nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
 main{min-width:0}
 section{margin-bottom:44px;scroll-margin-top:72px}
 h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
@@ -147,16 +148,44 @@ vertical-align:2px;margin-left:6px}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
 .kv dt{color:var(--ink-3)}
 .kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
 footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
-display:flex;justify-content:space-between;gap:16px;font-size:13px}
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
 footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
-padding:10px 15px;background:var(--paper)}
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
 footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
 footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
 .foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
 @media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
-.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}h1{font-size:27px}
-.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
 @media print{
   @page{size:A4;margin:0}
   body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
@@ -167,12 +196,16 @@ footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600
   .layout{display:block}
   section{margin-bottom:16pt}
   h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
-  figure,table,.card,.stat,.note,.warnb{break-inside:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
   .tw{overflow:visible}
   figure{padding:8px 6px 2px}figcaption{font-size:8pt}
   th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
   .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
   .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
   .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
   pre.code{background:#f4f2ee;color:#222;font-size:8pt}
   a{color:inherit;text-decoration:none}
@@ -185,13 +218,17 @@ TPL = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title} · 密码学算法笔记</title>
+<title>{title} · 应用密码学工程笔记</title>
 <style>{css}</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
-  <a class="brand" href="index.html">密码学<span>·</span>算法笔记</a>
-  <nav class="topnav">{topnav}</nav>
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html"{dashon}>系列地图</a>
+    {prevnav}{nextnav}
+  </nav>
+  <span class="volnum">{volnum}</span>
 </div></header>
 <header class="hero"><div class="hero-in">
   <div class="kicker">{kicker}</div>
@@ -200,11 +237,11 @@ TPL = """<!DOCTYPE html>
   <div class="meta">{meta}</div>
 </div></header>
 <div class="wrap"><div class="layout">
-<nav class="toc"><div class="tl">本页目录</div>{toc}</nav>
+<nav class="toc"><div class="tl">本卷目录</div>{toc}<a class="back" href="index.html">← 返回系列地图</a></nav>
 <main>
 {body}
-<footer class="pager">{prev}{next}</footer>
-<p class="foot">本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准。实测数据来自本机单线程基准，用于相对比较，不代表生产吞吐。</p>
+<footer class="pager">{prev}{mid}{next}</footer>
+<p class="foot">{foot}</p>
 </main>
 </div></div>
 </body>
@@ -239,7 +276,7 @@ def parse_table(lines, i):
         i += 1
     out = ['<div class="tw"><table>', '<thead><tr>']
     for k, c in enumerate(head):
-        a = f' class="mono"' if c.startswith('`') else ''
+        a = ' class="mono"' if c.startswith('`') else ''
         out.append(f'<th{a}>{inline(c)}</th>')
     out.append('</tr></thead><tbody>')
     for r in rows:
@@ -346,6 +383,11 @@ def build_body(md):
             out.extend(blk)
             continue
 
+        if s == '<!--SERIES_MAP-->':
+            out.append(s)
+            i += 1
+            continue
+
         # 原样直通的 HTML 块
         m = re.match(r'<(svg|figure|div|table|section|aside)\b', s)
         if m and not s.startswith('</'):
@@ -442,36 +484,78 @@ def build_body(md):
     return title, ' '.join(deck), '\n'.join(out), toc
 
 
+def status_class(st):
+    if st.startswith('新写'):
+        return 'new'
+    if st.startswith('已有') or st == '已有':
+        return 'old'
+    return 'mix'
+
+
+def series_map(cur_slug):
+    out = ['<div class="series-map">']
+    for part in PARTS:
+        out.append(f'<div class="sm-part"><div class="sm-ph">{H.escape(part)}</div><div class="sm-grid">')
+        for v in SERIES:
+            if v['part'] != part:
+                continue
+            cur = ' cur' if v['slug'] == cur_slug else ''
+            out.append(
+                f'<a class="sm-card{cur}" href="{v["slug"]}.html">'
+                f'<div class="sm-top"><span class="sm-no">{v["id"]}</span>'
+                f'<span class="sm-ti">{H.escape(v["title"])}</span>'
+                f'<span class="sm-st {status_class(v["status"])}">{H.escape(v["status"])}</span></div>'
+                f'<div class="sm-de">{H.escape(v["deck"])}</div></a>')
+        out.append('</div></div>')
+    out.append('</div>')
+    return '\n'.join(out)
+
+
 def main():
-    for idx, (slug, title, kicker, sub) in enumerate(PAGES):
+    total = len(SERIES)
+    for idx, v in enumerate(SERIES):
+        slug = v['slug']
         src = os.path.join(ROOT, 'pages', f'{slug}.md')
+        if not os.path.exists(src):
+            print(f'skip {slug}.html  (missing pages/{slug}.md)')
+            continue
         md = open(src, encoding='utf-8').read()
         t, deck, body, toc = build_body(md)
-        title = t or title
-        deck = deck or sub
-        topnav = ''.join(
-            f'<a href="{s}.html"{" class=\"on\"" if s == slug else ""}>{tt}</a>'
-            for s, tt, _, _ in PAGES)
+        title = t or v['title']
+        deck = deck or v['deck']
+        if '<!--SERIES_MAP-->' in body:
+            body = body.replace('<!--SERIES_MAP-->', series_map(slug))
+        prev = nxt = ''
+        prevnav = nextnav = ''
+        if idx > 0:
+            p = SERIES[idx - 1]
+            prev = f'<a href="{p["slug"]}.html"><b>上一卷</b>{p["id"]} · {H.escape(p["short"])}</a>'
+            prevnav = f'<a class="navlink" href="{p["slug"]}.html">← 上一卷</a>'
+        else:
+            prev = '<span class="ghost"></span>'
+        if idx < total - 1:
+            n = SERIES[idx + 1]
+            nxt = f'<a class="nx" href="{n["slug"]}.html"><b>下一卷</b>{n["id"]} · {H.escape(n["short"])}</a>'
+            nextnav = f'<a class="navlink" href="{n["slug"]}.html">下一卷 →</a>'
+        mid = '<a class="mid" href="index.html"><b>系列</b>地图</a>'
         tochtml = '\n'.join(
             f'<a href="#{sid}"{" class=\"sub\"" if issub else ""}>{lab}</a>'
             for sid, lab, issub in toc)
-        prev = ''
-        nxt = ''
-        if idx > 0:
-            ps, pt, _, _ = PAGES[idx - 1]
-            prev = f'<a href="{ps}.html"><b>上一页</b>{pt}</a>'
-        if idx < len(PAGES) - 1:
-            ns, nt, _, _ = PAGES[idx + 1]
-            nxt = f'<a href="{ns}.html"><b>下一页</b>{nt}</a>'
-        meta = ('<span><b>主题</b> 应用密码学 · 算法原理与工程选型</span>'
-                '<span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032</span>'
+        volnum = f'{v["id"]} / {total} · {v["part"]}'
+        meta = (f'<span><b>卷次</b> {v["id"]} / {total}　{H.escape(v["part"])}</span>'
+                '<span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span>'
                 '<span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span>'
-                '<span><b>版本</b> v1.0 · 2026.12</span>')
-        html = TPL.format(title=title, deck=deck, kicker=kicker, meta=meta, toc=tochtml,
-                          body=body, prev=prev, next=nxt, topnav=topnav, css=CSS)
+                f'<span><b>数据截至</b> {DATA_ASOF}</span>')
+        nfig = body.count('<figure>')
+        foot = (f'「应用密码学工程笔记」第 {v["id"]} 卷，共 {total} 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；'
+                '实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。')
+        html = TPL.format(title=H.escape(title), deck=inline(deck), kicker=H.escape(v['kicker']),
+                          meta=meta, toc=tochtml, body=body, prev=prev, mid=mid, next=nxt,
+                          topnav='', css=CSS, cur=slug, volnum=H.escape(volnum), dashon=(' class="on"' if slug == 'index' else ''),
+                          prevnav=prevnav, nextnav=nextnav, foot=foot)
         dst = os.path.join(ROOT, f'{slug}.html')
         open(dst, 'w', encoding='utf-8').write(html)
-        print(f'built {slug}.html  {len(html):>7} chars  {len(toc)} toc')
+        print(f'built {slug}.html  {len(html):>7} chars  toc={len(toc):>2}  fig={nfig}')
 
 
 if __name__ == '__main__':

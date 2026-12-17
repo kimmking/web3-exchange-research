@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后量子迁移实战 · 应用密码学工程笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="16-pqc.html">← 上一卷</a><a class="navlink" href="A-benchmarks.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">17 / 20 · 五 · 攻防与迁移</span>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">17 · Post-quantum migration</div>
+  <h1>后量子迁移实战</h1>
+  <p class="deck">算法标准已齐、时限已定：NIST IR 8547 定稿把 RSA、DH、ECDSA、EdDSA 全部列入 <strong>2030 年弃用、2035 年禁用</strong>，且覆盖所有强度等级。真正的难题不是选 ML-KEM 还是 ML-DSA，而是<strong>按数据寿命排出迁移顺序</strong>：先把今天就能上线的混合密钥交换推满，再动内部签名、公开证书链与固件信任根。</p>
+  <div class="meta"><span><b>卷次</b> 17 / 20　五 · 攻防与迁移</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">时限：三张时间表要对齐</a>
+<a href="#s2">资产盘点：一张 CBOM 表要记什么</a>
+<a href="#s3">迁移顺序：按依赖排，不按系统新旧排</a>
+<a href="#s4">混合与双签：过渡期的默认形态</a>
+<a href="#s5">卡点：哪里会排队，提前期各多长</a>
+<a href="#s6">容量与性能：先算账，再排期</a>
+<a href="#s7">先换什么：HNDL 优先级矩阵</a>
+<a href="#s8">演练、灰度与回滚</a>
+<a href="#s9">90 天 / 1 年 / 3 年清单</a>
+<a href="#s10">结论</a><a class="back" href="index.html">← 返回系列地图</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本卷速览</div>
+<p>时间是刚性的：IR 8547 不再是只针对 RSA-2048/112 位的草案口径，RSA-3072、P-256、Ed25519 同等受限；联邦高价值资产更早——密钥建立须在 2030-12-31 前、数字签名须在 2031-12-31 前完成 PQC 化。</p>
+<p>能做的是三件事：<strong>把资产盘清</strong>（算法、库版本、密钥寿命、数据寿命、能否远程升级五件事就够了）；<strong>按依赖顺序换</strong>（治理 → 混合 KEX → 内部签名双轨 → 公开证书链 → 根与固件 → 清退）；<strong>用混合 + 双签 + 回滚开关熬过过渡期</strong>。字节代价要提前入预算：全 PQC 握手约 13 KB，是经典的 8 倍。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">弃用 / 禁用</div><div class="sv">2030 / 2035</div><div class="sn">NIST IR 8547 定稿（2026-10-27），覆盖全部强度</div></div>
+<div class="stat"><div class="sl">联邦高价值资产</div><div class="sv">2030-12-31</div><div class="sn">KEM 先到期，数字签名 2031-12-31</div></div>
+<div class="stat"><div class="sl">混合 KEX 代价</div><div class="sv">+1,216 B</div><div class="sn">ClientHello key_share（X25519MLKEM768）</div></div>
+<div class="stat"><div class="sl">全 PQC 握手</div><div class="sv">≈ 13 KB</div><div class="sn">经典约 1.6 KB；ML-DSA-44 证书链估算</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>时限：三张时间表要对齐</h2>
+<p>迁移的第一件事不是选算法，而是确认<strong>对谁、什么时候、按什么口径截止</strong>。三套要求并行：NIST 的算法弃用表（IR 8547）、联邦高价值系统的合规截止日、国家安全系统的 CNSA 2.0。它们互不完全相同，取交集才是你的死线。</p>
+<figure>
+<svg viewBox="0 0 700 300" role="img" aria-label="后量子迁移时间线：NIST IR 8547、联邦合规与 CNSA 2.0"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="8.6">
+    <!-- 网格线 -->
+    <line x1="150" y1="250" x2="680" y2="250" stroke="#e4e0da"/>
+    <g stroke="#e6e2db" stroke-dasharray="2 3">
+      <line x1="194.2" y1="44" x2="194.2" y2="250"/>
+      <line x1="281.2" y1="44" x2="281.2" y2="250"/>
+    </g>
+    <g stroke-dasharray="3 3">
+      <line x1="415" y1="40" x2="415" y2="250" stroke="#a8431f"/>
+      <line x1="459.2" y1="40" x2="459.2" y2="250" stroke="#c98b6f"/>
+      <line x1="547.5" y1="40" x2="547.5" y2="250" stroke="#16636e"/>
+      <line x1="635.8" y1="40" x2="635.8" y2="250" stroke="#a8431f"/>
+    </g>
+    <g fill="#7b7671" font-size="8.6" text-anchor="middle" font-weight="650">
+      <text x="415" y="22">2030</text>
+      <text x="459.2" y="22">2031</text>
+      <text x="547.5" y="22">2033</text>
+      <text x="635.8" y="22">2035</text>
+    </g>
+    <text x="415" y="34" text-anchor="middle" fill="#a8431f" font-size="7.6">弃用起点</text>
+    <text x="547.5" y="34" text-anchor="middle" fill="#16636e" font-size="7.6">CNSA 独用</text>
+    <text x="635.8" y="34" text-anchor="middle" fill="#a8431f" font-size="7.6">禁用</text>
+
+    <!-- 现在 -->
+    <line x1="281.2" y1="40" x2="281.2" y2="250" stroke="#5b3fa8" stroke-width="1.4"/>
+    <text x="281.2" y="268" text-anchor="middle" fill="#5b3fa8" font-size="8.2" font-weight="650">现在 2026-12</text>
+
+    <!-- 行 1：IR 8547 -->
+    <text x="140" y="64" text-anchor="end" fill="#454240" font-weight="650">NIST IR 8547</text>
+    <text x="140" y="76" text-anchor="end" fill="#9a948d" font-size="7.8">全部脆弱公钥算法</text>
+    <rect x="150" y="52" width="124.6" height="24" rx="4" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="212.3" y="67" text-anchor="middle" fill="#16636e" font-size="8">FIPS 203/204/205 定稿</text>
+    <rect x="274.6" y="52" width="140.4" height="24" rx="4" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="344.8" y="67" text-anchor="middle" fill="#5b3fa8" font-size="8">过渡期（约 3.2 年）</text>
+    <rect x="415" y="52" width="220.8" height="24" rx="4" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="525.4" y="67" text-anchor="middle" fill="#a8431f" font-size="8.2" font-weight="650">弃用 deprecated（2030 起）</text>
+    <rect x="635.8" y="52" width="44.2" height="24" rx="4" fill="#f3cdb9" stroke="#d9a98f"/>
+    <text x="657.9" y="67" text-anchor="middle" fill="#7d3a1c" font-size="7.4" font-weight="650">禁用</text>
+
+    <!-- 行 2：联邦 -->
+    <text x="140" y="122" text-anchor="end" fill="#454240" font-weight="650">联邦高价值资产</text>
+    <text x="140" y="134" text-anchor="end" fill="#9a948d" font-size="7.8">密钥建立 / 数字签名</text>
+    <rect x="281.2" y="110" width="133.8" height="24" rx="4" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="348.1" y="125" text-anchor="middle" fill="#5b3fa8" font-size="8">KEM 迁移 ≤ 2030-12-31</text>
+    <rect x="415" y="110" width="44.2" height="24" rx="4" fill="#fbeee8" stroke="#f0d8cc"/>
+    <rect x="464" y="114" width="128" height="16" rx="3" fill="#fff" stroke="#f0d8cc"/>
+    <text x="470" y="126" fill="#a8431f" font-size="7.8">← 签名 ≤ 2031-12-31</text>
+
+    <!-- 行 3：CNSA 2.0 -->
+    <text x="140" y="180" text-anchor="end" fill="#454240" font-weight="650">CNSA 2.0</text>
+    <text x="140" y="192" text-anchor="end" fill="#9a948d" font-size="7.8">国家安全系统</text>
+    <rect x="194.2" y="168" width="220.8" height="24" rx="4" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="304.6" y="183" text-anchor="middle" fill="#16636e" font-size="8">2025 起新采购须支持</text>
+    <rect x="415" y="168" width="132.5" height="24" rx="4" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="481.2" y="183" text-anchor="middle" fill="#5b3fa8" font-size="8">2030 定制系统完成</text>
+    <rect x="547.5" y="168" width="132.5" height="24" rx="4" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="613.7" y="183" text-anchor="middle" fill="#1f6b4f" font-size="8">2033 起独用</text>
+
+    <!-- 行 4：对称与哈希 -->
+    <text x="140" y="232" text-anchor="end" fill="#454240" font-weight="650">对称与哈希</text>
+    <text x="140" y="244" text-anchor="end" fill="#9a948d" font-size="7.8">不在替换范围</text>
+    <rect x="150" y="220" width="530" height="20" rx="4" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="415" y="234" text-anchor="middle" fill="#7b7671" font-size="8">AES / SHA / HMAC 不换算法：保持 ≥256 bit 密钥与 ≥128 bit 安全强度即可（Grover 只给平方级削弱）</text>
+
+    <text x="14" y="286" fill="#9a948d" font-size="8">来源：NIST IR 8547（2026-10-27 定稿）、联邦高价值资产迁移要求、CNSA 2.0（2022-09）；横轴按真实年份线性绘制（2024–2036）。</text>
+  </g>
+</svg>
+<figcaption>图 1　三张时间表：算法弃用（2030/2035）、联邦合规（KEM 2030 年底、签名 2031 年底）、CNSA 2.0（2025 起采购、2033 独用）。从「现在」到 2030 只剩约 3 年，而证书链与客户端矩阵的切换周期通常要 2–3 年——倒推立项就在 2026–2027。</figcaption>
+</figure>
+<div class="tw"><table>
+<thead><tr>
+<th>日期 / 窗口</th>
+<th>依据</th>
+<th>对象</th>
+<th>要求</th>
+</tr></thead><tbody>
+<tr>
+<td>2022-09 起</td>
+<td>CNSA 2.0</td>
+<td>国家安全系统</td>
+<td>新采购规划向 PQC 套件过渡，2033 起独用</td>
+</tr>
+<tr>
+<td>2026-10-27</td>
+<td>NIST IR 8547 定稿</td>
+<td>所有量子脆弱的公钥算法</td>
+<td>统一时间表生效；覆盖全部强度等级</td>
+</tr>
+<tr>
+<td>2030-12-31 前</td>
+<td>联邦高价值资产</td>
+<td>高影响系统的密钥建立（KEM / KEX）</td>
+<td>完成向 PQC 的迁移</td>
+</tr>
+<tr>
+<td>2030 后</td>
+<td>IR 8547</td>
+<td>RSA、DH、ECDSA、EdDSA、MQV</td>
+<td>弃用（deprecated），新系统不得引入</td>
+</tr>
+<tr>
+<td>2031-12-31 前</td>
+<td>联邦高价值资产</td>
+<td>高影响系统的数字签名</td>
+<td>完成向 PQC 的迁移</td>
+</tr>
+<tr>
+<td>2033 起</td>
+<td>CNSA 2.0</td>
+<td>国家安全系统</td>
+<td>仅使用 CNSA 2.0 批准的算法套件</td>
+</tr>
+<tr>
+<td>2035 后</td>
+<td>IR 8547</td>
+<td>同上全部公钥算法</td>
+<td>禁用（disallowed），不得继续使用</td>
+</tr>
+</tbody></table></div>
+<div class="note">
+<div class="ct">两个常见误读</div>
+<p><strong>「2035 才截止，还早」</strong>：2030 与 2035 之间不是宽限期，而是<strong>弃用期</strong>——2030 起联邦新采购与新系统就不得再引入脆弱算法；对机密性资产，「先收集后解密」让今天录走的流量在 2035 可解时依然敏感（见 §6）。</p>
+<p><strong>「AES 也要换成 256 位才安全」</strong>：对称与哈希不在 IR 8547 的强制替换范围；把密钥统一提到 256 bit 成本几乎为零，值得顺手做，但它不是迁移项目的主体，更不要因此推迟 KEX 混合。</p>
+</div>
+</section>
+<section id="s2"><h2><span class="num">02</span>资产盘点：一张 CBOM 表要记什么</h2>
+<p>盘点不是列「用了哪些算法」，而是列<strong>每一处密钥在保护什么、保护多久、坏了谁能换</strong>。字段只有九个，但必须覆盖全部密码学依赖（含第三方 SDK 与采购设备里的）。</p>
+<div class="tw"><table>
+<thead><tr>
+<th>字段</th>
+<th>记录内容</th>
+<th>示例</th>
+<th>为什么必须有</th>
+</tr></thead><tbody>
+<tr>
+<td>算法与参数</td>
+<td>族、参数集、模式</td>
+<td>RSA-2048 PKCS#1 v1.5、ECDSA P-256、X25519</td>
+<td>决定是否在 IR 8547 脆弱清单内</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>密钥建立 / 签名 / 封装 / MAC / KDF</td>
+<td>TLS 终止、代码签名、固件验签</td>
+<td>决定迁移的优先级与截止日</td>
+</tr>
+<tr>
+<td>库与版本</td>
+<td>实现名 + 版本 + 是否硬件</td>
+<td>OpenSSL 3.0.13、Go 1.22、HSM 固件 x.y</td>
+<td>决定「能不能今天开混合」</td>
+</tr>
+<tr>
+<td>密钥寿命</td>
+<td>生成 → 轮换/销毁</td>
+<td>根 CA 15 年、TLS 证书 90 天</td>
+<td>到期轮换是免费迁移窗口</td>
+</tr>
+<tr>
+<td>数据保护寿命</td>
+<td>密钥保护的数据要保密多久</td>
+<td>会话 10 分钟、医疗记录 30 年</td>
+<td>HNDL 优先级的唯一输入</td>
+</tr>
+<tr>
+<td>验证方 / 依赖方</td>
+<td>谁必须认这个签名或证书</td>
+<td>浏览器、旧终端、合作方网关</td>
+<td>决定能否单方面切 PQC</td>
+</tr>
+<tr>
+<td>位置与可升级性</td>
+<td>配置 / 代码硬编码 / 只读固件</td>
+<td>Boot ROM 写死 RSA-2048</td>
+<td>决定提前期：固件 3–5 年、软件 1–3 月</td>
+</tr>
+<tr>
+<td>开关与回滚</td>
+<td>是否有算法配置、能否一键回退</td>
+<td>组顺序表、双签开关</td>
+<td>没有回滚开关就不敢灰度</td>
+</tr>
+<tr>
+<td>负责人</td>
+<td>系统 owner + 密码学 owner</td>
+<td>平台组 / 安全组</td>
+<td>无主资产默认不会迁</td>
+</tr>
+</tbody></table></div>
+<pre class="code"><code># 起点：把「看得见的三类」先扫出来（证书 / 私钥 / 库版本）
+openssl version -a | head -2                                   # 库与构建时间
+openssl s_client -connect example.com:443 -servername example.com -tls1_3 &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -noout -text | grep -E &quot;Public Key Algorithm|Signature Algorithm|Not After&quot;
+grep -RIl &quot;BEGIN \(RSA \|EC \|\)PRIVATE KEY&quot; /etc/ssl /opt/app 2&gt;/dev/null | head   # 私钥落盘位置
+# 清单化：每台主机/服务输出一行 用途|算法|库版本|证书到期|owner，汇总为 CBOM 初稿</code></pre>
+<div class="warnb">
+<div class="ct">盘点最容易漏的四个角落</div>
+<p><strong>① 离线与嵌入式</strong>：预装证书的 IoT、工业网关、备份加密密钥、磁带/对象存储的归档加密——<strong>不能远程升级的资产优先级反而最高</strong>，因为提前期最长。</p>
+<p><strong>② 验证侧</strong>：只盘「我们签什么」不够，还要盘「我们信谁的签名」——供应链、支付网关、合作方 SDK 里的公钥固定（pinning）都会卡住切换。</p>
+<p><strong>③ 硬编码</strong>：算法名、曲线名、密钥长度写死在代码或配置模板里的地方；这类资产没有「算法敏捷性」，换算法等于改版本。</p>
+<p><strong>④ 非 TLS 的长期机密</strong>：数据库静态加密、备份加密、文档加密用的是长期 DEK——它们的寿命是<strong>数据寿命</strong>而不是会话寿命，HNDL 风险最高。</p>
+</div>
+</section>
+<section id="s3"><h2><span class="num">03</span>迁移顺序：按依赖排，不按系统新旧排</h2>
+<p>同一套时间表下，不同的资产卡在不同的依赖上：TLS 密钥交换只依赖客户端与服务端两个端点；公开证书链依赖 CA、CT、OCSP 与浏览器信任库；固件依赖芯片与 3–5 年的硬件周期。所以正确的顺序是<strong>按「今天能不能上线」和「提前期多长」交叉排序</strong>。</p>
+<figure>
+<svg viewBox="0 0 700 300" role="img" aria-label="后量子迁移依赖顺序图"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="8.4">
+    <text x="14" y="22" fill="#7b7671" font-size="8.4">顺序读法：先能今天上线的（阶段 0–2），再依赖外部生态与硬件的（阶段 3–4），最后清退旧算法（阶段 5）。</text>
+
+    <!-- 阶段 0 -->
+    <rect x="16" y="42" width="200" height="76" rx="8" fill="#fff" stroke="#e4e0da"/>
+    <rect x="16" y="42" width="200" height="22" rx="8" fill="#e9f3ee"/>
+    <text x="26" y="57" font-size="9.6" font-weight="700" fill="#1f6b4f">阶段 0 · 治理与盘点</text>
+    <text x="204" y="57" font-size="7.6" fill="#1f6b4f" text-anchor="end">0–3 月</text>
+    <text x="26" y="80" fill="#454240">CBOM：算法 / 库版本 / 数据寿命</text>
+    <text x="26" y="95" fill="#454240">算法可配置 + 双轨开关 + 回滚</text>
+    <text x="26" y="110" fill="#7b7671" font-size="7.8">产出：清单 v1、owner、验收指标</text>
+
+    <!-- 阶段 1 -->
+    <rect x="250" y="42" width="200" height="76" rx="8" fill="#fff" stroke="#e4e0da"/>
+    <rect x="250" y="42" width="200" height="22" rx="8" fill="#f1edf9"/>
+    <text x="260" y="57" font-size="9.6" font-weight="700" fill="#5b3fa8">阶段 1 · 混合密钥交换</text>
+    <text x="438" y="57" font-size="7.6" fill="#5b3fa8" text-anchor="end">1–6 月</text>
+    <text x="260" y="80" fill="#454240">TLS / QUIC / SSH / IPsec 组顺序置前</text>
+    <text x="260" y="95" fill="#454240">不改证书链：ClientHello +1,216 B</text>
+    <text x="260" y="110" fill="#7b7671" font-size="7.8">先缓解 HNDL，今天就能上线</text>
+
+    <!-- 阶段 2 -->
+    <rect x="484" y="42" width="200" height="76" rx="8" fill="#fff" stroke="#e4e0da"/>
+    <rect x="484" y="42" width="200" height="22" rx="8" fill="#f1edf9"/>
+    <text x="494" y="57" font-size="9.6" font-weight="700" fill="#5b3fa8">阶段 2 · 内部签名双轨</text>
+    <text x="672" y="57" font-size="7.6" fill="#5b3fa8" text-anchor="end">6–18 月</text>
+    <text x="494" y="80" fill="#454240">mTLS、制品、内部令牌双签</text>
+    <text x="494" y="95" fill="#454240">ML-DSA-44 + Ed25519，验证方两者都验</text>
+    <text x="494" y="110" fill="#7b7671" font-size="7.8">不需要公开信任链，可自主推进</text>
+
+    <!-- 箭头 0→1、1→2 -->
+    <line x1="216" y1="80" x2="244" y2="80" stroke="#8f8899" stroke-width="1.4" marker-end="url(#ar-2)"/>
+    <line x1="450" y1="80" x2="478" y2="80" stroke="#8f8899" stroke-width="1.4" marker-end="url(#ar-2)"/>
+    <!-- 箭头 2→3 向下 -->
+    <line x1="584" y1="118" x2="584" y2="168" stroke="#8f8899" stroke-width="1.4" marker-end="url(#ar-2)"/>
+    <text x="592" y="146" font-size="7.6" fill="#9a948d">生态就绪后</text>
+
+    <!-- 阶段 3 -->
+    <rect x="484" y="174" width="200" height="76" rx="8" fill="#fff" stroke="#e4e0da"/>
+    <rect x="484" y="174" width="200" height="22" rx="8" fill="#e8f2f3"/>
+    <text x="494" y="189" font-size="9.6" font-weight="700" fill="#16636e">阶段 3 · 公开证书链</text>
+    <text x="672" y="189" font-size="7.6" fill="#16636e" text-anchor="end">18–36 月</text>
+    <text x="494" y="212" fill="#454240">CA/B Forum、CT、OCSP 就绪后签发</text>
+    <text x="494" y="227" fill="#454240">混合证书 / 双证书；2026 试点、2027+ 放量</text>
+    <text x="494" y="242" fill="#7b7671" font-size="7.8">自控内部 CA 可提前演练</text>
+
+    <!-- 阶段 4 -->
+    <rect x="250" y="174" width="200" height="76" rx="8" fill="#fff" stroke="#e4e0da"/>
+    <rect x="250" y="174" width="200" height="22" rx="8" fill="#fbeee8"/>
+    <text x="260" y="189" font-size="9.6" font-weight="700" fill="#a8431f">阶段 4 · 信任根与固件</text>
+    <text x="438" y="189" font-size="7.6" fill="#a8431f" text-anchor="end">24–60 月</text>
+    <text x="260" y="212" fill="#454240">HSM、安全芯片、Boot ROM 双验签</text>
+    <text x="260" y="227" fill="#454240">根签名 SLH-DSA，设备签名 ML-DSA</text>
+    <text x="260" y="242" fill="#7b7671" font-size="7.8">采购周期最长：立项必须最早</text>
+
+    <!-- 阶段 5 -->
+    <rect x="16" y="174" width="200" height="76" rx="8" fill="#fff" stroke="#e4e0da"/>
+    <rect x="16" y="174" width="200" height="22" rx="8" fill="#faf8f5"/>
+    <text x="26" y="189" font-size="9.6" font-weight="700" fill="#454240">阶段 5 · 旧算法清退</text>
+    <text x="204" y="189" font-size="7.6" fill="#7b7671" text-anchor="end">2030–2035</text>
+    <text x="26" y="212" fill="#454240">RSA-2048 / PKCS#1 v1.5 单签退场</text>
+    <text x="26" y="227" fill="#454240">关闭降级到纯经典的通道</text>
+    <text x="26" y="242" fill="#7b7671" font-size="7.8">归档审计证据与清退记录</text>
+
+    <!-- 箭头 3→4、4→5 -->
+    <line x1="484" y1="212" x2="456" y2="212" stroke="#8f8899" stroke-width="1.4" marker-end="url(#ar-2)"/>
+    <line x1="250" y1="212" x2="222" y2="212" stroke="#8f8899" stroke-width="1.4" marker-end="url(#ar-2)"/>
+
+    <!-- 底部贯穿带 -->
+    <rect x="16" y="262" width="668" height="28" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="350" y="280" text-anchor="middle" fill="#454240" font-size="8.2">贯穿全程：CBOM 持续更新 · 算法注册表 · 灰度与回滚开关 · 监控（握手失败率 / 降级比例 / 延迟 / 证书链大小）</text>
+  </g>
+</svg>
+<figcaption>图 2　迁移依赖顺序。阶段 1 与阶段 2 不依赖任何外部信任方，是唯二可以「本季度就做完」的；阶段 4 的硬件周期是 2–5 年，所以必须在阶段 0 就同步立项，不能等证书链就绪再启动。</figcaption>
+</figure>
+<div class="tw"><table>
+<thead><tr>
+<th>阶段</th>
+<th>换什么</th>
+<th>依赖谁</th>
+<th>能否单方面上线</th>
+<th>提前期</th>
+</tr></thead><tbody>
+<tr>
+<td>0 治理与盘点</td>
+<td>清单、算法注册表、回滚开关</td>
+<td>自己</td>
+<td>能</td>
+<td>0–3 月</td>
+</tr>
+<tr>
+<td>1 混合 KEX</td>
+<td>TLS 1.3 组 <code>X25519MLKEM768</code>、QUIC、IPsec/SSH 混合</td>
+<td>自控端点 + 客户端版本</td>
+<td>能</td>
+<td>1–6 月</td>
+</tr>
+<tr>
+<td>2 内部签名双轨</td>
+<td>mTLS、CI 制品、内部令牌、服务间签名</td>
+<td>自控 PKI 与验证方</td>
+<td>能</td>
+<td>6–18 月</td>
+</tr>
+<tr>
+<td>3 公开证书链</td>
+<td>公共 CA 的 ML-DSA 证书、CT 日志、OCSP</td>
+<td>CA/B Forum、浏览器、CA</td>
+<td>否</td>
+<td>18–36 月</td>
+</tr>
+<tr>
+<td>4 信任根与固件</td>
+<td>HSM 固件、安全芯片、Boot ROM、设备签名</td>
+<td>芯片厂、HSM 厂商</td>
+<td>部分（新设备）</td>
+<td>24–60 月</td>
+</tr>
+<tr>
+<td>5 清退</td>
+<td>关闭经典单签与降级通道</td>
+<td>全生态</td>
+<td>否</td>
+<td>2030–2035</td>
+</tr>
+</tbody></table></div>
+<div class="note">
+<div class="ct">为什么 KEX 永远是第一步</div>
+<p>三个理由叠加：<strong>① 风险最直接</strong>——被动录包就能造成 HNDL 损失，不需要主动攻击；<strong>② 改动面最小</strong>——只改组协商顺序，不碰证书链，也不要求对方升级到 PQC 证书；<strong>③ 生态已就绪</strong>——Chrome/Edge 131、Firefox 132、Safari 26、OpenSSL 3.5、Go 1.24 均已默认启用 X25519MLKEM768（0x11EC）。</p>
+</div>
+</section>
+<section id="s4"><h2><span class="num">04</span>混合与双签：过渡期的默认形态</h2>
+<p>过渡期没有「纯 PQC」这个选项，只有混合。<strong>混合 = 两套独立算法各出一份结果，安全参数取两者中最强的那个</strong>：一条混合 KEX 的共享秘密由 X25519 与 ML-KEM-768 拼接后进 HKDF，攻击者必须同时攻破两者（第 07 卷）；证书侧同理，双签或双证书让旧验证方校验经典签名、新验证方校验 PQC 签名。</p>
+<div class="tw"><table>
+<thead><tr>
+<th>方案</th>
+<th>做法</th>
+<th>验证方要求</th>
+<th>字节代价</th>
+<th>适用阶段</th>
+</tr></thead><tbody>
+<tr>
+<td>混合 KEX</td>
+<td>TLS 组 <code>X25519MLKEM768</code>，两端各出一半</td>
+<td>服务端 + 客户端支持该组</td>
+<td>ClientHello +1,216 B，ServerHello +1,120 B</td>
+<td>现在（阶段 1）</td>
+</tr>
+<tr>
+<td>双签（dual-signed）</td>
+<td>同一内容签两遍：Ed25519 + ML-DSA-44，两个签名都附上</td>
+<td>验证方过渡期验经典、就绪后两者都验</td>
+<td>每份 +2,420 B 起</td>
+<td>阶段 2（内部）</td>
+</tr>
+<tr>
+<td>双证书（dual-cert）</td>
+<td>服务端部署传统证书链 + PQC 证书链，按客户端能力选其一</td>
+<td>客户端与 LB 支持双链选择</td>
+<td>两条链并存，链路层 +2× 证书体积</td>
+<td>阶段 3</td>
+</tr>
+<tr>
+<td>混合签名证书（composite）</td>
+<td>一张证书里同时放两种公钥/签名，验证方必须同时验</td>
+<td>依赖标准与 CA 支持</td>
+<td>单链但证书本身约 4 KB 起</td>
+<td>阶段 3 后期</td>
+</tr>
+<tr>
+<td>纯 PQC</td>
+<td>只有 ML-DSA / ML-KEM</td>
+<td>全链路 New</td>
+<td>最大（约 13 KB 握手）</td>
+<td>2030 后</td>
+</tr>
+</tbody></table></div>
+<figure>
+<svg viewBox="0 0 700 268" role="img" aria-label="三种配置下的 TLS 1.3 握手字节对比"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="8.6">
+    <!-- 图例 -->
+    <g>
+      <rect x="14" y="10" width="10" height="10" rx="2" fill="#16636e"/>
+      <text x="28" y="19" fill="#454240">key_share（KEX）</text>
+      <rect x="146" y="10" width="10" height="10" rx="2" fill="#5b3fa8"/>
+      <text x="160" y="19" fill="#454240">证书链</text>
+      <rect x="228" y="10" width="10" height="10" rx="2" fill="#a8431f"/>
+      <text x="242" y="19" fill="#454240">CertificateVerify（签名）</text>
+      <rect x="420" y="10" width="10" height="10" rx="2" fill="#c9c3bb"/>
+      <text x="434" y="19" fill="#454240">其他握手消息</text>
+    </g>
+    <!-- 网格：x0=210, 33.5px/KB -->
+    <g stroke="#efece7" stroke-dasharray="2 3">
+      <line x1="277" y1="48" x2="277" y2="210"/><line x1="344" y1="48" x2="344" y2="210"/>
+      <line x1="411" y1="48" x2="411" y2="210"/><line x1="478" y1="48" x2="478" y2="210"/>
+      <line x1="545" y1="48" x2="545" y2="210"/><line x1="612" y1="48" x2="612" y2="210"/>
+    </g>
+    <g fill="#9a948d" font-size="8" text-anchor="middle">
+      <text x="210" y="42">0</text><text x="277" y="42">2</text><text x="344" y="42">4</text>
+      <text x="411" y="42">6</text><text x="478" y="42">8</text><text x="545" y="42">10</text>
+      <text x="612" y="42">12 KB</text>
+    </g>
+    <line x1="210" y1="210" x2="680" y2="210" stroke="#e4e0da"/>
+    <text x="672" y="34" fill="#9a948d" font-size="7.8" text-anchor="end">单次 1-RTT 握手双向字节（估算）</text>
+
+    <!-- 行 A：经典 1.6 KB -->
+    <text x="200" y="73" text-anchor="end" fill="#454240" font-weight="650">经典</text>
+    <text x="200" y="85" text-anchor="end" fill="#9a948d" font-size="7.6">X25519 + P-256 链</text>
+    <rect x="210" y="60" width="2" height="22" rx="1" fill="#16636e"/>
+    <rect x="212" y="60" width="30.2" height="22" fill="#5b3fa8"/>
+    <rect x="242.2" y="60" width="3.4" height="22" fill="#a8431f"/>
+    <rect x="245.6" y="60" width="18.1" height="22" rx="3" fill="#c9c3bb"/>
+    <text x="268" y="75" fill="#454240" font-size="8.4" font-weight="650">1.6 KB</text>
+
+    <!-- 行 B：混合 KEX + P-256 链 3.8 KB -->
+    <text x="200" y="121" text-anchor="end" fill="#454240" font-weight="650">混合 KEX</text>
+    <text x="200" y="133" text-anchor="end" fill="#9a948d" font-size="7.6">+ P-256 链</text>
+    <rect x="210" y="108" width="76.4" height="22" rx="2" fill="#16636e"/>
+    <text x="248" y="123" text-anchor="middle" fill="#fff" font-size="7.8">2.3 KB</text>
+    <rect x="286.4" y="108" width="30.2" height="22" fill="#5b3fa8"/>
+    <rect x="316.6" y="108" width="3.4" height="22" fill="#a8431f"/>
+    <rect x="320" y="108" width="18.1" height="22" rx="3" fill="#c9c3bb"/>
+    <text x="343" y="123" fill="#454240" font-size="8.4" font-weight="650">3.8 KB</text>
+    <text x="290" y="102" fill="#16636e" font-size="7.6">key_share +2.2 KB（ClientHello 1,216 B）</text>
+
+    <!-- 行 C：混合 KEX + ML-DSA-44 链 13.2 KB -->
+    <text x="200" y="169" text-anchor="end" fill="#454240" font-weight="650">全 PQC</text>
+    <text x="200" y="181" text-anchor="end" fill="#9a948d" font-size="7.6">+ ML-DSA-44 链</text>
+    <rect x="210" y="156" width="76.4" height="22" rx="2" fill="#16636e"/>
+    <text x="248" y="171" text-anchor="middle" fill="#fff" font-size="7.8">2.3 KB</text>
+    <rect x="286.4" y="156" width="267" height="22" fill="#5b3fa8"/>
+    <text x="420" y="171" text-anchor="middle" fill="#fff" font-size="7.8">证书链 2 × 3,987 B = 8.0 KB</text>
+    <rect x="553.4" y="156" width="82.1" height="22" fill="#a8431f"/>
+    <text x="594.5" y="171" text-anchor="middle" fill="#fff" font-size="7.4">CertVerify 2.45 KB</text>
+    <rect x="635.5" y="156" width="18.1" height="22" rx="3" fill="#c9c3bb"/>
+    <text x="650" y="150" fill="#a8431f" font-size="8.4" font-weight="650" text-anchor="end">13.2 KB（+11.6 KB，约 8 倍）</text>
+
+    <text x="14" y="230" fill="#7b7671" font-size="7.6">口径：证书取本机自签 DER 实测（P-256 391 B、ML-DSA-44 3,987 B）× 2 级链 + 约 200 B 扩展；CertificateVerify 含 2,420 B 签名与上下文。</text>
+    <text x="14" y="244" fill="#7b7671" font-size="7.6">key_share 按 TLS 编码：X25519 32 B + ML-KEM-768 公钥 1,184 B（客户端）/ 密文 1,088 B（服务端）；未计 TCP/TLS 记录头。</text>
+    <text x="14" y="258" fill="#9a948d" font-size="7.6">真实中间件对 &gt;4 KB ClientHello 的分片须实测；若链为 3 级 ML-DSA-65（签名 3,309 B），总字节可到 15–17 KB（业界「慢约 15%」的来源）。</text>
+  </g>
+</svg>
+<figcaption>图 3　三种配置的单次握手字节估算：经典 1.6 KB、只换 KEX 3.8 KB、全 PQC 13.2 KB。真正放大的不是 key_share（+2.2 KB），而是证书链与 CertificateVerify 两个签名侧——所以「先换 KEX」几乎免费，换证书才要重做容量模型。</figcaption>
+</figure>
+<div class="warnb">
+<div class="ct">混合迁移的四个真实陷阱</div>
+<p><strong>① 大 ClientHello 被中间件吃掉</strong>：X25519MLKEM768 让 ClientHello 从约 300 B 涨到 1.5 KB 左右，加上扩展与会话票可能逼近 TCP 单个 MSS（1,460 B），部分负载均衡、防火墙、DSL 网关会因分片或直接丢弃导致握手失败或降级重试。上线前用生产同款 LB/防火墙做走廊测试，把组顺序做成可远程修改的配置。</p>
+<p><strong>② 只验经典分量</strong>：双签证书或双证书部署后，验证方若只验传统签名就视为通过，PQC 分量等于摆设。过渡期要显式记录「本次实际验证了哪几个签名」，并设好「何时强制两者都验」的日期。</p>
+<p><strong>③ 降级无监控</strong>：混合组协商失败会静默回退到经典组（安全但不再抗量子）。必须打点统计「实际协商组」占比；只看握手成功率看不出这类回退。</p>
+<p><strong>④ 把 PQC 签名当普通哈希用</strong>：ML-DSA 的签名尺寸（2,420–4,627 B）和预哈希/纯模式（pre-hash vs pure）会影响库 API 与存量协议；不要自行截断或复用签名，按 FIPS 204 的参数集与库封装调用。</p>
+</div>
+</section>
+<section id="s5"><h2><span class="num">05</span>卡点：哪里会排队，提前期各多长</h2>
+<p>迁移的进度不取决于你做得多快，而取决于<strong>最慢的那个依赖方</strong>。下面六类卡点按提前期从短到长排列；它们有一个共同特征：都不是「算法问题」，而是采购、生态与流程问题。</p>
+<div class="tw"><table>
+<thead><tr>
+<th>卡点</th>
+<th>典型现象</th>
+<th>根因</th>
+<th>提前期</th>
+<th>应对</th>
+</tr></thead><tbody>
+<tr>
+<td>TLS 栈 / CDN / LB</td>
+<td>默认组没有 <code>X25519MLKEM768</code>，或大 ClientHello 被限</td>
+<td>设备固件老、配置模板旧</td>
+<td>1–3 月</td>
+<td>升级 OpenSSL 3.5+/Go 1.24+；LB 与 CDN 先升级或放行</td>
+</tr>
+<tr>
+<td>内部 CA / PKI</td>
+<td>不会签 ML-DSA 证书，模板与工具链不认新 OID</td>
+<td>旧 CA 软件、HSM 不支持</td>
+<td>3–9 月</td>
+<td>内部 CA 先行演练；先用双签/双证书</td>
+</tr>
+<tr>
+<td>公共 CA / CT / OCSP</td>
+<td>截至 2025 年底无公开信任的后量子网站证书，早期证书预计 2026 出现、2027 后放量</td>
+<td>CA/B Forum  ballots、浏览器信任库、日志与吊销体系</td>
+<td>18–36 月</td>
+<td>只对自控两端先做；对外等生态，不阻塞内部</td>
+</tr>
+<tr>
+<td>HSM / 安全芯片</td>
+<td>不支持 ML-DSA/ML-KEM，或槽位/吞吐不够，或固件签名容量受限</td>
+<td>芯片与固件设计周期 2–5 年</td>
+<td>24–60 月</td>
+<td><strong>现在发 RFQ</strong>：要求 PQC 支持与性能指标；老 HSM 先只做对称密钥</td>
+</tr>
+<tr>
+<td>固件 / 长寿命 IoT</td>
+<td>Boot ROM 验签算法写死，无法远程升级</td>
+<td>不可现场升级、认证周期长</td>
+<td>24–60 月</td>
+<td>下一代芯片选双验签 + 可更新信任根；用 SLH-DSA 作根签名</td>
+</tr>
+<tr>
+<td>合规与审计口径</td>
+<td>清单不全、证据不可审计、边界系统漏项</td>
+<td>无 CBOM、无变更记录</td>
+<td>1–6 月</td>
+<td>CBOM 纳入配置管理，审计口径与 IR 8547 逐条对齐</td>
+</tr>
+</tbody></table></div>
+<div class="note">
+<div class="ct">提前期的倒推</div>
+<p>按 2030 年 KEM 截止倒推：<strong>固件/HSM 类项目最晚 2027 年立项</strong>（4 年周期），公开证书链在 2027–2028 年跟进，内部签名在 2027 年前完成双轨，混合 KEX 则在 2026–2027 年就应达到 100% 覆盖。任何一项晚于这个节奏，2030 年就只能靠「延期申请」而不是技术完成。</p>
+</div>
+</section>
+<section id="s6"><h2><span class="num">06</span>容量与性能：先算账，再排期</h2>
+<p>PQC 的成本集中在<strong>字节数</strong>与<strong>签名吞吐</strong>两处。工程上把它们折算成容量指标即可：<code>额外带宽 = 签名/握手频次 × 每次新增字节</code>，<code>签名能力 = 节点数 × 单核 ops/s × 核数</code>。</p>
+<div class="tw"><table>
+<thead><tr>
+<th>场景</th>
+<th>基线</th>
+<th>PQC 后</th>
+<th>增量</th>
+<th>影响判断</th>
+</tr></thead><tbody>
+<tr>
+<td>TLS 新建连接（每连接握手）</td>
+<td>≈ 1.6 KB</td>
+<td>≈ 13.2 KB（ML-DSA-44 链）</td>
+<td>+11.6 KB</td>
+<td>1,000 次/秒新建连接 → +11.6 MB/s，带宽可见但可承担；握手 CPU 与延迟需压测</td>
+</tr>
+<tr>
+<td>内部 mTLS（短连接多）</td>
+<td>≈ 1.5 KB</td>
+<td>≈ 12–13 KB</td>
+<td>+10–12 KB</td>
+<td>服务网格东西向流量里，握手字节可能反超业务首包，优先长连接复用</td>
+</tr>
+<tr>
+<td>代码/制品签名</td>
+<td>64 B（Ed25519）</td>
+<td>2,420 B（ML-DSA-44）</td>
+<td>+2.4 KB/份</td>
+<td>制品数量级下可忽略；验签是瓶颈（约 5,247 ops/s）</td>
+</tr>
+<tr>
+<td>日志/审计逐条签名</td>
+<td>64 B</td>
+<td>2,420 B</td>
+<td>+2.4 KB/条</td>
+<td>1 亿条/天 → +240 GB/天，<strong>不可行</strong>：改为 Merkle 树聚合 + 定期签名</td>
+</tr>
+<tr>
+<td>链上交易（参照 secp256k1 64 B）</td>
+<td>64 B</td>
+<td>2,420–3,309 B</td>
+<td>+2.4–3.3 KB/签</td>
+<td>按区块 gas/大小上限重算，账户地址体系也要换（第 10 卷）</td>
+</tr>
+<tr>
+<td>固件镜像签名</td>
+<td>64–256 B</td>
+<td>2.4–4.6 KB</td>
+<td>可忽略</td>
+<td>引导链验签耗时与代码体积才是约束</td>
+</tr>
+</tbody></table></div>
+<p>本机签名侧实测（OpenSSL 3.5.2，单线程，<code>_build/bench_pqc.c</code>，2026-12-18）：</p>
+<div class="tw"><table>
+<thead><tr>
+<th>算法</th>
+<th>签名 ops/s</th>
+<th>验签 ops/s</th>
+<th>单次签名耗时</th>
+<th>签名尺寸</th>
+<th>相对 ECDSA P-256 签名速度</th>
+</tr></thead><tbody>
+<tr>
+<td>ECDSA P-256</td>
+<td style="text-align:right">31,358</td>
+<td style="text-align:right">11,785</td>
+<td>0.03 ms</td>
+<td style="text-align:right">71 B</td>
+<td>1×（基线）</td>
+</tr>
+<tr>
+<td>Ed25519</td>
+<td style="text-align:right">18,918</td>
+<td style="text-align:right">7,157</td>
+<td>0.05 ms</td>
+<td style="text-align:right">64 B</td>
+<td>0.60×</td>
+</tr>
+<tr>
+<td>RSA-2048</td>
+<td style="text-align:right">1,411</td>
+<td style="text-align:right">45,444</td>
+<td>0.71 ms</td>
+<td style="text-align:right">256 B</td>
+<td>0.045×</td>
+</tr>
+<tr>
+<td>ML-DSA-44</td>
+<td style="text-align:right">1,187</td>
+<td style="text-align:right">5,247</td>
+<td>0.84 ms</td>
+<td style="text-align:right">2,420 B</td>
+<td>0.038×（慢约 26 倍）</td>
+</tr>
+<tr>
+<td>ML-DSA-65</td>
+<td style="text-align:right">723</td>
+<td style="text-align:right">3,620</td>
+<td>1.38 ms</td>
+<td style="text-align:right">3,309 B</td>
+<td>0.023×</td>
+</tr>
+<tr>
+<td>ML-DSA-87</td>
+<td style="text-align:right">632</td>
+<td style="text-align:right">2,471</td>
+<td>1.58 ms</td>
+<td style="text-align:right">4,627 B</td>
+<td>0.020×</td>
+</tr>
+<tr>
+<td>SLH-DSA-128s</td>
+<td style="text-align:right">1.9</td>
+<td style="text-align:right">2,134</td>
+<td>526 ms</td>
+<td style="text-align:right">7,856 B</td>
+<td>0.00006×</td>
+</tr>
+</tbody></table></div>
+<div class="warnb">
+<div class="ct">容量预算最容易漏的两项</div>
+<p><strong>① 签名吞吐而不是验签</strong>：TLS 服务端、令牌签发、批量签名系统都卡在私钥侧。ML-DSA-44 的 1,187 ops/s 与 RSA-2048 的 1,411 ops/s 同量级，远低于 ECDSA 的 31,358；对每秒数万签名的签发集群，这意味着要按 20–30 倍扩容或引入批量/池化。</p>
+<p><strong>② 逐条签名改为聚合签名</strong>：日志、审计、事件流这类「一条一个签名」的设计在 PQC 下字节与验签成本都不可接受；改成 Merkle 聚合 + 周期根签名（第 13、11 卷），把 2,420 B 摊到成千上万条记录上。</p>
+</div>
+</section>
+<section id="s7"><h2><span class="num">07</span>先换什么：HNDL 优先级矩阵</h2>
+<p>「先收集、后解密」（Harvest Now, Decrypt Later）把机密性资产的优先级完全改写：<strong>只要「数据保护寿命 + 迁移耗时 &gt; 量子计算机可用时间」，这份数据今天就已经处于暴露状态</strong>。签名只在未来才被伪造，可以按生态节奏走；机密性必须按数据寿命走。</p>
+<figure>
+<svg viewBox="0 0 700 300" role="img" aria-label="HNDL 优先级矩阵：数据寿命 × 迁移难度"><defs><marker id="ar-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="8.4">
+    <text x="670" y="24" text-anchor="end" fill="#9a948d" font-size="8">数据保护寿命 →</text>
+    <text x="20" y="140" fill="#9a948d" font-size="8" transform="rotate(-90 20 140)">迁移难度 →</text>
+
+    <!-- 列头 -->
+    <g fill="#454240" text-anchor="middle" font-size="8.6" font-weight="650">
+      <text x="215" y="42">&lt; 1 年</text>
+      <text x="345" y="42">1–5 年</text>
+      <text x="475" y="42">5–15 年</text>
+      <text x="605" y="42">&gt; 15 年</text>
+    </g>
+    <!-- 行标签 -->
+    <g fill="#454240" text-anchor="end" font-size="8.8" font-weight="650">
+      <text x="140" y="82">高</text>
+      <text x="140" y="140">中</text>
+      <text x="140" y="198">低</text>
+    </g>
+
+    <!-- 单元格底色 -->
+    <rect x="150" y="50" width="130" height="58" fill="#f7f6f4"/>
+    <rect x="280" y="50" width="130" height="58" fill="#f7f6f4"/>
+    <rect x="410" y="50" width="130" height="58" fill="#fdf3ec"/>
+    <rect x="540" y="50" width="130" height="58" fill="#fbeee8"/>
+    <rect x="150" y="108" width="130" height="58" fill="#f7f6f4"/>
+    <rect x="280" y="108" width="130" height="58" fill="#faf8f5"/>
+    <rect x="410" y="108" width="130" height="58" fill="#fdf3ec"/>
+    <rect x="540" y="108" width="130" height="58" fill="#fbeee8"/>
+    <rect x="150" y="166" width="130" height="58" fill="#f7f6f4"/>
+    <rect x="280" y="166" width="130" height="58" fill="#f7f6f4"/>
+    <rect x="410" y="166" width="130" height="58" fill="#faf8f5"/>
+    <rect x="540" y="166" width="130" height="58" fill="#fdf3ec"/>
+    <!-- 高亮：右上角先立项 -->
+    <rect x="541" y="51" width="128" height="56" fill="none" stroke="#5b3fa8" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+    <!-- 条目 -->
+    <!-- 高难度 -->
+    <rect x="556" y="62" width="114" height="22" rx="4" fill="#fff" stroke="#d9b8a8"/>
+    <text x="613" y="77" text-anchor="middle" fill="#a8431f" font-weight="650">根密钥 / 固件签名</text>
+    <text x="666" y="102" text-anchor="end" fill="#a8431f" font-size="7.4">立刻立项（周期 2–5 年）</text>
+
+    <rect x="426" y="62" width="114" height="22" rx="4" fill="#fff" stroke="#e4e0da"/>
+    <text x="483" y="77" text-anchor="middle" fill="#454240">IoT / 设备身份</text>
+
+    <!-- 中难度 -->
+    <rect x="556" y="120" width="114" height="22" rx="4" fill="#fff" stroke="#d9b8a8"/>
+    <text x="613" y="135" text-anchor="middle" fill="#a8431f" font-weight="650">客户 PII / 医疗记录</text>
+    <text x="666" y="160" text-anchor="end" fill="#a8431f" font-size="7.4">今天换 KEX + 归档加密</text>
+
+    <rect x="426" y="120" width="114" height="22" rx="4" fill="#fff" stroke="#e4e0da"/>
+    <text x="483" y="135" text-anchor="middle" fill="#454240">长期归档 / 备份</text>
+
+    <rect x="296" y="120" width="114" height="22" rx="4" fill="#fff" stroke="#e4e0da"/>
+    <text x="353" y="135" text-anchor="middle" fill="#454240">日志 / 审计存档</text>
+
+    <!-- 低难度 -->
+    <rect x="166" y="178" width="114" height="22" rx="4" fill="#fff" stroke="#e4e0da"/>
+    <text x="223" y="193" text-anchor="middle" fill="#454240">会话流量 TLS/RPC</text>
+
+    <rect x="296" y="178" width="114" height="22" rx="4" fill="#fff" stroke="#e4e0da"/>
+    <text x="353" y="193" text-anchor="middle" fill="#454240">API / JWT 短期令牌</text>
+
+    <rect x="426" y="178" width="114" height="22" rx="4" fill="#fff" stroke="#e4e0da"/>
+    <text x="483" y="193" text-anchor="middle" fill="#454240">VPN / IPsec 长连接</text>
+
+    <rect x="556" y="178" width="114" height="22" rx="4" fill="#fff" stroke="#d9b8a8"/>
+    <text x="613" y="193" text-anchor="middle" fill="#a8431f">KMS 信封 / 归档密钥</text>
+
+    <text x="14" y="248" fill="#7b7671" font-size="8">读法：横轴是数据要保密多久，纵轴是替换它要动多少东西。右上（寿命长 × 难度高）先立项排队，右列（寿命长 × 难度低）今天就换混合 KEX 与加密，左侧按常规节奏。</text>
+    <text x="14" y="264" fill="#7b7671" font-size="8">暴露条件：数据保护寿命 + 迁移耗时 &gt; Q-Day（IR 8547 口径取 2030–2035）。今天的 TLS 流量用 X25519 或 ECDHE 协商，被录走后等 CRQC 成熟即可离线解出。</text>
+    <text x="14" y="282" fill="#9a948d" font-size="7.8">注：类别按本系列 06/07/08/13 卷资产字段归纳；Q-Day 为量子计算机可实用破解 RSA/ECC 的时间点假设。</text>
+  </g>
+</svg>
+<figcaption>图 4　HNDL 优先级矩阵：数据寿命 × 迁移难度。橙底表示长寿命机密，右列是「今天录走、将来可解」的直接暴露面；紫框的根密钥与固件签名寿命最长、迁移最慢，必须在 2026–2027 年就立项，而它们的优先级并不来自 HNDL，而来自验证链的长期有效性。</figcaption>
+</figure>
+<div class="warnb">
+<div class="ct">HNDL 的两个边界</div>
+<p><strong>不是所有流量都同样紧急</strong>：会话类、短期令牌的价值窗口只有分钟到月，录走也无意义；身份信息、医疗记录、金融档案、密钥材料、长期归档的窗口是十年到几十年，这才是「今天就已经在泄露」的部分。这也是为什么 KEX 混合要优先覆盖<strong>长连接与归档加密</strong>，而不只是普通 HTTPS。</p>
+<p><strong>HNDL 不适用于签名</strong>：签名伪造需要未来的量子能力，今天录走的签名不会自动变危险。签名迁移的驱动力是「证书有效期 + 信任链生命周期」与合规死线，所以它的节奏可以比 KEX 慢半拍，但不能慢过 2031/2035 的截止日。</p>
+</div>
+</section>
+<section id="s8"><h2><span class="num">08</span>演练、灰度与回滚</h2>
+<p>混合方案给了「任一安全」的数学保证，但<strong>部署上的回滚开关必须在切换之前就存在</strong>。没有回滚开关的 PQC 迁移，等于把全站可用性押在客户端的协商行为上。</p>
+<div class="tw"><table>
+<thead><tr>
+<th>监控指标</th>
+<th>看什么</th>
+<th>典型告警</th>
+<th>回滚触发</th>
+</tr></thead><tbody>
+<tr>
+<td>协商组占比</td>
+<td>实际协商到 <code>X25519MLKEM768</code> 的连接比例</td>
+<td>低于灰度目标 5 个百分点</td>
+<td>灰度过半失败即停推</td>
+</tr>
+<tr>
+<td>握手失败率</td>
+<td>TLS handshake failure / 超时</td>
+<td>高于基线 0.5%（按业务定）</td>
+<td>立即把混合组移出默认列表</td>
+</tr>
+<tr>
+<td>握手延迟 p50 / p99</td>
+<td>建连 RTT 与 CPU 时间</td>
+<td>p99 上升 &gt; 20%</td>
+<td>检查大 ClientHello 分片与 LB</td>
+</tr>
+<tr>
+<td>证书链大小 / 大包重传</td>
+<td>服务端发送字节、TCP 重传</td>
+<td>ClientHello/证书链分片丢弃</td>
+<td>切回经典链或降级双证书</td>
+</tr>
+<tr>
+<td>签名服务延迟 / 队列</td>
+<td>签名 ops/s、排队长度</td>
+<td>触达容量上限 70%</td>
+<td>扩容或改聚合签名</td>
+</tr>
+</tbody></table></div>
+<p>灰度节奏与开关设计：</p>
+<ol><li><strong>按客户端能力灰度</strong>：先对已知支持混合组的客户端（Chrome/Edge 131+、OpenSSL 3.5+）开放，再逐步放开；服务端组顺序做成<strong>可热更新的配置</strong>，回滚不发版。</li><li><strong>阴影验证（shadow）</strong>：双签/双证书阶段，新旧两个验证器并行跑，记录「若强制 PQC 校验会失败多少」；差异归零再切强制。</li><li><strong>回滚的不可逆点</strong>：当 HSM 里生成 PQC 根密钥、且旧设备无法验证新链后，回滚只能回到「双轨并行」而不是「纯经典」。因此<strong>双轨并行期至少覆盖一个设备生命周期</strong>，并保留经典验证器的只读副本。</li></ol>
+</section>
+<section id="s9"><h2><span class="num">09</span>90 天 / 1 年 / 3 年清单</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>时间窗</th>
+<th>里程碑</th>
+<th>验收标准 / 证据</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>90 天</strong></td>
+<td>CBOM v0：盘点 TLS 终止点、代码/制品签名、内部 CA、HSM、固件验签</td>
+<td>清单覆盖 100% 对外服务与 ≥90% 内部服务；每个条目有 owner、算法、库版本、数据寿命</td>
+</tr>
+<tr>
+<td>90 天</td>
+<td>升级密码库到支持 PQC 的版本（OpenSSL 3.5+ / Go 1.24+ / 对应 JVM 与 rustls）</td>
+<td>构建流水线产出库版本清单；无已知 Shor 脆弱项遗漏</td>
+</tr>
+<tr>
+<td>90 天</td>
+<td>混合 KEX 灰度 10%，含大 ClientHello 走廊测试</td>
+<td>协商组占比、握手失败率、p99 延迟三张图；LB/防火墙放行记录</td>
+</tr>
+<tr>
+<td>90 天</td>
+<td>识别「数据寿命 &gt; 2030」的资产清单并定级</td>
+<td>长寿命机密资产列表 + HNDL 评估结论（第 7 节矩阵）</td>
+</tr>
+<tr>
+<td><strong>1 年</strong></td>
+<td>自控 TLS 端点 100% 启用混合 KEX（含 CDN 回源与内网 mTLS）</td>
+<td>全量协商组占比 ≥ 目标；无降级到纯经典的意外路径</td>
+</tr>
+<tr>
+<td>1 年</td>
+<td>内部 CA 签发 ML-DSA 测试证书；内部签名双签试点（制品/令牌/mTLS）</td>
+<td>双签验证通过率、验证方就绪清单；回滚演练记录</td>
+</tr>
+<tr>
+<td>1 年</td>
+<td>HSM / 安全芯片 RFQ 发出（要求 PQC 算法、性能、迁移路径）</td>
+<td>采购技术规格书 + 供应商答复；老 HSM 用途降级计划</td>
+</tr>
+<tr>
+<td>1 年</td>
+<td>容量模型更新：按 ML-DSA 尺寸重算带宽、存储、签名吞吐</td>
+<td>容量报告：新建连接、日志聚合、签名池扩容方案</td>
+</tr>
+<tr>
+<td><strong>3 年</strong></td>
+<td>内部签名全面双轨，验证方全部强制验两组</td>
+<td>内部系统审计记录；经典单签退出时间表</td>
+</tr>
+<tr>
+<td>3 年</td>
+<td>公开证书链试点（CA 就绪后小流量 ML-DSA 或混合证书）</td>
+<td>试点域名的链大小、握手成功率、CT 日志记录</td>
+</tr>
+<tr>
+<td>3 年</td>
+<td>固件/芯片下一代设计采用双验签与可更新信任根</td>
+<td>芯片规格书条款；Boot ROM 验签方案评审通过</td>
+</tr>
+<tr>
+<td>3 年</td>
+<td>旧算法清退计划落表：RSA-2048/PKCS#1 v1.5 单签、纯经典降级通道关闭时间</td>
+<td>清退台账，对齐 2030 / 2031 / 2035 三个截止日</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s10"><h2><span class="num">10</span>结论</h2>
+<ol><li>时限是刚性的：NIST IR 8547（2026-10-27 定稿）把全部量子脆弱公钥算法列入 2030 弃用、2035 禁用；联邦高价值资产更早（KEM 2030-12-31、签名 2031-12-31）；对称与哈希只需维持 ≥256 bit 密钥与 ≥128 bit 强度，不换算法。</li><li>顺序按依赖排而非按系统新旧：治理与 CBOM（0–3 月）→ 混合 KEX（1–6 月，今天可上线，ClientHello +1,216 B）→ 内部签名双轨（6–18 月）→ 公开证书链（18–36 月）→ 根与固件（24–60 月，须最早立项）→ 旧算法清退（2030–2035）。</li><li>代价在字节与签名侧：全 PQC 单次握手约 13.2 KB（经典 1.6 KB，约 8 倍）；ML-DSA-44 签名 1,187 ops/s、2,420 B，签名吞吐比 ECDSA P-256 低约 26 倍；逐条签名改为 Merkle 聚合 + 周期根签名，长寿命机密资产按 HNDL 矩阵优先迁移。</li></ol>
+<p><strong>边界</strong>：IR 8547、联邦合规截止日与 CNSA 2.0 时间线截至 2026-12 公开信息；全 PQC 握手字节为按本机自签证书 DER 实测（P-256 391 B、ML-DSA-44 3,987 B）与 TLS 1.3 编码规则的估算，未含真实中间件分片与抓包验证；CA/B Forum 公开 PQC 证书就绪时间与浏览器默认状态为公开报道汇总；签名吞吐为本机 C EVP 微基准（<code>_build/bench_pqc.c</code>，OpenSSL 3.5.2，单线程，含上下文初始化开销），未含 HSM 与硬件加速差异。</p>
+</section>
+<div class="lede">
+<div class="lh">下一卷 · 附录 A 实测数据台账与方法</div>
+<p>全系列页面上的每个数字都来自同一份台账。附录 A 给出 73 条实测数据的指标、命令、口径与日期，以及复算方法、读数陷阱和历史值变更记录——任何一卷的数字都可按册复查。</p>
+</div>
+<footer class="pager"><a href="16-pqc.html"><b>上一卷</b>16 · PQC 算法</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="A-benchmarks.html"><b>下一卷</b>A · 实测台账</a></footer>
+<p class="foot">「应用密码学工程笔记」第 17 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>

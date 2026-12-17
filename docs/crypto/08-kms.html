@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>密钥管理与信封加密 · 应用密码学工程笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="07-tls.html">← 上一卷</a><a class="navlink" href="09-authn.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">08 / 20 · 三 · 协议与密钥管理</span>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">08 · Key management</div>
+  <h1>密钥管理与信封加密</h1>
+  <p class="deck">TLS 保护线缆上的数据，落盘的静态数据只能靠自己的密钥体系。直接拿一把对称密钥加密所有数据，密钥和密文放一起等于没加密；放进配置文件或 KMS 环境变量又怕泄露。业界标准答案是信封加密（envelope encryption）：数据密钥（DEK）加密数据，密钥加密密钥（KEK）加密 DEK，KEK 永远留在 KMS/HSM 里。</p>
+  <div class="meta"><span><b>卷次</b> 08 / 20　三 · 协议与密钥管理</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">密钥层级：为什么需要三层</a>
+<a href="#s2">写入与读取：两条路径</a>
+<a href="#s3">密钥封装：把 DEK 装进 KMS 的东西</a>
+<a href="#s4">轮换：两条路径，别混</a>
+<a href="#s5">销毁、备份与 HSM 的现实边界</a>
+<a href="#s6">多租户隔离</a>
+<a href="#s7">工程清单</a>
+<a href="#s8">结论</a><a class="back" href="index.html">← 返回系列地图</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本卷速览</div>
+<p>信封加密的核心是分层：<strong>DEK 随数据存、以密文形式存在；KEK 在 KMS/HSM 内、不可导出；根密钥在硬件里</strong>。写入时向 KMS 要一个数据密钥（GenerateDataKey），用 DEK 本地加密，把密文 DEK 与密文数据一起存；读取时用 KMS 解开 DEK，再本地解密。每次 KMS 调用增加 5–20 ms 延迟，所以有「每个对象一次 KMS 调用」的配额与成本问题（S3 Bucket Keys 等优化可把调用量降 99%）。</p>
+<p>轮换分两条路：<strong>换 KEK 只需重包 DEK（重包，不动数据）；换 DEK 需要重加密数据</strong>（可在线懒迁移，靠密文里带密钥版本路由）。销毁同理：删除 KEK 即 crypto-shredding，一次性让所有旧密文不可恢复，但误删不可逆——KMS 的待删除窗口是最后的保险。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">层级</div><div class="sv">根 / KEK / DEK</div><div class="sn">根在 HSM；KEK 在 KMS 不可导出；DEK 以密文随数据存</div></div>
+<div class="stat"><div class="sl">数据加密</div><div class="sv">AES-256-GCM 4.45 GB/s</div><div class="sn">本机实测；DEK 本地加解密，不拖慢 KMS</div></div>
+<div class="stat"><div class="sl">轮换</div><div class="sv">重包 vs 重加密</div><div class="sn">换 KEK 只重包 DEK（毫秒级）；换 DEK 需重加密数据</div></div>
+<div class="stat"><div class="sl">销毁</div><div class="sv">Crypto-shredding</div><div class="sn">删 KEK 即令全部密文失效；KMS 待删除窗口 7–30 天</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>密钥层级：为什么需要三层</h2>
+<figure>
+<svg viewBox="0 0 700 268" role="img" aria-label="密钥层级与信任边界"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.6">
+    <!-- HSM 边界 -->
+    <rect x="24" y="26" width="652" height="96" rx="8" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="38" y="44" font-size="9.4" font-weight="650" fill="#5b3fa8">KMS / HSM 边界（FIPS 140-3 Level 3，密钥不可导出）</text>
+
+    <rect x="44" y="58" width="150" height="48" rx="6" fill="#5b3fa8"/>
+    <text x="119" y="77" text-anchor="middle" fill="#fff" font-weight="650">根密钥（Root）</text>
+    <text x="119" y="92" text-anchor="middle" fill="#d8cdf0" font-size="8.2">HSM 内生成，永不离开</text>
+    <path d="M194 82 L226 82" stroke="#8f8899" marker-end="url(#ar-1)"/>
+    <text x="210" y="76" text-anchor="middle" font-size="7.8" fill="#7b7671">封装</text>
+
+    <rect x="228" y="58" width="176" height="48" rx="6" fill="#fff" stroke="#c9b8ea"/>
+    <text x="316" y="77" text-anchor="middle" fill="#5b3fa8" font-weight="650">KEK（按租户/用途）</text>
+    <text x="316" y="92" text-anchor="middle" fill="#7b7671" font-size="8.2">KMS 托管 · 可轮换 · 策略控制</text>
+    <path d="M404 82 L436 82" stroke="#8f8899" marker-end="url(#ar-1)"/>
+    <text x="420" y="76" text-anchor="middle" font-size="7.8" fill="#7b7671">Encrypt</text>
+
+    <rect x="438" y="58" width="218" height="48" rx="6" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="547" y="77" text-anchor="middle" fill="#a8431f" font-weight="650">KMS 签发 / 解开的 DEK</text>
+    <text x="547" y="92" text-anchor="middle" fill="#7d5340" font-size="8.2">仅在使用瞬间存在于应用内存</text>
+
+    <!-- 应用边界 -->
+    <line x1="24" y1="140" x2="676" y2="140" stroke="#d9d4ce" stroke-dasharray="4 3"/>
+    <text x="38" y="158" font-size="9.2" fill="#7b7671">应用 / 存储层</text>
+
+    <rect x="44" y="172" width="240" height="58" rx="6" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="164" y="194" text-anchor="middle" fill="#16636e" font-weight="650">数据 + 密文 DEK + 密钥版本</text>
+    <text x="164" y="211" text-anchor="middle" fill="#55757a" font-size="8.4">DEK 密文 40 B（AES-KW）随记录存；不存明文 DEK</text>
+
+    <rect x="306" y="172" width="170" height="58" rx="6" fill="#eaf0f8" stroke="#ccd9ea"/>
+    <text x="391" y="194" text-anchor="middle" fill="#2c4a72" font-weight="650">本地 DEK 内存</text>
+    <text x="391" y="211" text-anchor="middle" fill="#5b6f8c" font-size="8.4">用完即弃（zeroize）</text>
+
+    <rect x="498" y="172" width="178" height="58" rx="6" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="587" y="194" text-anchor="middle" fill="#1f6b4f" font-weight="650">AES-256-GCM 密文</text>
+    <text x="587" y="211" text-anchor="middle" fill="#5e7068" font-size="8.4">本机 4.45 GB/s（16 KB 块）</text>
+
+    <text x="24" y="254" font-size="9" fill="#7b7671">三层分界：根/KEK 永不出 HSM；DEK 只在内存中出现；落盘的只有「密文 + 密文 DEK + 密钥版本」。任何一层密钥泄露，损失都被限制在可控范围。</text>
+  </g>
+</svg>
+<figcaption>图 1　信封加密的密钥层级。关键隔离是：KEK 不离开 KMS，DEK 明文只在使用瞬间驻留应用内存；被拖库的攻击者只能拿到密文与密文 DEK，拿不到任何可直接解密的东西。</figcaption>
+</figure>
+<p>为什么不能只有两层（KEK 直接加密数据）？</p>
+<ul><li>&lt;tspan font-weight="650" fill="#454240"&gt;每次加密都要调 KMS&lt;/tspan&gt;：大文件/大吞吐场景直接把 KMS 打成瓶颈，配额与延迟都不允许。</li><li>&lt;tspan font-weight="650" fill="#454240"&gt;KMS 只该做小数据加解密&lt;/tspan&gt;：KMS 的 Encrypt API 有 4 KB 上限；DEK 封装只有 32 字节左右的密钥材料，正好。</li><li>&lt;tspan font-weight="650" fill="#454240"&gt;KEK 数量可控&lt;/tspan&gt;：按租户/用途划分 KEK，而不是给每个对象一把 KEK；DEK 可以每个对象一把（或按时间窗口批量复用），生命周期短、泄露面小。</li></ul>
+</section>
+<section id="s2"><h2><span class="num">02</span>写入与读取：两条路径</h2>
+<figure>
+<svg viewBox="0 0 700 292" role="img" aria-label="信封加密写入与读取流程"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.3">
+    <!-- 写 -->
+    <text x="14" y="18" font-size="9.5" font-weight="650" fill="#16636e">写入（Encrypt）</text>
+    <g>
+      <rect x="14" y="30" width="92" height="46" rx="5" fill="#e8f2f3" stroke="#c8e0e2"/>
+      <text x="60" y="49" text-anchor="middle" fill="#16636e" font-weight="600">明文</text>
+      <text x="60" y="64" text-anchor="middle" fill="#55757a" font-size="8">+ AAD</text>
+      <path d="M106 53 L134 53" stroke="#8f8899" marker-end="url(#ar-2)"/>
+      <rect x="136" y="30" width="146" height="46" rx="5" fill="#e9f3ee" stroke="#cbe3d7"/>
+      <text x="209" y="49" text-anchor="middle" fill="#1f6b4f" font-weight="600">AES-GCM(DEK, nonce)</text>
+      <text x="209" y="64" text-anchor="middle" fill="#5e7068" font-size="8">本地 CPU，毫秒级</text>
+      <path d="M282 53 L310 53" stroke="#8f8899" marker-end="url(#ar-2)"/>
+      <rect x="312" y="30" width="170" height="46" rx="5" fill="#fff" stroke="#e4e0da"/>
+      <text x="397" y="49" text-anchor="middle" fill="#454240" font-weight="600">密文 + 认证标签</text>
+      <text x="397" y="64" text-anchor="middle" fill="#7b7671" font-size="8">与密文 DEK、版本、元数据同存</text>
+    </g>
+
+    <text x="14" y="98" font-size="8.6" fill="#7b7671">同时：</text>
+    <rect x="14" y="106" width="170" height="42" rx="5" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="99" y="124" text-anchor="middle" fill="#5b3fa8" font-weight="600">GenerateDataKey(KEK)</text>
+    <text x="99" y="139" text-anchor="middle" fill="#7b7671" font-size="8">KMS 返回明文 DEK + 密文 DEK</text>
+    <path d="M184 127 L212 127" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <text x="224" y="124" font-size="8.6" fill="#454240">明文 DEK 进内存用于加密；密文 DEK 入库；明文 DEK 用完清零。</text>
+    <text x="224" y="139" font-size="8.2" fill="#9a948d">（一次 KMS 调用换一个对象/一批对象；S3 Bucket Keys 等把按对象调用降为按桶周期调用。）</text>
+
+    <line x1="14" y1="166" x2="686" y2="166" stroke="#efece7"/>
+
+    <!-- 读 -->
+    <text x="14" y="186" font-size="9.5" font-weight="650" fill="#5b3fa8">读取（Decrypt）</text>
+    <g>
+      <rect x="14" y="198" width="120" height="46" rx="5" fill="#fff" stroke="#e4e0da"/>
+      <text x="74" y="217" text-anchor="middle" fill="#454240" font-weight="600">密文 DEK</text>
+      <text x="74" y="232" text-anchor="middle" fill="#7b7671" font-size="8">+ 密钥版本</text>
+      <path d="M134 221 L162 221" stroke="#8f8899" marker-end="url(#ar-2)"/>
+      <rect x="164" y="198" width="130" height="46" rx="5" fill="#f1edf9" stroke="#d9cff0"/>
+      <text x="229" y="217" text-anchor="middle" fill="#5b3fa8" font-weight="600">KMS Decrypt(KEK)</text>
+      <text x="229" y="232" text-anchor="middle" fill="#7b7671" font-size="8">校验权限 + 解密</text>
+      <path d="M294 221 L322 221" stroke="#8f8899" marker-end="url(#ar-2)"/>
+      <rect x="324" y="198" width="130" height="46" rx="5" fill="#eaf0f8" stroke="#ccd9ea"/>
+      <text x="389" y="217" text-anchor="middle" fill="#2c4a72" font-weight="600">明文 DEK（内存）</text>
+      <text x="389" y="232" text-anchor="middle" fill="#5b6f8c" font-size="8">短暂存在，zeroize</text>
+      <path d="M454 221 L482 221" stroke="#8f8899" marker-end="url(#ar-2)"/>
+      <rect x="484" y="198" width="196" height="46" rx="5" fill="#e9f3ee" stroke="#cbe3d7"/>
+      <text x="582" y="217" text-anchor="middle" fill="#1f6b4f" font-weight="600">AES-GCM 解密 + 验 AAD</text>
+      <text x="582" y="232" text-anchor="middle" fill="#5e7068" font-size="8">验标签失败即拒绝，不返回明文</text>
+    </g>
+
+    <text x="14" y="270" font-size="9" fill="#7b7671">缩小 KMS 调用量：把「小文件逐条调 KMS」改成「每批/每对象一次 GenerateDataKey」或「KMS 密钥封装一批 DEK」；高并发读缓存 DEK 明文要注意权限与过期。</text>
+    <text x="14" y="284" font-size="9" fill="#9a948d">KMS 典型延迟 5–20 ms/次（公网服务公开口径）；DEK 生效后数据通路不经过 KMS。</text>
+  </g>
+</svg>
+<figcaption>图 2　信封加密的写入与读取。写入路径上只有一次 KMS 往返（GenerateDataKey），之后所有加密在本地完成；读取路径同样只解封 DEK，数据解密不触网。</figcaption>
+</figure>
+</section>
+<section id="s3"><h2><span class="num">03</span>密钥封装：把 DEK 装进 KMS 的东西</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>方式</th>
+<th>标准</th>
+<th>密文膨胀</th>
+<th>适用</th>
+<th>注意</th>
+</tr></thead><tbody>
+<tr>
+<td>AES-KW</td>
+<td>RFC 3394</td>
+<td>32 B → 40 B（+8 B 完整性）</td>
+<td>封装 128/256-bit DEK</td>
+<td>固定 8 字节 IV，不用于普通数据加密</td>
+</tr>
+<tr>
+<td>AES-KWP</td>
+<td>RFC 5649</td>
+<td>变长，补零到 8 B 对齐</td>
+<td>封装任意长度密钥材料</td>
+<td>同 AES-KW，仅限密钥封装</td>
+</tr>
+<tr>
+<td>RSA-OAEP</td>
+<td>RFC 8017</td>
+<td>256 B（RSA-2048）</td>
+<td>没有 KMS 时的离线封装</td>
+<td>被封装数据要小；RSA 密钥须 ≥2048（新系统 3072）</td>
+</tr>
+<tr>
+<td>ML-KEM-768</td>
+<td>FIPS 203</td>
+<td>密文 1,088 B + 共享密钥 32 B</td>
+<td>后量子迁移后的封装</td>
+<td>共享密钥需再经 HKDF 派生 KEK（第 16 卷）</td>
+</tr>
+</tbody></table></div>
+<p>工程上常见的做法是：&lt;tspan font-weight="650" fill="#454240"&gt;KMS 的 Encrypt API 内部就是 AES-KW/专用封装&lt;/tspan&gt;，直接调用即可；自建 KMS（Vault Transit、SoftHSM、PKCS#11）同样用 AES-KW 或 RSA-OAEP 封装 DEK。不要自己拼「AES-ECB 加密 DEK」——ECB 没有完整性保护，DEK 可被位翻转。</p>
+</section>
+<section id="s4"><h2><span class="num">04</span>轮换：两条路径，别混</h2>
+<figure>
+<svg viewBox="0 0 700 244" role="img" aria-label="KEK 轮换与 DEK 轮换"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.2">
+    <text x="14" y="18" font-size="9.5" font-weight="650" fill="#5b3fa8">路径 A｜轮换 KEK：只重包 DEK，不碰数据</text>
+    <rect x="14" y="30" width="120" height="46" rx="5" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="74" y="48" text-anchor="middle" fill="#5b3fa8" font-weight="600">KEK v1 → v2</text>
+    <text x="74" y="63" text-anchor="middle" fill="#7b7671" font-size="8">KMS 生成新版本</text>
+    <path d="M134 53 L162 53" stroke="#8f8899" marker-end="url(#ar-3)"/>
+    <rect x="164" y="30" width="156" height="46" rx="5" fill="#fff" stroke="#e4e0da"/>
+    <text x="242" y="48" text-anchor="middle" fill="#454240" font-weight="600">Decrypt(v1) → 明文 DEK</text>
+    <text x="242" y="63" text-anchor="middle" fill="#7b7671" font-size="8">仅对密文 DEK 操作</text>
+    <path d="M320 53 L348 53" stroke="#8f8899" marker-end="url(#ar-3)"/>
+    <rect x="350" y="30" width="170" height="46" rx="5" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="435" y="48" text-anchor="middle" fill="#1f6b4f" font-weight="600">Encrypt(v2) → 新密文 DEK</text>
+    <text x="435" y="63" text-anchor="middle" fill="#5e7068" font-size="8">写回元数据；数据密文不变</text>
+
+    <line x1="14" y1="96" x2="686" y2="96" stroke="#efece7"/>
+
+    <text x="14" y="116" font-size="9.5" font-weight="650" fill="#a8431f">路径 B｜轮换 DEK：重加密数据（在线懒迁移）</text>
+    <rect x="14" y="128" width="130" height="46" rx="5" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="79" y="146" text-anchor="middle" fill="#a8431f" font-weight="600">DEK v2 签发</text>
+    <text x="79" y="161" text-anchor="middle" fill="#7d5340" font-size="8">同 KEK，新 DEK</text>
+    <path d="M144 151 L172 151" stroke="#8f8899" marker-end="url(#ar-3)"/>
+    <rect x="174" y="128" width="220" height="46" rx="5" fill="#fff" stroke="#e4e0da"/>
+    <text x="284" y="146" text-anchor="middle" fill="#454240" font-weight="600">读旧记录(DEK v1) → 解密 → 用 v2 重加密</text>
+    <text x="284" y="161" text-anchor="middle" fill="#7b7671" font-size="8">后台批量/双写；密文带 dekey 版本</text>
+    <path d="M394 151 L422 151" stroke="#8f8899" marker-end="url(#ar-3)"/>
+    <rect x="424" y="128" width="256" height="46" rx="5" fill="#eaf0f8" stroke="#ccd9ea"/>
+    <text x="552" y="146" text-anchor="middle" fill="#2c4a72" font-weight="600">写完即删旧密文；未迁移的记录继续用 v1</text>
+    <text x="552" y="161" text-anchor="middle" fill="#5b6f8c" font-size="8">旧 DEK 需保留到迁移完成；完成后删旧 DEK 密钥版本</text>
+
+    <text x="14" y="198" font-size="9" fill="#7b7671">实际系统默认的「KMS 自动轮换」是路径 A：KMS 替换 KEK 的后端密钥材料，旧密文仍可解，但<tspan font-weight="650" fill="#454240">不改变 DEK</tspan>；数据密钥本身没有轮换。</text>
+    <text x="14" y="214" font-size="9" fill="#7b7671">要限制单把 DEK 的加密量（GCM 上限 2³² 条或组织策略要求 90 天），必须走路径 B：让密文带 `dekey` 版本，读路径按版本路由、后台迁移。</text>
+    <text x="14" y="232" font-size="9" fill="#9a948d">结论：换 KEK 是运维动作（秒级/无感）；换 DEK 是数据迁移项目（按 TB 计工期）。</text>
+  </g>
+</svg>
+<figcaption>图 3　两种轮换。90% 的团队把「KMS 自动轮换」当成「数据密钥已轮换」——它只换了 KEK；真正限制单把 DEK 的数据量必须走路径 B，并且从第一天起就让密文里带密钥版本字段。</figcaption>
+</figure>
+</section>
+<section id="s5"><h2><span class="num">05</span>销毁、备份与 HSM 的现实边界</h2>
+<ul><li>&lt;tspan font-weight="650" fill="#454240"&gt;Crypto-shredding&lt;/tspan&gt;：数据分散在备份、副本、冷存储里，逐一擦除不可行；删掉 KEK（或 KEK 的唯一副本）即可让所有相关密文同时失效。合规场景（GDPR 删除权）常用此路径，但必须确认没有备份的 KEK/DEK 明文。</li><li>&lt;tspan font-weight="650" fill="#454240"&gt;KMS 待删除窗口&lt;/tspan&gt;：云 KMS 删除密钥默认 7–30 天并可配置，期间可撤销；误删密钥通常不可逆，&lt;tspan font-weight="650" fill="#454240"&gt;删除 KEK 前先确认没有依赖它的冷数据&lt;/tspan&gt;，并做双人审批。</li><li>&lt;tspan font-weight="650" fill="#454240"&gt;备份与恢复&lt;/tspan&gt;：KMS/HSM 的密钥备份要用 M-of-N 门控（HSM backup 通常自带 quorum）；Shamir 秘密共享分片给不同人/不同保险柜，&lt;tspan font-weight="650" fill="#454240"&gt;不是&lt;/tspan&gt;日常加密方案（分片不能直接用于加解密）。</li><li>&lt;tspan font-weight="650" fill="#454240"&gt;HSM 的能力边界&lt;/tspan&gt;：FIPS 140-3 Level 3 保证防篡改、密钥不可导出和身份认证；但 HSM 不帮你做「密钥该不该用」的授权决策，也不解决应用层权限过宽——大量事故是「应用有权限解密所有租户数据」。</li></ul>
+</section>
+<section id="s6"><h2><span class="num">06</span>多租户隔离</h2>
+<figure>
+<svg viewBox="0 0 700 252" role="img" aria-label="多租户密钥隔离"><defs><marker id="ar-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.3">
+    <rect x="14" y="24" width="320" height="102" rx="7" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="28" y="42" font-size="9.4" font-weight="650" fill="#1f6b4f">正确：每租户独立 KEK + 最小权限策略</text>
+    <rect x="28" y="54" width="86" height="54" rx="5" fill="#fff" stroke="#cbe3d7"/>
+    <text x="71" y="76" text-anchor="middle" fill="#1f6b4f" font-weight="600">租户 A</text>
+    <text x="71" y="90" text-anchor="middle" fill="#7b7671" font-size="8">KEK_A</text>
+    <rect x="126" y="54" width="86" height="54" rx="5" fill="#fff" stroke="#cbe3d7"/>
+    <text x="169" y="76" text-anchor="middle" fill="#1f6b4f" font-weight="600">租户 B</text>
+    <text x="169" y="90" text-anchor="middle" fill="#7b7671" font-size="8">KEK_B</text>
+    <rect x="224" y="54" width="96" height="54" rx="5" fill="#fff" stroke="#cbe3d7"/>
+    <text x="272" y="76" text-anchor="middle" fill="#1f6b4f" font-weight="600">租户 C</text>
+    <text x="272" y="90" text-anchor="middle" fill="#7b7671" font-size="8">KEK_C</text>
+
+    <rect x="14" y="138" width="320" height="100" rx="7" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="28" y="156" font-size="9.4" font-weight="650" fill="#a8431f">错误：全租户共用一把 KEK，只靠应用过滤</text>
+    <rect x="28" y="168" width="292" height="54" rx="5" fill="#fff" stroke="#f0d8cc"/>
+    <text x="174" y="188" text-anchor="middle" fill="#a8431f" font-weight="600">共享 KEK</text>
+    <text x="174" y="203" text-anchor="middle" fill="#7d5340" font-size="8">一次越权查询解密全部租户数据；单租户密钥泄露无法单独吊销</text>
+
+    <rect x="352" y="24" width="328" height="214" rx="7" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="366" y="44" font-size="9.4" font-weight="650" fill="#1c1b1a">配套控制（少一条都可能在审计时挂掉）</text>
+    <text x="366" y="66" fill="#454240">① 每次加解密把 tenant_id 放进 AAD / EncryptionContext</text>
+    <text x="366" y="86" fill="#454240">　 密文跨租户重放时因 AAD 不同直接解密失败</text>
+    <text x="366" y="106" fill="#454240">② 密钥策略绑定 IAM 角色：应用只能调自己租户的 KEK</text>
+    <text x="366" y="126" fill="#454240">③ 审计每次 KMS 调用（主体、密钥 ID、操作）</text>
+    <text x="366" y="146" fill="#454240">④ 租户注销 = 删 KEK（crypto-shredding）+ 清除密文 DEK</text>
+    <text x="366" y="166" fill="#454240">⑤ KMS 不可用时降级到本地缓存 DEK（带过期），避免全站不可写</text>
+    <text x="366" y="186" fill="#454240">⑥ 跨区域复制 KEK（多区域密钥）供灾备；副本权限独立</text>
+    <text x="366" y="206" fill="#454240">⑦ 每月跑一次「拿掉 KMS 权限后应用是否还能解密」的演练</text>
+    <text x="366" y="226" fill="#9a948d" font-size="8.4">信托边界：KMS 信任根、应用角色、CI/CD、备份存储四者任一失守都等于密钥失守。</text>
+  </g>
+</svg>
+<figcaption>图 4　多租户密钥隔离。密钥隔离本身就是授权边界：共享 KEK 时「有没有权限读别的租户数据」完全取决于应用代码里 WHERE 条件写没写对；每租户独立 KEK 则让越权在密码学层不可行。</figcaption>
+</figure>
+</section>
+<section id="s7"><h2><span class="num">07</span>工程清单</h2>
+<div class="cards">
+<div class="card"><h4>分层落地</h4><p>数据密钥 DEK + 密钥加密密钥 KEK + HSM 根密钥；DEK 明文只在内存，落盘只存密文 DEK 与版本。</p></div>
+<div class="card"><h4>用标准封装</h4><p>AES-KW（RFC 3394）或 KMS Encrypt API；不要自写封装，不要用 ECB 加密 DEK。</p></div>
+<div class="card"><h4>预留版本字段</h4><p>密文记录带 <code>key_id</code> 与 <code>dekey_id</code>，否则轮换/迁移必然停工。</p></div>
+<div class="card"><h4>换 KEK 走重包</h4><p>KEK 轮换只重包 DEK，不重加密数据；KMS 自动轮换只换 KEK 的后端材料，不等于 DEK 轮换。</p></div>
+<div class="card"><h4>DEK 限加密量</h4><p>按 GCM 2³² 条或组织策略定期轮换 DEK；在线懒迁移、双写过渡、完成后删旧版本。</p></div>
+<div class="card"><h4>AAD 绑定租户</h4><p>tenant_id / resource_id / 版本号进 AAD 或 KMS EncryptionContext，防跨租户重放。</p></div>
+<div class="card"><h4>销毁先想清楚</h4><p>删 KEK 前确认无冷备份或冷备份也删；双人审批；利用 KMS 待删除窗口。</p></div>
+<div class="card"><h4>HSM 不解决授权</h4><p>权限最小化、审计、演练「无 KMS 权限时能否解密」；Shamir 只用于根密钥备份。</p></div>
+</div>
+</section>
+<section id="s8"><h2><span class="num">08</span>结论</h2>
+<ol><li>静态数据加密的正确结构是三层：根密钥在 HSM、KEK 在 KMS 且不可导出、DEK 以密文随数据落盘。被拖库拿到的只有密文与密文 DEK。</li><li>轮换有两条完全不同成本的路：换 KEK 是重包 DEK 的运维动作；换 DEK 是带版本路由的数据迁移工程。密文从第一天就要带密钥版本。</li><li>隔离与销毁靠密钥而非代码：每租户独立 KEK + AAD 绑定租户 ID，让越权在密码学层不可行；删 KEK 即 crypto-shredding，但 KMS 待删除窗口是最后防线。</li></ol>
+<p>&lt;tspan font-weight="650" fill="#454240"&gt;边界&lt;/tspan&gt;：AES-256-GCM 4.45 GB/s、AES-128-GCM 5.04 GB/s 引自附录 A 台账（本机 OpenSSL 3.5.2 单线程，2026-12-05）；KMS 调用延迟 5–20 ms 与 S3 Bucket Keys 降本 99% 为公开服务口径，非本机实测；FIPS 140-3 Level 3 描述为 NIST 标准通用定义。密钥封装的密文字节（AES-KW +8 B）按 RFC 3394 定义。</p>
+</section>
+<div class="lede">
+<div class="lh">下一卷 · 09 口令、MFA 与 Passkey</div>
+<p>系统里熵最低的秘密是人选的口令。下一卷讲清楚：为什么 Argon2id 之后还要防拖库、TOTP 的 30 秒窗口怎么实现、以及 Passkey/WebAuthn 为什么是唯一能扛钓鱼的因子。</p>
+</div>
+<footer class="pager"><a href="07-tls.html"><b>上一卷</b>07 · TLS 1.3 / QUIC</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="09-authn.html"><b>下一卷</b>09 · 口令与 Passkey</a></footer>
+<p class="foot">「应用密码学工程笔记」第 08 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>

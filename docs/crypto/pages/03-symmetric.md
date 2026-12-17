@@ -1,18 +1,18 @@
-# 对称加密与哈希
+# 对称加密与 AEAD
 
-> 公钥算法负责建立信任，真正加密数据的永远是 AES 或 ChaCha20。一条 TLS 连接里对称运算占 99% 以上的 CPU 时间，而密码学史上造成最大面积数据泄露的漏洞——WEP、BEAST、GCM nonce 复用——全部出在这一层。这一页讲结构、模式、哈希，以及为什么 AEAD 之后不该再手工组合「加密 + MAC」。
+> 公钥算法负责建立信任，真正加密数据的永远是 AES 或 ChaCha20。一条 TLS 连接里对称运算占 99% 以上的 CPU 时间，而密码学史上造成最大面积数据泄露的漏洞——WEP、BEAST、GCM nonce 复用——全部出在这一层。本卷只讲对称与 AEAD：四步轮函数、四种模式、两种密码，以及 nonce 纪律。哈希、MAC 与密钥派生留给第 04 卷。
 
 <div class="lede">
-<div class="lh">本页速览</div>
-<p>对称加密只有两个设计目标：把数据打成一团看上去随机的字节，并让任何改动都能被检测到。前者靠分组密码或流密码，后者靠认证标签。把两件事分开做（先加密再算 MAC）在理论上可行，在工程上容易出错，所以 TLS 1.3 只允许 AEAD。</p>
-<p>哈希则是另一套体系：它不加密，只做单向压缩，用于完整性、口令、密钥派生和签名。这里最容易犯的错是把「抗碰撞」当成「防篡改」——没有密钥的哈希挡不住主动攻击者。</p>
+<div class="lh">本卷速览</div>
+<p>对称加密只有一个目标：把数据变成看上去随机的字节，并让任何改动都能被检测到。AEAD 把加密和认证合成一次调用，输出密文加标签；先验标签、再解密，攻击者拿不到任何解密预言机。</p>
+<p>整卷最该记住的一条：<strong>密钥可以长期复用，nonce 绝对不能</strong>。GCM 的 96 位 nonce 在随机生成时只有约 2³² 次的安全边界，计数器构造又怕重启归零——绝大多数真实事故都出在这句话上。</p>
 </div>
 
 :::stats
 AES-128-GCM | 5.04 GB/s | 本机单线程，16 KB 块
 ChaCha20-Poly1305 | 1.77 GB/s | 无 AES-NI 时更稳定
-SHA-256 吞吐 | 1.17 GB/s | 哈希通常比加密慢
-GCM nonce 上限 | 2³² 次 | 随机 96-bit nonce 的安全边界
+GCM 随机 nonce 上限 | 2³² 次 | 同一密钥下，约 43 亿条消息
+AES-GCM 记录上限 | ≈2²⁴·⁵ 次 | RFC 8446 对单条连接的密钥更新要求
 :::
 
 ## AEAD：一个接口解决两件事
@@ -250,223 +250,80 @@ ChaCha20 是流密码，只做 ARX 运算（加法、旋转、异或），不查
 
 有 AES-NI 的服务器上 AES-GCM 快 3 倍；在没有硬件加速的手机和虚拟机上 ChaCha20 反超。所以主流 TLS 栈的策略是**按客户端能力协商**，而不是固定选一个。
 
-## 哈希：两种结构，一个用途
-
-哈希把任意长度输入压成定长输出，要求三条性质：单向（不可逆）、抗第二原像（给定 M 难找 M'）、抗碰撞（难找任意一对）。SHA-256 与 SHA-3 都满足，但内部结构完全不同。
-
-<figure>
-<svg viewBox="0 0 700 336" role="img" aria-label="Merkle-Damgard 与海绵结构对比">
-  <g font-size="9.5">
-    <!-- ========== MD ========== -->
-    <text x="14" y="18" font-size="10.3" font-weight="650" fill="#1c1b1a">Merkle–Damgård　（SHA-256 / SHA-512）</text>
-    <text x="380" y="18" font-size="9" fill="#7b7671">链值从上一轮输出折回下一轮输入 → 天然串行</text>
-
-    <rect x="20" y="40" width="52" height="30" rx="3" fill="#e8f2f3" stroke="#c8e0e2"/>
-    <text x="46" y="59" text-anchor="middle" fill="#16636e" font-size="9">IV</text>
-    <path d="M72 55 L94 55" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="94" y="38" width="64" height="34" rx="4" fill="#5b3fa8"/>
-    <text x="126" y="56" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">f</text>
-    <text x="126" y="68" text-anchor="middle" fill="#d8cdf0" font-size="7.5">压缩</text>
-    <path d="M158 55 L178 55" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="178" y="41" width="44" height="28" rx="3" fill="#fff" stroke="#e4e0da"/>
-    <text x="200" y="59" text-anchor="middle" fill="#454240" font-size="9">h₁</text>
-    <path d="M222 55 L246 55" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="246" y="38" width="64" height="34" rx="4" fill="#5b3fa8"/>
-    <text x="278" y="56" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">f</text>
-    <text x="278" y="68" text-anchor="middle" fill="#d8cdf0" font-size="7.5">压缩</text>
-    <path d="M310 55 L330 55" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="330" y="41" width="44" height="28" rx="3" fill="#fff" stroke="#e4e0da"/>
-    <text x="352" y="59" text-anchor="middle" fill="#454240" font-size="9">h₂</text>
-    <path d="M374 55 L398 55" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="398" y="38" width="64" height="34" rx="4" fill="#5b3fa8"/>
-    <text x="430" y="56" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">f</text>
-    <text x="430" y="68" text-anchor="middle" fill="#d8cdf0" font-size="7.5">压缩</text>
-    <path d="M462 55 L482 55" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="482" y="41" width="64" height="28" rx="3" fill="#1f6b4f"/>
-    <text x="514" y="59" text-anchor="middle" fill="#fff" font-size="9">digest</text>
-
-    <!-- 消息块从下方进入 -->
-    <rect x="98" y="104" width="56" height="22" rx="3" fill="#fff" stroke="#e4e0da"/>
-    <text x="126" y="119" text-anchor="middle" fill="#454240" font-size="9">M₁</text>
-    <path d="M126 104 L126 74" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="250" y="104" width="56" height="22" rx="3" fill="#fff" stroke="#e4e0da"/>
-    <text x="278" y="119" text-anchor="middle" fill="#454240" font-size="9">M₂</text>
-    <path d="M278 104 L278 74" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <rect x="402" y="104" width="56" height="22" rx="3" fill="#fff" stroke="#e4e0da"/>
-    <text x="430" y="119" text-anchor="middle" fill="#454240" font-size="9">M₃‖pad</text>
-    <path d="M430 104 L430 74" stroke="#c9c3bb" marker-end="url(#ar)"/>
-
-    <text x="14" y="150" font-size="9.2" fill="#7b7671">每个消息块与前一块的链值一起送入压缩函数，串行不可并行。</text>
-    <text x="14" y="166" font-size="9.2" fill="#a8431f">弱点：长度扩展——给定 H(M)，可在不知道 M 的情况下算出 H(M ‖ pad ‖ X)。</text>
-
-    <!-- ========== Sponge ========== -->
-    <line x1="14" y1="182" x2="686" y2="182" stroke="#efece7"/>
-    <text x="14" y="204" font-size="10.3" font-weight="650" fill="#1c1b1a">海绵结构　（SHA-3 / Keccak-f[1600]）</text>
-    <text x="380" y="204" font-size="9" fill="#7b7671">容量部分永不进入输出 → 免疫长度扩展</text>
-
-    <!-- 三个状态块 -->
-    <g>
-      <rect x="40" y="218" width="100" height="58" rx="3" fill="#fff" stroke="#c9c3bb"/>
-      <rect x="40" y="218" width="100" height="18" fill="#e4e0da"/>
-      <rect x="40" y="236" width="100" height="40" fill="#5b3fa8"/>
-      <text x="90" y="231" text-anchor="middle" font-size="7.8" fill="#6f6a64">c = 512（保密）</text>
-      <text x="90" y="259" text-anchor="middle" font-size="7.8" fill="#fff">r = 1088</text>
-    </g>
-    <path d="M140 247 L166 247" stroke="#8f8899" stroke-width="1.3" marker-end="url(#ar)"/>
-    <text x="154" y="240" text-anchor="middle" font-size="8" fill="#5b3fa8">f</text>
-
-    <g>
-      <rect x="172" y="218" width="100" height="58" rx="3" fill="#fff" stroke="#c9c3bb"/>
-      <rect x="172" y="218" width="100" height="18" fill="#e4e0da"/>
-      <rect x="172" y="236" width="100" height="40" fill="#5b3fa8"/>
-      <text x="222" y="231" text-anchor="middle" font-size="7.8" fill="#6f6a64">c = 512（保密）</text>
-      <text x="222" y="259" text-anchor="middle" font-size="7.8" fill="#fff">r = 1088</text>
-    </g>
-    <path d="M272 247 L298 247" stroke="#8f8899" stroke-width="1.3" marker-end="url(#ar)"/>
-    <text x="286" y="240" text-anchor="middle" font-size="8" fill="#5b3fa8">f</text>
-
-    <g>
-      <rect x="304" y="218" width="100" height="58" rx="3" fill="#fff" stroke="#c9c3bb"/>
-      <rect x="304" y="218" width="100" height="18" fill="#e4e0da"/>
-      <rect x="304" y="236" width="100" height="40" fill="#5b3fa8"/>
-      <text x="354" y="231" text-anchor="middle" font-size="7.8" fill="#6f6a64">c = 512（保密）</text>
-      <text x="354" y="259" text-anchor="middle" font-size="7.8" fill="#fff">r = 1088</text>
-    </g>
-
-    <!-- 输入 P 从下方 XOR 进 rate -->
-    <path d="M90 306 L90 280" stroke="#16636e" marker-end="url(#ar)"/>
-    <text x="90" y="318" text-anchor="middle" font-size="8.5" fill="#16636e">P₁ ⊕</text>
-    <path d="M222 306 L222 280" stroke="#16636e" marker-end="url(#ar)"/>
-    <text x="222" y="318" text-anchor="middle" font-size="8.5" fill="#16636e">P₂ ⊕</text>
-    <path d="M354 306 L354 280" stroke="#16636e" marker-end="url(#ar)"/>
-    <text x="354" y="318" text-anchor="middle" font-size="8.5" fill="#16636e">P₃ ⊕</text>
-
-    <!-- 输出 -->
-    <path d="M404 254 L442 254" stroke="#1f6b4f" marker-end="url(#ar)"/>
-    <text x="450" y="250" font-size="8.5" fill="#1f6b4f">输出 Z₀ Z₁ …</text>
-    <text x="450" y="266" font-size="8" fill="#7b7671">只挤速率部分</text>
-
-    <!-- 说明 -->
-    <rect x="450" y="218" width="236" height="30" rx="4" fill="#e9f3ee" stroke="#cbe3d7" opacity="0"/>
-    <text x="520" y="216" font-size="8.6" fill="#4d6058">为什么没有长度扩展</text>
-    <text x="520" y="230" font-size="8.2" fill="#4d6058">容量 c 从不进入输出，</text>
-    <text x="520" y="242" font-size="8.2" fill="#4d6058">攻击者拿不到内部状态。</text>
-  </g>
-</svg>
-<figcaption>图 3　两种哈希结构。MD 的链式结构带来长度扩展弱点——这正是 HMAC 存在的理由；海绵结构把容量部分藏起来，从设计上消除了这个问题。</figcaption>
-</figure>
-
-长度扩展值得展开一句，因为它是真实漏洞的来源：给定 `H(secret ‖ message)`，攻击者不需要知道 secret，就能算出 `H(secret ‖ message ‖ pad ‖ append)`。**所以「哈希加盐当 MAC」是错的，必须用 HMAC。** 长度扩展曾导致 Flickr、AWS 等平台的 API 签名被绕过。
-
-<div class="formula">
-<b>HMAC</b>　HMAC(K, M) = H( (K ⊕ opad) ‖ H( (K ⊕ ipad) ‖ M ) )<br>
-内层哈希把密钥混进压缩函数，外层再压一次，使得任何长度扩展都需要密钥，而密钥不在输出里。
-</div>
-
-## 密钥派生：HKDF 与口令哈希
-
-「从一个密钥派生出多个密钥」是协议里最常见的需求，但直接用 `SHA-256(master ‖ label)` 派生是不严谨的。HKDF（RFC 5869）把它拆成两步：extract 把输入熵压成伪随机密钥，expand 按需生成任意长度的输出。
-
-- **HKDF-Extract**：`PRK = HMAC(salt, IKM)`，把不均匀的输入熵归一化。
-- **HKDF-Expand**：`OKM = HMAC(PRK, info ‖ counter)`，用上下文标签绑定用途。
-
-TLS 1.3 的全部密钥调度都建立在 HKDF 上：一个握手共享密钥派生出握手密钥、会话密钥、以及每条记录的 nonce。
-
-口令是另一回事。口令的熵很低（人类选的密码通常只有 20–40 bit），普通哈希可以被 GPU 每秒试上百亿次。所以口令必须用**故意慢且占内存**的 KDF：
-
-| 算法 | 推荐参数（OWASP 2024） | 抗 GPU/ASIC | 备注 |
-|:--|:--|:--|:--|
-| Argon2id | m=19 MiB, t=2, p=1 | 最强（内存硬） | 首选，2015 年 PHC 冠军 |
-| scrypt | N=2¹⁷, r=8, p=1 | 强（内存硬） | 次选，参数不易调 |
-| PBKDF2-HMAC-SHA256 | 600,000 次迭代 | 弱（计算硬，GPU 友好） | 仅为合规兼容保留 |
-| bcrypt | cost=12 | 中 | 72 字节截断，老系统常见 |
-
-另一个必须遵守的规则：**口令哈希要用盐，且盐必须每用户唯一**。没有盐的哈希会被彩虹表直接命中；全库同一个盐则会被一次破解全部命中。
 
 ## 实测吞吐
 
-下图是本机单线程实测（OpenSSL 3.5.2，Intel i5-1038NG7，16 KB 块，3 秒采样）。绝对值受 CPU 影响，但比例关系在不同平台上基本稳定。
+本机单线程实测（OpenSSL 3.5.2，i5-1038NG7，macOS 15.6，16 KB 块，`openssl speed -seconds 3 -evp`，2026-12-05）。绝对值随 CPU 与是否带 AES-NI 变化，相对比例在 x86 服务器上基本稳定。
 
 <figure>
-<svg viewBox="0 0 700 322" role="img" aria-label="对称算法与哈希吞吐实测">
+<svg viewBox="0 0 700 210" role="img" aria-label="三种 AEAD 吞吐实测">
   <g font-size="10">
-    <text x="14" y="18" font-size="9.5" fill="#9a948d">GB/s　单线程　16 KB 块　越高越好</text>
-    <!-- 网格 -->
+    <text x="14" y="18" font-size="9.5" fill="#9a948d">GB/s　单线程　16 KB 块　越长越好</text>
     <g stroke="#efece7">
-      <line x1="176" y1="30" x2="176" y2="230"/>
-      <line x1="278" y1="30" x2="278" y2="230"/>
-      <line x1="380" y1="30" x2="380" y2="230"/>
-      <line x1="482" y1="30" x2="482" y2="230"/>
-      <line x1="584" y1="30" x2="584" y2="230"/>
+      <line x1="176" y1="30" x2="176" y2="122"/>
+      <line x1="261.7" y1="30" x2="261.7" y2="122"/>
+      <line x1="347.3" y1="30" x2="347.3" y2="122"/>
+      <line x1="433" y1="30" x2="433" y2="122"/>
+      <line x1="518.7" y1="30" x2="518.7" y2="122"/>
+      <line x1="604.3" y1="30" x2="604.3" y2="122"/>
+      <line x1="690" y1="30" x2="690" y2="122"/>
     </g>
     <g fill="#9a948d" font-size="8.5" text-anchor="middle">
-      <text x="176" y="246">0</text><text x="278" y="246">1</text><text x="380" y="246">2</text>
-      <text x="482" y="246">3</text><text x="584" y="246">4</text><text x="686" y="246">5</text>
+      <text x="176" y="138">0</text><text x="261.7" y="138">1</text><text x="347.3" y="138">2</text>
+      <text x="433" y="138">3</text><text x="518.7" y="138">4</text><text x="604.3" y="138">5</text><text x="690" y="138">6</text>
     </g>
 
     <text x="166" y="48" text-anchor="end" font-size="9.5" fill="#454240">AES-128-GCM</text>
-    <rect x="176" y="38" width="514" height="15" rx="2" fill="#16636e"/>
-    <text x="684" y="49" font-size="8.5" fill="#fff" text-anchor="end">5.04</text>
+    <rect x="176" y="38" width="431.8" height="16" rx="2" fill="#16636e"/>
+    <text x="596" y="50" font-size="8.6" fill="#fff" text-anchor="end">5.04</text>
 
-    <text x="166" y="70" text-anchor="end" font-size="9.5" fill="#454240">AES-256-GCM</text>
-    <rect x="176" y="60" width="454" height="15" rx="2" fill="#3f8f99"/>
-    <text x="624" y="71" font-size="8.5" fill="#fff" text-anchor="end">4.45</text>
+    <text x="166" y="74" text-anchor="end" font-size="9.5" fill="#454240">AES-256-GCM</text>
+    <rect x="176" y="64" width="381.3" height="16" rx="2" fill="#3f8f99"/>
+    <text x="545" y="76" font-size="8.6" fill="#fff" text-anchor="end">4.45</text>
 
-    <text x="166" y="92" text-anchor="end" font-size="9.5" fill="#454240">ChaCha20-Poly1305</text>
-    <rect x="176" y="82" width="181" height="15" rx="2" fill="#8f78cd"/>
-    <text x="351" y="93" font-size="8.5" fill="#fff" text-anchor="end">1.77</text>
+    <text x="166" y="100" text-anchor="end" font-size="9.5" fill="#454240">ChaCha20-Poly1305</text>
+    <rect x="176" y="90" width="151.6" height="16" rx="2" fill="#8f78cd"/>
+    <text x="316" y="102" font-size="8.6" fill="#fff" text-anchor="end">1.77</text>
 
-    <text x="166" y="114" text-anchor="end" font-size="9.5" fill="#454240">SHA-256</text>
-    <rect x="176" y="104" width="119" height="15" rx="2" fill="#5b3fa8"/>
-    <text x="289" y="115" font-size="8.5" fill="#fff" text-anchor="end">1.17</text>
-
-    <text x="166" y="136" text-anchor="end" font-size="9.5" fill="#454240">SHA-512</text>
-    <rect x="176" y="126" width="57" height="15" rx="2" fill="#8f78cd"/>
-    <text x="227" y="137" font-size="8.5" fill="#fff" text-anchor="end">0.56</text>
-
-    <text x="166" y="158" text-anchor="end" font-size="9.5" fill="#454240">BLAKE2s-256</text>
-    <rect x="176" y="148" width="46" height="15" rx="2" fill="#a8431f"/>
-    <text x="216" y="159" font-size="8.5" fill="#fff" text-anchor="end">0.45</text>
-
-    <text x="166" y="180" text-anchor="end" font-size="9.5" fill="#454240">SHA3-256</text>
-    <rect x="176" y="170" width="36" height="15" rx="2" fill="#c98b6f"/>
-    <text x="206" y="181" font-size="8.5" fill="#fff" text-anchor="end">0.35</text>
-
-    <text x="166" y="202" text-anchor="end" font-size="9.5" fill="#454240">SHA-1（仅对照）</text>
-    <rect x="176" y="192" width="150" height="15" rx="2" fill="#c9c3bb"/>
-    <text x="320" y="203" font-size="8.5" fill="#3a3630" text-anchor="end">1.47</text>
-
-    <line x1="176" y1="216" x2="690" y2="216" stroke="#e4e0da"/>
-    <text x="14" y="270" font-size="9" fill="#7b7671">AES 的吞吐依赖 AES-NI：本机 CPU 支持，因此明显快于纯软件的 ChaCha20。</text>
-    <text x="14" y="286" font-size="9" fill="#7b7671">在无 AES-NI 的 ARM 设备上，ChaCha20 通常反超 AES-GCM 约 2–4 倍；这正是 TLS 按客户端能力协商套件的原因。</text>
-    <text x="14" y="304" font-size="9" fill="#9a948d">数据来源：openssl speed -seconds 3 -evp &lt;alg&gt;，取 16384 字节列，与本页其他实测同机同时段。</text>
+    <line x1="176" y1="120" x2="690" y2="120" stroke="#e4e0da"/>
+    <text x="14" y="164" font-size="9" fill="#7b7671">本机 CPU 带 AES-NI，AES-GCM 明显快于 ChaCha20；在无 AES 硬件加速的 ARM 设备上通常反过来，ChaCha20 快 2–4 倍。</text>
+    <text x="14" y="180" font-size="9" fill="#7b7671">这正是 TLS 1.3 同时保留两组套件、按客户端能力协商的原因——不要在生产环境只启用其中一种。</text>
+    <text x="14" y="198" font-size="9" fill="#9a948d">来源：附录 A 台账 aead-aes-128-gcm / aead-aes-256-gcm / aead-chacha20poly1305，2026-12-05 实测，OpenSSL 3.5.2。</text>
   </g>
 </svg>
-<figcaption>图 4　本机单线程吞吐。注意 SHA-1 与 SHA-256 速度接近——SHA-1 依然很快，但它已被实际碰撞（SHAttered，2017），速度不是安全性的替代品。</figcaption>
+<figcaption>图 3　AEAD 本机吞吐。AES-GCM 的速度来自 AES-NI 与 PCLMULQDQ 指令，纯软件查表实现反而是缓存侧信道的温床。</figcaption>
 </figure>
+
+## AEAD 的使用上限与 nonce 纪律
+
+AEAD 不是「加密一次就永远安全」。每个 (key, nonce) 组合只能使用一次，且同一密钥下的认证失败次数也有上限，否则伪造成功概率会累积。
+
+| 场景 | 规则 | 依据 |
+|:--|:--|:--|
+| 随机 96-bit nonce | 同一密钥最多约 2³² 条消息（生日界，碰撞概率约 2⁻³³） | NIST SP 800-38D |
+| 计数器 nonce | 计数器持久化，跨重启/多副本不能重置；崩溃恢复后跳过一段 | 工程实践 |
+| XChaCha20-Poly1305 | 192-bit nonce 可安全随机，但库支持不如 AES-GCM 广泛 | libsodium |
+| 单条 TLS 连接 | 满尺寸记录约 2²⁴·⁵ 条后必须 KeyUpdate | RFC 8446 §5.5 |
+| 非 96-bit nonce | GHASH 推导 J₀，处理更复杂，容易实现错 | SP 800-38D §7.1 |
+
+:::warn nonce 复用不是「泄露明文」四个字能概括的
+GCM 下同一密钥复用一次 nonce，攻击者拿到两条密文异或即可消掉密钥流，还能利用 GHASH 的线性关系恢复出认证子密钥 H，从而**伪造任意消息**（Forbidden Attack，2016）。这把一次偶然的计数器重置升级为「整个通道可被篡改」。
+:::
 
 ## 工程清单
 
 :::cards
 默认用 AEAD | AES-128-GCM 或 ChaCha20-Poly1305。不要自己拼「AES-CBC + HMAC」，也不要写自定义填充。
-nonce 用计数器 | 随机 96-bit nonce 有 2³² 次上限。协议内用序列号/计数器构造 nonce，跨进程用持久化计数器，避免重启归零。
-密钥分级 | 一个主密钥派生出加密、认证、nonce 前缀三把子密钥，用 HKDF 加不同 info 标签。不要一钥多用。
-口令用 Argon2id | m=19 MiB、t=2、p=1，每用户唯一盐。PBKDF2 只在合规要求时使用。
-哈希不等于 MAC | 需要防篡改就用 HMAC 或 AEAD，不要 `SHA256(key ‖ data)`（长度扩展）。
-校验大文件用流式 | SHA-256 吞吐 1.17 GB/s，单线程校验 1 TB 要约 15 分钟；用 BLAKE3 或分片并行。
+nonce 用计数器 | 随机 96-bit nonce 有 2³² 次上限。协议内用序列号/计数器构造 nonce，跨进程用持久化计数器，避免重启归零；重启后宁可换密钥。
+密钥分级 | 一个主密钥派生出加密、认证、nonce 前缀三把子密钥（第 04 卷 HKDF），不要一钥多用。
+AAD 要绑定上下文 | 把版本号、消息类型、发送方、租户 ID 放进 AAD，防止跨会话、跨上下文的密文重放。
+校验在解密前 | 只用库提供的 open/seal 接口，不要先解密再手动比较标签，更不要用 `==` 比较标签（时序泄漏，见第 15 卷）。
+配额与轮换 | 达到 nonce 上限或配额阈值就换密钥；密钥版本随密文一起存，解密按版本路由。
 :::
 
 ---
 
 <div class="lede">
-<div class="lh">下一页</div>
-<p>最后一页把前面所有算法放进一张对照表，给出本机实测的签名/验签性能，按场景开出处方，并梳理 2030/2035 的后量子迁移路线——包括现在已经可以上线的 X25519MLKEM768 混合密钥交换。</p>
+<div class="lh">下一卷 · 04 哈希、MAC 与密钥派生</div>
+<p>「没有密钥的哈希」挡不住主动攻击者。第 04 卷讲清哈希的三个性质、MD 与海绵两种结构、为什么必须存在 HMAC、HKDF 怎么从一把主密钥派生出一整套子密钥，以及 Argon2id 与 PBKDF2 的实测耗时差距。</p>
 </div>

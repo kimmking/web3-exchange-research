@@ -1,0 +1,74 @@
+id,metric,algorithm,operation,value,unit,note,date,env,method
+rsa-2048-sign,RSA-2048 签名,RSA-2048,签名,1411,ops/s,e=65537，PKCS#1 v1.5 + SHA-256,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed rsa
+rsa-2048-verify,RSA-2048 验签,RSA-2048,验签,45444,ops/s,e=65537,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed rsa
+rsa-3072-sign,RSA-3072 签名,RSA-3072,签名,470,ops/s,e=65537，PKCS#1 v1.5 + SHA-256,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed rsa
+rsa-3072-verify,RSA-3072 验签,RSA-3072,验签,22489,ops/s,e=65537,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed rsa
+rsa-4096-sign,RSA-4096 签名,RSA-4096,签名,187,ops/s,e=65537，PKCS#1 v1.5 + SHA-256,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed rsa
+rsa-4096-verify,RSA-4096 验签,RSA-4096,验签,10928,ops/s,e=65537,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed rsa
+ecdsa-p256-sign,ECDSA P-256 签名,ECDSA P-256,签名,31358,ops/s,SHA-256,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdsap256
+ecdsa-p256-verify,ECDSA P-256 验签,ECDSA P-256,验签,11785,ops/s,SHA-256,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdsap256
+ecdsa-p384-sign,ECDSA P-384 签名,ECDSA P-384,签名,3593,ops/s,SHA-384,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdsap384
+ecdsa-p384-verify,ECDSA P-384 验签,ECDSA P-384,验签,1710,ops/s,SHA-384,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdsap384
+ed25519-sign,Ed25519 签名,Ed25519,签名,18918,ops/s,纯 Ed25519,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ed25519
+ed25519-verify,Ed25519 验签,Ed25519,验签,7157,ops/s,纯 Ed25519,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ed25519
+ed448-sign,Ed448 签名,Ed448,签名,13012,ops/s,纯 Ed448,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ed448
+ed448-verify,Ed448 验签,Ed448,验签,4015,ops/s,纯 Ed448,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ed448
+aead-aes128gcm,AES-128-GCM AEAD 吞吐,AES-128-GCM,AEAD 吞吐,5.04,GB/s,16 KB 块，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+aead-aes256gcm,AES-256-GCM AEAD 吞吐,AES-256-GCM,AEAD 吞吐,4.45,GB/s,16 KB 块，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+aead-chacha20poly1305,ChaCha20-Poly1305 AEAD 吞吐,ChaCha20-Poly1305,AEAD 吞吐,1.77,GB/s,16 KB 块，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+hash-sha256,SHA-256 哈希吞吐,SHA-256,哈希吞吐,1.17,GB/s,单缓冲区，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+hash-sha512,SHA-512 哈希吞吐,SHA-512,哈希吞吐,0.56,GB/s,单缓冲区，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+hash-sha3256,SHA3-256 哈希吞吐,SHA3-256,哈希吞吐,0.35,GB/s,单缓冲区，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+hash-blake2s,BLAKE2s 哈希吞吐,BLAKE2s,哈希吞吐,0.45,GB/s,单缓冲区，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+hash-sha1,SHA-1 哈希吞吐,SHA-1,哈希吞吐,1.47,GB/s,单缓冲区，十进制 GB,2026-12-05,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed -evp
+ecdh-x25519,X25519 密钥协商,X25519,密钥协商,25421.3,ops/s,单次标量乘,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdhx25519
+ecdh-p256,P-256 ECDH 密钥协商,P-256 ECDH,密钥协商,16356.8,ops/s,单次标量乘,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdhp256
+ecdh-p384,P-384 ECDH 密钥协商,P-384 ECDH,密钥协商,2274.7,ops/s,单次标量乘,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdhp384
+ecdh-x448,X448 密钥协商,X448,密钥协商,4258.9,ops/s,单次标量乘,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl speed ecdhx448
+keygen-rsa2048,RSA-2048 密钥生成,RSA-2048,密钥生成,15.6,ops/s,64.263 ms/次,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,EVP_PKEY_generate 循环（_build/bench_keygen）
+keygen-rsa3072,RSA-3072 密钥生成,RSA-3072,密钥生成,4.5,ops/s,224.474 ms/次,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,EVP_PKEY_generate 循环（_build/bench_keygen）
+keygen-rsa4096,RSA-4096 密钥生成,RSA-4096,密钥生成,1.5,ops/s,665.981 ms/次,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,EVP_PKEY_generate 循环（_build/bench_keygen）
+keygen-p256,P-256 密钥生成,P-256,密钥生成,24232.7,ops/s,0.041 ms/次,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,EVP_PKEY_generate 循环（_build/bench_keygen）
+keygen-p384,P-384 密钥生成,P-384,密钥生成,3570.5,ops/s,0.28 ms/次,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,EVP_PKEY_generate 循环（_build/bench_keygen）
+keygen-ed25519,Ed25519 密钥生成,Ed25519,密钥生成,15834.6,ops/s,0.063 ms/次,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,EVP_PKEY_generate 循环（_build/bench_keygen）
+keygen-x25519,X25519 密钥生成,X25519,密钥生成,17010.9,ops/s,0.059 ms/次,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,EVP_PKEY_generate 循环（_build/bench_keygen）
+hmac-sha256,HMAC-SHA256 MAC 吞吐,HMAC-SHA256,MAC 吞吐,1.1,GB/s,1 MB 单缓冲区，Python hmac,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,python hashlib/hmac
+hkdf-sha256,HKDF-SHA256 派生（32 B）,HKDF-SHA256,派生（32 B）,122207,ops/s,Extract+Expand，Python 实现,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,python hmac 实现
+kdf-pbkdf2-600000,PBKDF2-HMAC-SHA256 600000 轮 口令派生,PBKDF2-HMAC-SHA256 600000 轮,口令派生,151.1,ms,单次耗时（中位数），n=3,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,hashlib.pbkdf2_hmac
+kdf-pbkdf2-210000,PBKDF2-HMAC-SHA256 210000 轮 口令派生,PBKDF2-HMAC-SHA256 210000 轮,口令派生,53.2,ms,单次耗时（中位数），n=3,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,hashlib.pbkdf2_hmac
+kdf-scrypt-32768,scrypt N=32768 r=8 p=1 口令派生,scrypt N=32768 r=8 p=1,口令派生,90.8,ms,单次耗时（中位数），n=3,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,hashlib.scrypt
+kdf-scrypt-131072,scrypt N=131072 r=8 p=1 口令派生,scrypt N=131072 r=8 p=1,口令派生,485.4,ms,单次耗时（中位数），n=3,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,hashlib.scrypt
+kdf-argon2id-19456-2,Argon2id m=19456 KiB t=2 p=1 口令派生,Argon2id m=19456 KiB t=2 p=1,口令派生,43.0,ms,单次耗时（中位数），n=3,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,argon2-cffi low_level
+kdf-argon2id-47104-1,Argon2id m=47104 KiB t=1 p=1 口令派生,Argon2id m=47104 KiB t=1 p=1,口令派生,54.9,ms,单次耗时（中位数），n=3,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,argon2-cffi low_level
+kdf-argon2id-65536-3,Argon2id m=65536 KiB t=3 p=1 口令派生,Argon2id m=65536 KiB t=3 p=1,口令派生,190.9,ms,单次耗时（中位数），n=3,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,argon2-cffi low_level
+pqc-ml-kem-512-keygen,ML-KEM-512 密钥生成,ML-KEM-512,密钥生成,21834.1,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-512-encap,ML-KEM-512 封装（Encaps）,ML-KEM-512,封装（Encaps）,29714.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-512-decap,ML-KEM-512 解封装（Decaps）,ML-KEM-512,解封装（Decaps）,17709.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-768-keygen,ML-KEM-768 密钥生成,ML-KEM-768,密钥生成,13850.4,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-768-encap,ML-KEM-768 封装（Encaps）,ML-KEM-768,封装（Encaps）,19698.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-768-decap,ML-KEM-768 解封装（Decaps）,ML-KEM-768,解封装（Decaps）,12291.9,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-1024-keygen,ML-KEM-1024 密钥生成,ML-KEM-1024,密钥生成,9615.4,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-1024-encap,ML-KEM-1024 封装（Encaps）,ML-KEM-1024,封装（Encaps）,13085.8,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-kem-1024-decap,ML-KEM-1024 解封装（Decaps）,ML-KEM-1024,解封装（Decaps）,9116.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-44-keygen,ML-DSA-44 密钥生成,ML-DSA-44,密钥生成,5967.3,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-44-sign,ML-DSA-44 签名,ML-DSA-44,签名,1186.6,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-44-verify,ML-DSA-44 验签,ML-DSA-44,验签,5247.1,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-65-keygen,ML-DSA-65 密钥生成,ML-DSA-65,密钥生成,4004.2,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-65-sign,ML-DSA-65 签名,ML-DSA-65,签名,723.2,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-65-verify,ML-DSA-65 验签,ML-DSA-65,验签,3620.2,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-87-keygen,ML-DSA-87 密钥生成,ML-DSA-87,密钥生成,2621.8,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-87-sign,ML-DSA-87 签名,ML-DSA-87,签名,631.5,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-ml-dsa-87-verify,ML-DSA-87 验签,ML-DSA-87,验签,2471.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-128s-keygen,SLH-DSA-SHA2-128s 密钥生成,SLH-DSA-SHA2-128s,密钥生成,15.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-128s-sign,SLH-DSA-SHA2-128s 签名,SLH-DSA-SHA2-128s,签名,1.9,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-128s-verify,SLH-DSA-SHA2-128s 验签,SLH-DSA-SHA2-128s,验签,2133.7,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-128f-keygen,SLH-DSA-SHA2-128f 密钥生成,SLH-DSA-SHA2-128f,密钥生成,994.4,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-128f-sign,SLH-DSA-SHA2-128f 签名,SLH-DSA-SHA2-128f,签名,41.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-128f-verify,SLH-DSA-SHA2-128f 验签,SLH-DSA-SHA2-128f,验签,637.8,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-256s-keygen,SLH-DSA-SHA2-256s 密钥生成,SLH-DSA-SHA2-256s,密钥生成,16.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-256s-sign,SLH-DSA-SHA2-256s 签名,SLH-DSA-SHA2-256s,签名,1.0,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+pqc-slh-dsa-sha2-256s-verify,SLH-DSA-SHA2-256s 验签,SLH-DSA-SHA2-256s,验签,820.3,ops/s,C EVP 微基准，含上下文初始化,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,_build/bench_pqc.c
+cert-rsa-2048,RSA-2048 自签证书 DER 字节,RSA-2048,证书/公钥大小,787,B,CN=example.test，自签；公钥 DER 294 B,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl req -x509 / x509 -outform der
+cert-p-256,P-256 自签证书 DER 字节,P-256,证书/公钥大小,391,B,CN=example.test，自签；公钥 DER 91 B,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl req -x509 / x509 -outform der
+cert-ed25519,Ed25519 自签证书 DER 字节,Ed25519,证书/公钥大小,326,B,CN=example.test，自签；公钥 DER 44 B,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl req -x509 / x509 -outform der
+cert-ml-dsa-44,ML-DSA-44 自签证书 DER 字节,ML-DSA-44,证书/公钥大小,3987,B,CN=example.test，自签；公钥 DER 1334 B,2026-12-18,OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6 · 单线程,openssl req -x509 / x509 -outform der

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>口令、MFA 与 Passkey · 应用密码学工程笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="08-kms.html">← 上一卷</a><a class="navlink" href="10-blockchain.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">09 / 20 · 三 · 协议与密钥管理</span>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">09 · Passwords, MFA &amp; passkeys</div>
+  <h1>口令、MFA 与 Passkey</h1>
+  <p class="deck">人能记住的秘密熵只有 20–40 bit，却是绝大多数系统唯一、或最后一道防线。口令存储靠慢哈希把离线爆破成本抬高；MFA 靠第二个独立因子挡住撞库与钓鱼；Passkey（WebAuthn）把第二个因子绑定到 origin，从协议层消灭钓鱼——但前提是注册、断言与恢复流程都实现对了。</p>
+  <div class="meta"><span><b>卷次</b> 09 / 20　三 · 协议与密钥管理</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">口令存储：四步演进，缺一不可</a>
+<a href="#s1-1" class="sub">拖库之后：KDF 强度决定生死</a>
+<a href="#s2">登录协议：不要自创，尽量让口令不出网</a>
+<a href="#s3">MFA：TOTP 是合格基线，短信只是「多一步」</a>
+<a href="#s4">Passkey / WebAuthn：唯一抗钓鱼的因子</a>
+<a href="#s5">工程清单</a>
+<a href="#s6">结论</a><a class="back" href="index.html">← 返回系列地图</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本卷速览</div>
+<p>口令存储的演进只有四步：明文（错）→ 裸哈希（错）→ 加盐快哈希（仍不够）→ <strong>加盐 + 内存硬慢哈希</strong>（Argon2id ≥19 MiB, t=2）。实测一次 Argon2id 43 ms、PBKDF2 600k 轮 151 ms，而单次 SHA-256 是微秒级——慢哈希的全部意义是把「每秒能猜多少次」从十亿级压到十几次。</p>
+<p>MFA 里短信 OTP 只能算弱因子（SIM swap / SS7），TOTP 是合格基线但仍有钓鱼与重放窗口问题；<strong>Passkey/WebAuthn 是唯一在设计上抗钓鱼的因子</strong>：认证器把私钥绑定到 RP ID（域名），只对真实 origin 的挑战签名，钓鱼站拿不到可用签名。代价是恢复流程必须重新设计。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">Argon2id 推荐参数</div><div class="sv">19 MiB / t=2</div><div class="sn">本机 43.0 ms/次；OWASP 2024 最低建议</div></div>
+<div class="stat"><div class="sl">PBKDF2 合规替代</div><div class="sv">600,000 轮</div><div class="sn">本机 151.1 ms/次；GPU 友好，仅兼容用</div></div>
+<div class="stat"><div class="sl">TOTP 时间步</div><div class="sv">30 秒 / 6 位</div><div class="sn">RFC 6238；HMAC-SHA1，160-bit 种子</div></div>
+<div class="stat"><div class="sl">Passkey 挑战</div><div class="sv">≥16 字节随机</div><div class="sn">WebAuthn 要求 challenge 至少 128 bit 熵</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>口令存储：四步演进，缺一不可</h2>
+<figure>
+<svg viewBox="0 0 700 236" role="img" aria-label="口令存储的四个阶段与防护"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.2">
+    <rect x="14" y="24" width="160" height="114" rx="7" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="94" y="44" text-anchor="middle" font-weight="650" fill="#a8431f">① 明文存储</text>
+    <text x="94" y="62" text-anchor="middle" fill="#7d5340">数据库泄漏 = 全部账号</text>
+    <text x="94" y="78" text-anchor="middle" fill="#7d5340">直接失守</text>
+    <text x="94" y="102" text-anchor="middle" font-size="8.4" fill="#9a5f4a">拖库后零成本</text>
+    <text x="94" y="124" text-anchor="middle" font-size="8.2" fill="#a8431f">禁止</text>
+
+    <rect x="184" y="24" width="160" height="114" rx="7" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="264" y="44" text-anchor="middle" font-weight="650" fill="#a8431f">② 裸哈希</text>
+    <text x="264" y="62" text-anchor="middle" fill="#7d5340">SHA-256(pwd)</text>
+    <text x="264" y="78" text-anchor="middle" fill="#7d5340">彩虹表 / 字典直接命中</text>
+    <text x="264" y="102" text-anchor="middle" font-size="8.4" fill="#9a5f4a">相同口令 → 相同哈希</text>
+    <text x="264" y="124" text-anchor="middle" font-size="8.2" fill="#a8431f">同样禁止</text>
+
+    <rect x="354" y="24" width="160" height="114" rx="7" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="434" y="44" text-anchor="middle" font-weight="650" fill="#454240">③ 加盐 + 快哈希</text>
+    <text x="434" y="62" text-anchor="middle" fill="#454240">SHA-256(salt ‖ pwd)</text>
+    <text x="434" y="78" text-anchor="middle" fill="#454240">彩虹表失效，但 GPU 仍快</text>
+    <text x="434" y="102" text-anchor="middle" font-size="8.4" fill="#7b7671">盐只防预计算，不防暴力</text>
+    <text x="434" y="124" text-anchor="middle" font-size="8.2" fill="#7b7671">仍不够</text>
+
+    <rect x="524" y="24" width="162" height="114" rx="7" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="605" y="44" text-anchor="middle" font-weight="650" fill="#1f6b4f">④ 加盐慢哈希（内存硬）</text>
+    <text x="605" y="62" text-anchor="middle" fill="#1f6b4f">Argon2id(m=19MiB,t=2)</text>
+    <text x="605" y="78" text-anchor="middle" fill="#4d6058">每次猜测强制 43 ms 与 19 MiB</text>
+    <text x="605" y="102" text-anchor="middle" font-size="8.4" fill="#7b7671">GPU/ASIC 并行度被内存带宽锁死</text>
+    <text x="605" y="124" text-anchor="middle" font-size="8.2" fill="#1f6b4f">推荐</text>
+
+    <path d="M174 80 L182 80 M344 80 L352 80 M514 80 L522 80" stroke="#8f8899" marker-end="url(#ar-1)"/>
+
+    <text x="14" y="166" font-size="9" fill="#7b7671">本机实测（附录 A）：Argon2id m=19 MiB, t=2, p=1 = 43.0 ms；Argon2id m=64 MiB, t=3 = 190.9 ms；PBKDF2-HMAC-SHA256 600k 轮 = 151.1 ms。</text>
+    <text x="14" y="184" font-size="9" fill="#7b7671">口令入库格式建议：`$argon2id$v=19$m=19456,t=2,p=1$&lt;salt-b64&gt;$&lt;hash-b64&gt;`，参数随记录存储，便于后续升级。</text>
+    <text x="14" y="202" font-size="9" fill="#7b7671">选型：Argon2id 优先；只能合规用 PBKDF2 时 600k 轮起；scrypt 次选；bcrypt cost≥12 只用于遗留系统（72 字节截断）。</text>
+    <text x="14" y="222" font-size="8.8" fill="#9a948d">配合控制：每用户独立随机盐（≥16 B）· pepper 放 KMS/HSM · 已泄露口令黑名单（HIBP k-anonymity）· 登录限速与异常检测。</text>
+  </g>
+</svg>
+<figcaption>图 1　口令存储的四个阶段。前三步每一步都必要但不充分：盐让彩虹表失效，却挡不住「每个口令都暴力试一遍」；慢哈希 + 内存硬才让离线爆破从秒级变成年级。</figcaption>
+</figure>
+<p>实现细节：</p>
+<ul><li><strong>盐</strong>：每用户 ≥16 字节 CSPRNG 随机，与哈希一起存（盐不需要保密）；<strong>pepper</strong> 是全局额外秘密，放 KMS/HSM，数据库单独泄露后仍无法离线爆破——但 pepper 丢失 = 全部用户无法登录，必须有 escrow 流程。</li><li><strong>比较</strong>：用 <code>argon2-cffi</code> 的 <code>verify()</code> 或 <code>hmac.compare_digest</code>，禁止 <code>==</code>（时序泄漏，第 15 卷）。</li><li><strong>升级参数</strong>：登录成功时若记录里的参数低于当前基线，用明文口令重新计算并更新哈希——这是唯一无痛的参数升级时机。</li><li><strong>限速与反枚举</strong>：同一账号/同一 IP 滑动窗口限速；登录失败文案不区分「用户不存在」与「口令错误」；重置口令接口同样限速（防账号枚举）。</li><li><strong>黑名单</strong>：注册/改密时查泄露口令库（HIBP k-anonymity API 或离线字典），拒绝前 10 万常见口令。</li></ul>
+<h3 id="s1-1">拖库之后：KDF 强度决定生死</h3>
+<p>LastPass 2022 年事件是典型教材：攻击者先入侵开发环境，再取得云存储密钥，<strong>拖走了加密的口令库</strong>。LastPass 声称用户数据仍加密，但保护强度完全取决于主口令和它用的 KDF——旧账户的 PBKDF2 迭代数只有数万级，远低于今天 60 万轮（本机 151.1 ms）的基线，更没有内存硬；弱主口令在 GPU 面前可被离线爆破。结论不是「别用云口令库」，而是：</p>
+<ol><li>托管方能在被拖库时保护你的，只剩 KDF 参数和主口令熵——它们必须按「假设密文已经泄露」来设计；</li><li>服务端加密的密钥材料与密文不能由同一权限域持有（第 08 卷 KEK/DEK 隔离）。</li></ol>
+</section>
+<section id="s2"><h2><span class="num">02</span>登录协议：不要自创，尽量让口令不出网</h2>
+<ul><li><strong>别造轮子</strong>：不要设计「客户端 hash 后发服务器」的登录——服务端拿到哈希就等于口令；也不要自写「随机数挑战 + HMAC」协议，容易缺域分离、重放窗口或绑定。</li><li><strong>PAKE（口令认证密钥交换）</strong>：SRP（RFC 5054）、OPAQUE 这类协议让双方在不暴露口令、也不暴露「口令哈希等价物」的前提下完成认证，服务器被拖库后无法直接拿存储值冒充用户。有库就用库，没有库优先上 Passkey。</li><li><strong>防枚举与撞库</strong>：统一错误信息、统一响应时间（对不存在用户也做一次 dummy 慢哈希）、IP/设备维度限速；撞库（credential stuffing）只能靠「泄露口令库比对 + 风险评分 + MFA」防护。</li><li><strong>账号恢复</strong>：恢复通道的强度不能低于登录本身，否则它是一个绕过口。邮箱重置链接必须是 128 bit 以上 CSPRNG 令牌、一次性、短有效期（≤15 分钟）、使用后即失效，并绑定 IP/UA 变更告警。</li></ul>
+</section>
+<section id="s3"><h2><span class="num">03</span>MFA：TOTP 是合格基线，短信只是「多一步」</h2>
+<figure>
+<svg viewBox="0 0 700 226" role="img" aria-label="TOTP 时间窗与校验"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.2">
+    <text x="14" y="18" font-size="9.5" fill="#9a948d">TOTP（RFC 6238）：T = floor(unix_time / 30)，code = HOTP(K, T) mod 10⁶</text>
+
+    <!-- 时间轴 -->
+    <line x1="40" y1="96" x2="660" y2="96" stroke="#d5cfc7"/>
+    <!-- 5 个时间格 -->
+    <g>
+      <rect x="100" y="60" width="100" height="34" rx="4" fill="#faf8f5" stroke="#e4e0da"/>
+      <text x="150" y="80" text-anchor="middle" fill="#7b7671">T−2</text>
+      <rect x="200" y="60" width="100" height="34" rx="4" fill="#e9f3ee" stroke="#cbe3d7"/>
+      <text x="250" y="80" text-anchor="middle" fill="#1f6b4f" font-weight="600">T−1（接受）</text>
+      <rect x="300" y="54" width="100" height="46" rx="4" fill="#5b3fa8"/>
+      <text x="350" y="75" text-anchor="middle" fill="#fff" font-weight="650">T（当前）</text>
+      <text x="350" y="90" text-anchor="middle" fill="#d8cdf0" font-size="7.8">30 秒窗口</text>
+      <rect x="400" y="60" width="100" height="34" rx="4" fill="#e9f3ee" stroke="#cbe3d7"/>
+      <text x="450" y="80" text-anchor="middle" fill="#1f6b4f" font-weight="600">T+1（接受）</text>
+      <rect x="500" y="60" width="100" height="34" rx="4" fill="#faf8f5" stroke="#e4e0da"/>
+      <text x="550" y="80" text-anchor="middle" fill="#7b7671">T+2</text>
+    </g>
+    <g font-size="8.4" fill="#9a948d" text-anchor="middle">
+      <text x="150" y="116">+30s</text><text x="250" y="116">+30s</text><text x="350" y="122">now</text><text x="450" y="116">+30s</text><text x="550" y="116">+30s</text>
+    </g>
+    <text x="40" y="150" font-size="8.8" fill="#7b7671">校验：服务端用共享种子对 T−1、T、T+1 三个窗口各算一次，任一匹配即通过（容忍 ±1 个时间步的时钟漂移）。</text>
+    <text x="40" y="168" font-size="8.8" fill="#a8431f">防重放：记录「该用户上次成功使用的时间步」，同一步码只能用一次，否则 30 秒内可被截获重用。</text>
+    <text x="40" y="186" font-size="8.8" fill="#7b7671">种子：每用户 160 bit 随机，加密存库（或放 HSM）；二维码/密钥与口令分离存储与备份；恢复码 8–10 个一次性高熵串。</text>
+    <text x="40" y="206" font-size="8.6" fill="#9a948d">注意：校验窗口放宽到 ±2 步以上会显著增加在线猜测面（6 位码每次窗口约 1/10⁶，需配合限速）。</text>
+  </g>
+</svg>
+<figcaption>图 2　TOTP 校验窗口与防重放。TOTP 挡得住「只知道口令」的攻击，挡不住实时钓鱼（用户把码填进钓鱼站，攻击者 25 秒内转填）与中间人；它只是一个合格的时间步因子，不是抗钓鱼因子。</figcaption>
+</figure>
+<div class="tw"><table>
+<thead><tr>
+<th>因子</th>
+<th>抗 SIM swap</th>
+<th>抗实时钓鱼</th>
+<th>抗重放</th>
+<th>体验 / 成本</th>
+<th>结论</th>
+</tr></thead><tbody>
+<tr>
+<td>短信 OTP</td>
+<td>差（SIM swap、SS7）</td>
+<td>差（可转发）</td>
+<td>差（时间窗）</td>
+<td>体验好、成本低</td>
+<td>只作辅助，绝不当唯一 MFA</td>
+</tr>
+<tr>
+<td>TOTP App</td>
+<td>好</td>
+<td>差（可实时转填）</td>
+<td>中（时间步去重）</td>
+<td>无需网络、易踩「二维码只有一次」坑</td>
+<td>合格基线</td>
+</tr>
+<tr>
+<td>推送确认</td>
+<td>好</td>
+<td>中（MFA 疲劳轰炸）</td>
+<td>好（带数字匹配）</td>
+<td>依赖厂商 App</td>
+<td>需防疲劳：数字匹配 + 限速</td>
+</tr>
+<tr>
+<td>Passkey / WebAuthn</td>
+<td>好</td>
+<td><strong>好（origin 绑定）</strong></td>
+<td>好（challenge 一次性 + 签名计数）</td>
+<td>体验最好（生物识别）</td>
+<td>首选，全站推广</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2><span class="num">04</span>Passkey / WebAuthn：唯一抗钓鱼的因子</h2>
+<p>WebAuthn（W3C）定义浏览器与认证器（平台钥匙串、硬件安全密钥、手机）之间的 API；FIDO2 的 CTAP2 定义认证器与客户端之间的协议。核心思想：<strong>私钥只生成在认证器里、永不离开；签名内容包含真实 origin 与一次性 challenge</strong>。钓鱼站是另一个 origin，认证器不会签。</p>
+<figure>
+<svg viewBox="0 0 700 304" role="img" aria-label="WebAuthn 注册与断言时序"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <!-- 三条列 -->
+    <text x="84" y="20" text-anchor="middle" font-weight="650" fill="#5b3fa8">租户 / RP 服务</text>
+    <text x="330" y="20" text-anchor="middle" font-weight="650" fill="#16636e">浏览器（client）</text>
+    <text x="590" y="20" text-anchor="middle" font-weight="650" fill="#1f6b4f">认证器（私钥不出）</text>
+    <line x1="84" y1="30" x2="84" y2="286" stroke="#c9c3bb" stroke-dasharray="3 3"/>
+    <line x1="330" y1="30" x2="330" y2="286" stroke="#c9c3bb" stroke-dasharray="3 3"/>
+    <line x1="590" y1="30" x2="590" y2="286" stroke="#c9c3bb" stroke-dasharray="3 3"/>
+
+    <!-- 注册 -->
+    <rect x="10" y="36" width="682" height="18" rx="3" fill="#f1edf9"/>
+    <text x="18" y="49" font-size="8.8" fill="#5b3fa8" font-weight="650">注册（navigator.credentials.create）</text>
+    <path d="M84 70 L322 70" stroke="#5b3fa8" marker-end="url(#ar-3)"/>
+    <text x="200" y="64" text-anchor="middle" font-size="8.2" fill="#5b3fa8">challenge(≥16 B) · rpId · userId · pubKeyCredParams · excludeCredentials</text>
+    <path d="M330 88 L582 88" stroke="#16636e" marker-end="url(#ar-3)"/>
+    <text x="456" y="81" text-anchor="middle" font-size="8.2" fill="#16636e">clientDataHash(origin + challenge) → authenticatorMakeCredential</text>
+    <path d="M590 106 L338 106" stroke="#1f6b4f" marker-end="url(#ar-3)"/>
+    <text x="468" y="99" text-anchor="middle" font-size="8.2" fill="#1f6b4f">attestationObject（authData + 公钥 + 签名）· credentialId</text>
+    <path d="M330 124 L92 124" stroke="#16636e" marker-end="url(#ar-3)"/>
+    <text x="208" y="117" text-anchor="middle" font-size="8" fill="#16636e">客户端把原始 challenge 透传回服务端</text>
+    <text x="200" y="137" text-anchor="middle" font-size="8" fill="#7b7671">服务端校验：challenge 匹配 → origin == RP ID → 验签名 → 存 credentialId + 公钥</text>
+
+    <!-- 断言 -->
+    <rect x="10" y="148" width="682" height="18" rx="3" fill="#e8f2f3"/>
+    <text x="18" y="161" font-size="8.8" fill="#16636e" font-weight="650">登录（navigator.credentials.get）</text>
+    <path d="M84 182 L322 182" stroke="#5b3fa8" marker-end="url(#ar-3)"/>
+    <text x="200" y="176" text-anchor="middle" font-size="8.2" fill="#5b3fa8">新的 challenge（一次性）· rpId · allowCredentials</text>
+    <path d="M330 200 L582 200" stroke="#16636e" marker-end="url(#ar-3)"/>
+    <text x="456" y="193" text-anchor="middle" font-size="8.2" fill="#16636e">clientDataHash（含 origin）→ authenticatorGetAssertion</text>
+    <path d="M590 218 L338 218" stroke="#1f6b4f" marker-end="url(#ar-3)"/>
+    <text x="468" y="211" text-anchor="middle" font-size="8.2" fill="#1f6b4f">signature（私钥签 authenticatorData ‖ clientDataHash）· credentialId</text>
+    <path d="M330 236 L92 236" stroke="#16636e" marker-end="url(#ar-3)"/>
+    <text x="208" y="229" text-anchor="middle" font-size="8" fill="#16636e">服务端验签：用已存公钥 + 同样的签名内容</text>
+    <text x="200" y="250" text-anchor="middle" font-size="8" fill="#7b7671">检查 challenge 未被用过 · RP ID hash · flags（UV 是否验证用户）· 签名计数器</text>
+
+    <text x="14" y="272" font-size="8.8" fill="#7b7671">抗钓鱼的来源：clientDataJSON 里的 origin 被认证器/浏览器强制写入真实来源，钓鱼站是不同 origin，认证器不为它签名；攻击者也无法把签名挪到自己的域。</text>
+    <text x="14" y="290" font-size="8.8" fill="#9a948d">部署：Passkey 可同步（iCloud/Google/密码管理器，多设备）或设备绑定（硬件密钥）；企业可要求 attestation 但注意隐私与生态兼容。</text>
+  </g>
+</svg>
+<figcaption>图 3　WebAuthn 注册与断言。注意服务端只做三件事：发一次性 challenge、校验 origin/RP ID、用存下的公钥验签。任何「把 userID 或口令当 challenge」的实现都会让签名失去防重放意义。</figcaption>
+</figure>
+<p>实现要点与常见坑：</p>
+<ul><li><strong>challenge</strong>：服务端生成、一次性、≥16 字节随机、与 session 绑定，验证后立即作废；不要在前端生成。</li><li><strong>RP ID / origin</strong>：严格等于注册时的域名（含端口规则），<code>localhost</code> 与 IP 不可混用；子域需要显式配置 <code>rpId</code> 为注册域。</li><li><strong>userVerification</strong>：生物识别/PIN 验证用户（UV）；企业高安全可要求 <code>preferred</code> 或 <code>required</code>，但要准备认证器不支持时的降级。</li><li><strong>计数器</strong>：认证器返回的 signCount 若不增加，可能意味着凭证被克隆（同步型 Passkey 的计数器可能恒为 0，需按策略接受并记录）。</li><li><strong>恢复</strong>：Passkey 丢失（设备损坏/换机）必须有恢复路径：多设备注册多个 passkey、备用硬件密钥、恢复码；恢复通道不得绕过 MFA。</li><li><strong>不要自己实现 FIDO</strong>：用成熟服务端库（webauthn-rs、py_webauthn、@simplewebauthn/server、fido2-lib）并固定版本。</li></ul>
+</section>
+<section id="s5"><h2><span class="num">05</span>工程清单</h2>
+<div class="cards">
+<div class="card"><h4>存入口令用慢哈希</h4><p>Argon2id（≥19 MiB, t=2, p=1）每用户随机盐；PBKDF2 仅合规且 600k 轮起；pepper 进 KMS/HSM。</p></div>
+<div class="card"><h4>登录流程别自创</h4><p>用成型的 OIDC/Passkey/PAKE 库；登录错误统一文案与耗时防枚举；全接口限速。</p></div>
+<div class="card"><h4>恢复不走旁路</h4><p>重置令牌 128 bit+、一次性、≤15 分钟；恢复流程至少等价于登录强度；改密后踢掉所有会话。</p></div>
+<div class="card"><h4>MFA 分层</h4><p>TOTP + 去重时间步；短信只作辅助；推送确认防疲劳（数字匹配）；高价值操作强制 UV。</p></div>
+<div class="card"><h4>全站 Passkey</h4><p>注册/断言用标准库；challenge 一次性、服务端生成；rpId/origin 严格校验；准备多凭证与恢复码。</p></div>
+<div class="card"><h4>种子与会话密钥存储</h4><p>TOTP 种子加密入库；会话令牌 128 bit+ CSPRNG，库里存哈希，Cookie 加 Secure/HttpOnly/SameSite。</p></div>
+<div class="card"><h4>WeAuthn 日志</h4><p>记录 credentialId、signCount、UV、attestation 决策，便于审计与异常（新设备首登告警）。</p></div>
+</div>
+</section>
+<section id="s6"><h2><span class="num">06</span>结论</h2>
+<ol><li>口令存储安全 = 慢哈希 + 内存硬 + 每用户盐 + 参数可升级；本机 Argon2id 19 MiB, t=2 为 43.0 ms，PBKDF2 600k 151.1 ms。</li><li>MFA 的选择排序是 Passkey/WebAuthn &gt; TOTP &gt; 推送 &gt; 短信；TOTP 仅解决「知道口令」的攻击，不抗实时钓鱼，且同一时间步必须去重防重放。</li><li>Passkey 的抗钓鱼来自 origin 绑定 + 一次性 challenge + 认证器内私钥；实现错误（前端生成 challenge、不校 origin、不防重放）会让它退化成一个普通签名。</li></ol>
+<p><strong>边界</strong>：KDF 耗时来自附录 A 台账（2026-12-18，本机单线程）；TOTP/WebAuthn 参数来自 RFC 6238 与 W3C WebAuthn Level 2/3、CTAP2 公开规范；LastPass 2022 事件细节以其官方公告为准；Passkey 平台同步行为随厂商实现变化，部署前在目标矩阵实测。</p>
+</section>
+<div class="lede">
+<div class="lh">下一卷 · 10 区块链密码学：地址、钱包与交易签名</div>
+<p>把同一套原语放进价值转移场景：私钥怎样变成地址、助记词怎样派生出无数密钥、一笔交易签的到底是什么字节、以及用户资产丢失的每一条密码学路径。</p>
+</div>
+<footer class="pager"><a href="08-kms.html"><b>上一卷</b>08 · KMS / 信封加密</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="10-blockchain.html"><b>下一卷</b>10 · 区块链钱包</a></footer>
+<p class="foot">「应用密码学工程笔记」第 09 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>

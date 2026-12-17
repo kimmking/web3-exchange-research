@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>供应链签名：代码、制品与 SBOM · 应用密码学工程笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="12-jose.html">← 上一卷</a><a class="navlink" href="14-incidents.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">13 / 20 · 四 · 应用战场</span>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">13 · Supply-chain signing</div>
+  <h1>供应链签名：代码、制品与 SBOM</h1>
+  <p class="deck">一次入侵能扩散成全网事故，靠的是「信任链」：CI 拉取的依赖、构建出的二进制、推送的镜像、部署时的 Helm Chart、运行时加载的更新包。供应链安全的密码学目标只有一个——让每一个制品都能回答「这是谁在什么条件下构建的、内容有没有被换过」，并且验证发生在<strong>部署之前</strong>。</p>
+  <div class="meta"><span><b>卷次</b> 13 / 20　四 · 应用战场</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">从 commit 到运行：签名链与验证点</a>
+<a href="#s2">Sigstore：无密钥签名与透明日志</a>
+<a href="#s3">TUF：专门防「更新包被换掉」</a>
+<a href="#s4">SBOM：清点，然后签名</a>
+<a href="#s5">真实案例</a>
+<a href="#s6">工程清单</a>
+<a href="#s7">结论</a><a class="back" href="index.html">← 返回系列地图</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本卷速览</div>
+<p>三个层次：<strong>来源签名</strong>（commit 与制品由谁签：cosign/Sigstore、GPG、仓库签名）、<strong>构建证明</strong>（SLSA Provenance 记录 builder、源码 commit、构建参数）、<strong>更新框架</strong>（TUF 用多角色密钥与阈值防冻结/回滚/替换攻击）。SBOM 是制品清单而非安全证明，但必须与制品一起签名、一起校验。</p>
+<p>关键边界：<strong>签名证明「谁签的」，不证明「代码没后门」</strong>。SolarWinds 2020 是合法构建系统被入侵后签出带后门更新；xz-utils 2024 是维护者本人签名发布了有问题的 tarball。防线只能是：短寿命身份 + 透明日志 + 可复现构建 + 最小权限。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">Sigstore 签名身份</div><div class="sv">OIDC 短期证书</div><div class="sn">绑定工作负载身份，默认分钟级有效期</div></div>
+<div class="stat"><div class="sl">透明日志</div><div class="sv">Rekor（Merkle 树）</div><div class="sn">签名入公开可验证日志，发现抵赖/伪造</div></div>
+<div class="stat"><div class="sl">TUF 角色</div><div class="sv">root/targets/snapshot/timestamp</div><div class="sn">各角色独立密钥与阈值，防回滚与冻结</div></div>
+<div class="stat"><div class="sl">SLSA</div><div class="sv">L1–L4</div><div class="sn">从构建脚本化到可复现、双人审批构建平台</div></div>
+<div class="stat"><div class="sl">SBOM 标准</div><div class="sv">SPDX 2.3 / CycloneDX 1.5</div><div class="sn">组件清单，需与制品一起签名</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>从 commit 到运行：签名链与验证点</h2>
+<figure>
+<svg viewBox="0 0 700 258" role="img" aria-label="供应链签名链与验证点"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <!-- 阶段 -->
+    <g>
+      <rect x="10" y="34" width="112" height="58" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+      <text x="66" y="52" text-anchor="middle" fill="#454240" font-weight="650">源码 commit</text>
+      <text x="66" y="67" text-anchor="middle" fill="#7b7671" font-size="8">签名 commit / tag</text>
+      <text x="66" y="80" text-anchor="middle" fill="#7b7671" font-size="8">GPG / SSH / Sigstore gitsign</text>
+
+      <rect x="132" y="34" width="112" height="58" rx="6" fill="#e8f2f3" stroke="#c8e0e2"/>
+      <text x="188" y="52" text-anchor="middle" fill="#16636e" font-weight="650">构建</text>
+      <text x="188" y="67" text-anchor="middle" fill="#55757a" font-size="8">SLSA provenance</text>
+      <text x="188" y="80" text-anchor="middle" fill="#55757a" font-size="8">in-toto 证明签名</text>
+
+      <rect x="254" y="34" width="112" height="58" rx="6" fill="#f1edf9" stroke="#d9cff0"/>
+      <text x="310" y="52" text-anchor="middle" fill="#5b3fa8" font-weight="650">制品 / 镜像</text>
+      <text x="310" y="67" text-anchor="middle" fill="#6e6480" font-size="8">cosign / notation</text>
+      <text x="310" y="80" text-anchor="middle" fill="#6e6480" font-size="8">SBOM + 签名</text>
+
+      <rect x="376" y="34" width="112" height="58" rx="6" fill="#e9f3ee" stroke="#cbe3d7"/>
+      <text x="432" y="52" text-anchor="middle" fill="#1f6b4f" font-weight="650">仓库 / 分发</text>
+      <text x="432" y="67" text-anchor="middle" fill="#4d6058" font-size="8">签名入 Rekor 日志</text>
+      <text x="432" y="80" text-anchor="middle" fill="#4d6058" font-size="8">TUF 更新元数据</text>
+
+      <rect x="498" y="34" width="90" height="58" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+      <text x="543" y="52" text-anchor="middle" fill="#454240" font-weight="650">部署准入</text>
+      <text x="543" y="67" text-anchor="middle" fill="#7b7671" font-size="8">admission policy</text>
+      <text x="543" y="80" text-anchor="middle" fill="#7b7671" font-size="8">验签 + 验身份 + 验证明</text>
+
+      <rect x="598" y="34" width="92" height="58" rx="6" fill="#fff" stroke="#e4e0da"/>
+      <text x="644" y="52" text-anchor="middle" fill="#454240" font-weight="650">运行时</text>
+      <text x="644" y="67" text-anchor="middle" fill="#7b7671" font-size="8">镜像摘要锁定</text>
+      <text x="644" y="80" text-anchor="middle" fill="#7b7671" font-size="8">不拉 latest</text>
+    </g>
+
+    <g stroke="#8f8899" marker-end="url(#ar-1)">
+      <path d="M122 63 L130 63"/><path d="M244 63 L252 63"/><path d="M366 63 L374 63"/><path d="M488 63 L496 63"/><path d="M588 63 L596 63"/>
+    </g>
+
+    <!-- 验证层 -->
+    <rect x="10" y="112" width="680" height="54" rx="6" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="24" y="130" font-size="8.8" font-weight="650" fill="#a8431f">验证发生在三个闸口（缺任一，签名只是装饰）</text>
+    <text x="24" y="146" font-size="8.4" fill="#7d5340">① CI：拉依赖锁文件 + 验证签名（禁止裸 `curl | bash`）　② 准入控制：只放行「身份匹配 + 证明匹配 + 日志可查」的镜像</text>
+    <text x="24" y="160" font-size="8.4" fill="#7d5340">③ 运行：按 digest 启动、周期性校验签名；构建机与部署环境使用不同身份（最小权限），部署身份不能反向改构建身份</text>
+
+    <!-- 边界 -->
+    <text x="10" y="190" font-size="9" fill="#454240" font-weight="600">签名能证明什么、不能证明什么</text>
+    <text x="10" y="208" font-size="8.6" fill="#7b7671">能证明：某个身份对某个 digest 的制品做出了声明；该声明进入透明日志可被审计；内容被改动则验签失败。</text>
+    <text x="10" y="224" font-size="8.6" fill="#a8431f">不能证明：签名者可信 / 代码无后门 / 构建过程未被入侵 / 制品与源码一致。所以还要 SLSA 证明 + 可复现构建 + 双人审批。</text>
+    <text x="10" y="246" font-size="8.4" fill="#9a948d">案例：SolarWinds 2020（构建系统被入侵，合法签名了带后门的更新）、xz-utils 2024（维护者签名发布了含后门的 tarball）——两次都通过了「合法签名」。</text>
+  </g>
+</svg>
+<figcaption>图 1　供应链签名链。每个箭头左侧的签名只解决「谁」，部署准入处的策略还要解决「凭什么信」：身份匹配（哪个仓库、哪个分支、哪个工作流）+ 证明匹配（由谁构建、源码在哪）+ 透明日志可查。</figcaption>
+</figure>
+</section>
+<section id="s2"><h2><span class="num">02</span>Sigstore：无密钥签名与透明日志</h2>
+<p><strong>为什么需要新方案</strong>：传统 GPG 签名的密钥管理难（轮换、吊销、私钥泄露），开发者要么不签，要么把私钥放在 CI 里。Sigstore 用三层解决：</p>
+<figure>
+<svg viewBox="0 0 700 278" role="img" aria-label="Sigstore 签名与验证流程"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <!-- 签名 -->
+    <text x="14" y="18" font-size="9.5" font-weight="650" fill="#16636e">签名（CI 中自动发生）</text>
+    <rect x="14" y="28" width="120" height="46" rx="5" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="74" y="46" text-anchor="middle" fill="#16636e" font-weight="600">工作负载身份</text>
+    <text x="74" y="60" text-anchor="middle" fill="#55757a" font-size="8">GitHub OIDC token</text>
+    <path d="M134 51 L156 51" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="158" y="28" width="120" height="46" rx="5" fill="#5b3fa8"/>
+    <text x="218" y="45" text-anchor="middle" fill="#fff" font-weight="600">Fulcio</text>
+    <text x="218" y="58" text-anchor="middle" fill="#d8cdf0" font-size="7.8">校验 OIDC → 签短期证书</text>
+    <text x="218" y="69" text-anchor="middle" fill="#d8cdf0" font-size="7.4">绑定仓库/分支/工作流</text>
+    <path d="M278 51 L300 51" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="302" y="28" width="120" height="46" rx="5" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="362" y="45" text-anchor="middle" fill="#16636e" font-weight="600">cosign 签名</text>
+    <text x="362" y="58" text-anchor="middle" fill="#55757a" font-size="7.8">临时私钥签名制品 digest</text>
+    <text x="362" y="69" text-anchor="middle" fill="#55757a" font-size="7.4">私钥用完即弃</text>
+    <path d="M422 51 L444 51" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="446" y="28" width="114" height="46" rx="5" fill="#1f6b4f"/>
+    <text x="503" y="45" text-anchor="middle" fill="#fff" font-weight="600">Rekor 透明日志</text>
+    <text x="503" y="58" text-anchor="middle" fill="#cfe6da" font-size="7.8">签名 + 证书写入</text>
+    <text x="503" y="69" text-anchor="middle" fill="#cfe6da" font-size="7.4">Merkle 树、可公开审计</text>
+    <!-- 提示 -->
+    <text x="570" y="46" font-size="8" fill="#7b7671">验证时用 OIDC 身份</text>
+    <text x="570" y="58" font-size="8" fill="#7b7671">（仓库 + 分支 + workflow）</text>
+    <text x="570" y="70" font-size="8" fill="#7b7671">替代长期公钥</text>
+
+    <!-- 验证 -->
+    <line x1="14" y1="94" x2="686" y2="94" stroke="#efece7"/>
+    <text x="14" y="114" font-size="9.5" font-weight="650" fill="#1f6b4f">验证（准入控制/部署前）</text>
+    <rect x="14" y="126" width="158" height="48" rx="5" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="93" y="146" text-anchor="middle" fill="#454240">取镜像 digest</text>
+    <text x="93" y="160" text-anchor="middle" fill="#7b7671" font-size="8">不是 tag，是内容哈希</text>
+    <path d="M172 150 L194 150" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="196" y="126" width="160" height="48" rx="5" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="276" y="146" text-anchor="middle" fill="#454240">取签名/证书/日志条目</text>
+    <text x="276" y="160" text-anchor="middle" fill="#7b7671" font-size="8">离线或在线均可</text>
+    <path d="M356 150 L378 150" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="380" y="126" width="150" height="48" rx="5" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="455" y="146" text-anchor="middle" fill="#16636e">验链 + 验日志 + 验身份</text>
+    <text x="455" y="160" text-anchor="middle" fill="#55757a" font-size="8">SCT/日志签名、证书时效</text>
+    <path d="M530 150 L552 150" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="554" y="126" width="132" height="48" rx="5" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="620" y="146" text-anchor="middle" fill="#1f6b4f" font-weight="600">比对策略</text>
+    <text x="620" y="160" text-anchor="middle" fill="#4d6058" font-size="8">允许的 repo/workflow</text>
+    <line x1="554" y1="174" x2="680" y2="180" stroke="#a8431f" stroke-dasharray="2 2"/>
+
+    <!-- 策略示例 -->
+    <rect x="14" y="196" width="672" height="68" rx="5" fill="#1f1d22"/>
+    <text x="28" y="216" font-size="8.8" fill="#e8e3f0" font-family="monospace">cosign verify ghcr.io/acme/api@sha256:… \</text>
+    <text x="28" y="232" font-size="8.8" fill="#e8e3f0" font-family="monospace">  --certificate-identity-regexp '^https://github.com/acme/api/.github/workflows/release.yml@refs/tags/v.*' \</text>
+    <text x="28" y="248" font-size="8.8" fill="#e8e3f0" font-family="monospace">  --certificate-oidc-issuer https://token.actions.githubusercontent.com</text>
+    <text x="490" y="256" font-size="8" fill="#9a948d">（身份还是策略配置，校验失败即拒绝部署）</text>
+  </g>
+</svg>
+<figcaption>图 2　Sigstore 的签名与验证。Fulcio 把 OIDC 身份换成短期证书（绑定仓库/分支/工作流），cosign 用临时私钥签名制品 digest，Rekor 把签名记入公开 Merkle 日志；验证端不是「信任某个公钥」，而是「这条签名是否来自允许的仓库与发布流水线、是否已被公开记录」。</figcaption>
+</figure>
+<ul><li><strong>Fulcio</strong>：OIDC 身份 → 短期 X.509 证书（分钟级），身份信息写在 SAN 扩展里（如 <code>https://github.com/org/repo/.github/workflows/release.yml@refs/tags/v1.2.3</code>）。</li><li><strong>Rekor</strong>：签名 + 证书入可验证透明日志（Merkle 树），任何人对日志做一致性审计；日志本身也要被多方监控。</li><li><strong>cosign</strong>：对容器镜像 digest、blob、证明（attestation）签名；keyless 模式依赖 Fulcio/Rekor，key-pair 模式自管密钥（不推荐长期密钥）。</li><li><strong>policy-controller / Kyverno 等准入控制</strong>：只允许通过验签与身份策略的镜像进入集群；<strong>按 digest 部署</strong>，禁止 <code>latest</code>。</li><li><strong>SLSA（Supply-chain Levels for Software Artifacts）</strong>：等级 1 = 构建脚本化；2 = 托管构建 + 生成 provenance；3 = 构建平台隔离、不可篡改 + provenance 绑定；4 = 可复现构建 + 双人审批。provenance 是「 builder、源码、参数、环境」的签名声明（in-toto attestation 格式），在准入时核对。</li></ul>
+</section>
+<section id="s3"><h2><span class="num">03</span>TUF：专门防「更新包被换掉」</h2>
+<p>TUF（The Update Framework，很多包管理器与系统更新的底座）把更新元数据拆成四个角色，各自独立密钥、可设阈值，并用<strong>过期时间</strong>对抗冻结：</p>
+<figure>
+<svg viewBox="0 0 700 252" role="img" aria-label="TUF 角色与密钥"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <!-- 角色框 -->
+    <rect x="14" y="34" width="150" height="74" rx="6" fill="#5b3fa8"/>
+    <text x="89" y="54" text-anchor="middle" fill="#fff" font-weight="650">root</text>
+    <text x="89" y="69" text-anchor="middle" fill="#d8cdf0" font-size="8">最高信任根：定义其他角色</text>
+    <text x="89" y="82" text-anchor="middle" fill="#d8cdf0" font-size="8">的密钥与阈值；离线保管</text>
+    <text x="89" y="98" text-anchor="middle" fill="#b9a9e6" font-size="7.8">轮换：旧 root 签新 root</text>
+
+    <rect x="184" y="34" width="150" height="74" rx="6" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="259" y="54" text-anchor="middle" fill="#5b3fa8" font-weight="650">targets</text>
+    <text x="259" y="69" text-anchor="middle" fill="#6e6480" font-size="8">签「文件 → 哈希/长度」清单</text>
+    <text x="259" y="82" text-anchor="middle" fill="#6e6480" font-size="8">可委派（delegation）给子角色</text>
+    <text x="259" y="98" text-anchor="middle" fill="#7b7671" font-size="7.8">通常离线阈值签名</text>
+
+    <rect x="354" y="34" width="150" height="74" rx="6" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="429" y="54" text-anchor="middle" fill="#16636e" font-weight="650">snapshot</text>
+    <text x="429" y="69" text-anchor="middle" fill="#55757a" font-size="8">锁定本次 targets 元数据</text>
+    <text x="429" y="82" text-anchor="middle" fill="#55757a" font-size="8">的版本号与哈希</text>
+    <text x="429" y="98" text-anchor="middle" fill="#7b7671" font-size="7.8">半在线密钥</text>
+
+    <rect x="524" y="34" width="162" height="74" rx="6" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="605" y="54" text-anchor="middle" fill="#1f6b4f" font-weight="650">timestamp</text>
+    <text x="605" y="69" text-anchor="middle" fill="#4d6058" font-size="8">签当前 snapshot 的哈希</text>
+    <text x="605" y="82" text-anchor="middle" fill="#4d6058" font-size="8">短有效期（小时/天）</text>
+    <text x="605" y="98" text-anchor="middle" fill="#7b7671" font-size="7.8">在线密钥（最易被攻破）</text>
+
+    <!-- 连接 -->
+    <path d="M164 60 L182 60" stroke="#8f8899" marker-end="url(#ar-3)"/>
+    <path d="M334 60 L352 60" stroke="#8f8899" marker-end="url(#ar-3)"/>
+    <path d="M504 60 L522 60" stroke="#8f8899" marker-end="url(#ar-3)"/>
+
+    <!-- 攻击防护 -->
+    <rect x="14" y="126" width="672" height="112" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="28" y="146" font-size="9" font-weight="650" fill="#454240">四个角色分别挡住什么</text>
+    <text x="28" y="164" font-size="8.6" fill="#7b7671">· 替换/回滚到旧版本：timestamp + snapshot 的版本号单调 + 过期时间；攻击者拿旧清单回放 → 客户端发现版本回落而拒绝。</text>
+    <text x="28" y="182" font-size="8.6" fill="#7b7671">· 冻结（不更新）：timestamp 有效期短，客户端定期检查过期并报错，攻击者无法长期隐身。</text>
+    <text x="28" y="200" font-size="8.6" fill="#7b7671">· 单钥泄露：root 与 targets 支持阈值多签；root 轮换由旧 root 签新 root，泄露后可经多签换钥并恢复信任。</text>
+    <text x="28" y="218" font-size="8.6" fill="#a8431f">· 边界：TUF 保护更新链路，不保护「作者主动发坏包」（xz 2024 的 tarball 由维护者合法签名发布）；仍需可复现构建与人工关注。</text>
+    <text x="28" y="234" font-size="8.6" fill="#9a948d">工程：root 密钥离线保管（至少 2 人、阈值 ≥2）；timestamp 在线签名密钥单独托管；客户端强制校验过期并禁止忽略签名错误。</text>
+  </g>
+</svg>
+<figcaption>图 3　TUF 的四个角色。核心洞察是：把「体现时性的元数据」（timestamp/snapshot）与「体现稳定性的元数据」（root/targets）用不同密钥、不同在线状态保护。在线密钥泄露不会让攻击者签发任意包，只能短暂干扰更新。</figcaption>
+</figure>
+</section>
+<section id="s4"><h2><span class="num">04</span>SBOM：清点，然后签名</h2>
+<ul><li><strong>格式</strong>：SPDX（Linux Foundation 生态，ISO/IEC 5962）与 CycloneDX（OWASP 生态，偏安全用例）；至少列出组件、版本、许可证、依赖关系、来源。</li><li><strong>生成时机</strong>：构建时生成（而非事后扫描），与制品绑定（attestation，如 <code>cosign attest --type cyclonedx</code>）；准入时验证「SBOM 签名者 == 制品构建者」。</li><li><strong>钩子</strong>：漏洞响应（Log4Shell 2021 类事件）按照 SBOM 分钟级定位受影响制品；许可证合规；供应链尽职调查（监管要求逐国不同）。</li><li><strong>局限</strong>：SBOM 只清点、不保证完整或正确；动态加载的依赖/运行时拉取的脚本可能缺席；没有漏洞情报与策略，SBOM 只是文档。</li></ul>
+</section>
+<section id="s5"><h2><span class="num">05</span>真实案例</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>事件</th>
+<th>发生了什么</th>
+<th>密码学哪里失守</th>
+<th>启示</th>
+</tr></thead><tbody>
+<tr>
+<td>SolarWinds Orion（2020）</td>
+<td>攻击者入侵构建系统，向更新注入后门，更新包由 Orion 官方签名</td>
+<td>签名合法、构建环境已被控</td>
+<td>签名只证明「谁签」；要 SLSA 认证构建、双人审批、哈希审计</td>
+</tr>
+<tr>
+<td>Codecov bash uploader（2021）</td>
+<td>官方脚本被改，从 CI 环境窃取环境变量</td>
+<td>分发脚本无内置签名校验、`curl</td>
+<td>bash`</td>
+<td>制品与脚本要验 digest；禁止裸下载执行；CI 密钥最小权限</td>
+</tr>
+<tr>
+<td>xz-utils（CVE-2024-3094）</td>
+<td>长期社工维护者身份，在 tarball 里植入后门</td>
+<td>发布包由维护者合法签名</td>
+<td>分发产物要可复现（git 源码与 tarball 不一致）；关注换维护者</td>
+</tr>
+<tr>
+<td>npm event-stream（2018）</td>
+<td>恶意依赖注入，目标是特定钱包库</td>
+<td>依赖无终审、无供应商信誉约束</td>
+<td>锁定依赖版本 + 依赖目录审计 + 私服代理</td>
+</tr>
+<tr>
+<td>包管理器/更新框架</td>
+<td>中间人、镜像站被投毒</td>
+<td>无 TUF 元数据则回滚/冻结攻击可行</td>
+<td>更新通道用 TUF 或等价多层签名</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s6"><h2><span class="num">06</span>工程清单</h2>
+<div class="cards">
+<div class="card"><h4>镜像按 digest 固定</h4><p>部署与回滚只引用 <code>@sha256:…</code>；<code>latest</code> 标签禁止；准入控制只放行验签通过的镜像。</p></div>
+<div class="card"><h4>用 keyless 起步</h4><p>CI 内 cosign keyless + Rekor；验证策略写死「允许的 repo / 分支 / workflow」与 OIDC issuer，而不是「任何有签名的镜像」。</p></div>
+<div class="card"><h4>provenance 必产</h4><p>构建生成 SLSA provenance 并签名、附 SBOM；准入同时验「制品签名 + provenance 身份 + SBOM」。</p></div>
+<div class="card"><h4>构建身份最小权限</h4><p>构建流水线的签名身份只能签产物，不能改代码仓库/密钥；OIDC 子集必须精确到分支/tag/环境。</p></div>
+<div class="card"><h4>更新框架</h4><p>自研更新器不要自己发明签名方案；用 TUF（或 OS/包管理器的等价机制），root 离线阈值保管、timestamp 短有效期。</p></div>
+<div class="card"><h4>依赖治理</h4><p>锁文件入库；私服代理；禁止直接执行远程脚本；关注维护者变更与新版本异常（版本号跳变、混淆代码、构建脚本改动）。</p></div>
+<div class="card"><h4>DMCA/审计</h4><p>透明日志留存、SBOM 归档；每季度演练一次「制品被篡改/签名身份伪造」的检测。</p></div>
+<div class="card"><h4>真实边界</h4><p>签名不能代替代码审计与可复现构建；对高危项目坚持多源构建比对。</p></div>
+</div>
+</section>
+<section id="s7"><h2><span class="num">07</span>结论</h2>
+<ol><li>供应链安全是链式问题：commit 签名、构建 provenance、制品签名、仓库透明日志、部署准入，每一环的缺失都会让其他环节失效。</li><li>Sigstore keyless 把「管理长期密钥」变成「验证 OIDC 身份 + 透明日志」，降低了签名门槛；TUF 用多角色阈值与过期时间防回滚与冻结；二者解决的是「谁、哪次、有没有被替换」，不是「代码是否安全」。</li><li>真实事故（SolarWinds 2020、xz 2024）都拥有合法签名；必须叠加 SLSA provenance、可复现构建与最小权限，并把验证放在部署前而非事后审计。</li></ol>
+<p><strong>边界</strong>：本卷不包含实测数据；Sigstore/TUF/SLSA 的描述基于公开规范与项目文档，组件行为与默认策略随版本变化，上线前以所用版本的官方文档复核；事件归因与细节以官方公告/安全公告为准。</p>
+</section>
+<div class="lede">
+<div class="lh">下一卷 · 14 密码学事故档案</div>
+<p>把前面各卷散落的案例收拢到一张按「被破坏的不变量」分类的档案里，提炼所有事故的共性，并给出每条不变量对应的工程控制。</p>
+</div>
+<footer class="pager"><a href="12-jose.html"><b>上一卷</b>12 · JOSE / API 鉴权</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="14-incidents.html"><b>下一卷</b>14 · 事故档案</a></footer>
+<p class="foot">「应用密码学工程笔记」第 13 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>

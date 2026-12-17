@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>区块链密码学：地址、钱包与交易签名 · 应用密码学工程笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="09-authn.html">← 上一卷</a><a class="navlink" href="11-mpc.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">10 / 20 · 四 · 应用战场</span>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">10 · Wallets &amp; chain signatures</div>
+  <h1>区块链密码学：地址、钱包与交易签名</h1>
+  <p class="deck">同一条 secp256k1 曲线，在 TLS 里保护网页，在链上保护的是「谁有权转走这笔资产」。链上世界把密码学从协议里拽到了用户眼前：私钥是 32 字节、助记词是 12 个英文词、签名是不可篡改的交易授权。也因为不可逆，<strong>每一次用户资产丢失，几乎都能在密码学层面找到入口</strong>。</p>
+  <div class="meta"><span><b>卷次</b> 10 / 20　四 · 应用战场</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">从私钥到地址：一条不可逆的流水线</a>
+<a href="#s2">助记词与 HD 钱包：一把种子派生所有密钥</a>
+<a href="#s3">交易签名：签的到底是什么字节</a>
+<a href="#s4">资产丢失的密码学入口</a>
+<a href="#s5">工程清单</a>
+<a href="#s6">结论</a><a class="back" href="index.html">← 返回系列地图</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本卷速览</div>
+<p>一条链的身份体系可以概括成三步：私钥（标量）→ 公钥（曲线点）→ 地址（哈希截断 + 校验）。比特币用 secp256k1 + Base58Check/Bech32，以太坊用 secp256k1 + Keccak-256 末 20 字节 + EIP-55 校验和，Solana 用 Ed25519 + Base58。它们的共同点是：<strong>地址不是私钥，但地址从私钥单向导出；私钥泄露 = 资产归零且不可追回</strong>。</p>
+<p>钱包把一把种子扩展成无限多把密钥（BIP-39/32/44）；交易签名则把「这笔操作」的完整语义放进签名内容（EIP-155 防重放、EIP-712 结构化签名）。事故集中在四处：nonce/随机数复用、盲签与钓鱼签名、助记词泄露、以及不安全的 vanity 地址生成器。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">私钥 → 地址</div><div class="sv">不可逆单向</div><div class="sn">secp256k1：32 B → 64 B → Keccak-256 末 20 B（ETH）</div></div>
+<div class="stat"><div class="sl">助记词 → 种子</div><div class="sv">PBKDF2-SHA512 2048 轮</div><div class="sn">BIP-39；salt = "mnemonic"+可选 passphrase</div></div>
+<div class="stat"><div class="sl">secp256k1 签名</div><div class="sv">本机 ECDSA ≈ 31,358 ops/s</div><div class="sn">P-256 同曲线阶的实测参照（目录 A）</div></div>
+<div class="stat"><div class="sl">BIP-39 种子派生</div><div class="sv">见 §2</div><div class="sn">12 词 = 128 bit 熵；24 词 = 256 bit</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>从私钥到地址：一条不可逆的流水线</h2>
+<figure>
+<svg viewBox="0 0 700 248" role="img" aria-label="私钥到地址的转换流水线"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.3">
+    <!-- step 1 -->
+    <rect x="14" y="30" width="118" height="72" rx="6" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="73" y="48" text-anchor="middle" font-weight="650" fill="#5b3fa8">私钥 d</text>
+    <text x="73" y="64" text-anchor="middle" fill="#6e6480" font-size="8.2">32 字节 · 256 bit</text>
+    <text x="73" y="78" text-anchor="middle" fill="#7b7671" font-size="8.2">1 ≤ d &lt; n</text>
+    <text x="73" y="93" text-anchor="middle" fill="#9a948d" font-size="7.8">（CSPRNG 生成）</text>
+    <path d="M132 66 L152 66" stroke="#8f8899" marker-end="url(#ar-1)"/>
+
+    <!-- step 2 -->
+    <rect x="154" y="30" width="134" height="72" rx="6" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="221" y="48" text-anchor="middle" font-weight="650" fill="#16636e">公钥 Q = d·G</text>
+    <text x="221" y="64" text-anchor="middle" fill="#55757a" font-size="8.2">secp256k1 曲线点</text>
+    <text x="221" y="78" text-anchor="middle" fill="#55757a" font-size="8.2">x ‖ y 各 32 B</text>
+    <text x="221" y="93" text-anchor="middle" fill="#7b7671" font-size="7.8">压缩形式 33 B（0x02/03）</text>
+    <path d="M288 66 L308 66" stroke="#8f8899" marker-end="url(#ar-1)"/>
+
+    <!-- step 3 -->
+    <rect x="310" y="30" width="150" height="72" rx="6" fill="#fff" stroke="#e4e0da"/>
+    <text x="385" y="48" text-anchor="middle" font-weight="650" fill="#454240">哈希</text>
+    <text x="385" y="64" text-anchor="middle" fill="#454240" font-size="8.2">ETH：Keccak-256(Q)</text>
+    <text x="385" y="78" text-anchor="middle" fill="#454240" font-size="8.2">BTC：SHA-256 → RIPEMD-160</text>
+    <text x="385" y="93" text-anchor="middle" fill="#7b7671" font-size="7.8">Solana：Ed25519 公钥本身</text>
+
+    <!-- 地址列 -->
+    <path d="M460 66 L480 66" stroke="#8f8899" marker-end="url(#ar-1)"/>
+    <rect x="482" y="30" width="204" height="72" rx="6" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="584" y="48" text-anchor="middle" font-weight="650" fill="#1f6b4f">地址</text>
+    <text x="584" y="64" text-anchor="middle" fill="#4d6058" font-size="8.2">ETH：末 20 B → 十六进制 + EIP-55 校验</text>
+    <text x="584" y="78" text-anchor="middle" fill="#4d6058" font-size="8.2">BTC：Bech32/Bech32m 校验 + HRP</text>
+    <text x="584" y="93" text-anchor="middle" fill="#7b7671" font-size="7.8">Base58Check（旧格式）</text>
+
+    <!-- 反向不可行 -->
+    <path d="M584 118 L584 134 L73 134 L73 118" fill="none" stroke="#a8431f" stroke-dasharray="4 3" marker-end="url(#ar-1)"/>
+    <rect x="200" y="122" width="256" height="24" rx="4" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="328" y="138" text-anchor="middle" fill="#a8431f" font-size="8.6" font-weight="600">反向：地址 → 公钥 → 私钥　计算不可行</text>
+
+    <!-- 表格说明 -->
+    <text x="14" y="166" font-size="9" fill="#7b7671">· 以太坊地址 = 公钥 Keccak-256 的后 20 字节（不是 SHA3-256）；EIP-55 校验和把地址大小写按哈希混排，输错一位大小写即被钱包拦住。</text>
+    <text x="14" y="184" font-size="9" fill="#7b7671">· 同一条 secp256k1 曲线，Bitcoin 用 x-only 公钥（BIP-340 Schnorr）或压缩公钥，Ethereum 用未压缩公钥去掉 0x04 前缀的 64 字节。</text>
+    <text x="14" y="202" font-size="9" fill="#7b7671">· 地址复用不是安全漏洞但破坏隐私；更危险的是把「地址」当「身份」——它没有绑定任何 KYC 或实名信息，链上可见即永久可见。</text>
+    <text x="14" y="226" font-size="8.8" fill="#9a948d">本机参照：secp256k1 签名/验签未单独测；同机 ECDSA P-256 31,358 / 11,785 ops/s（2026-12-05），量级相近。</text>
+  </g>
+</svg>
+<figcaption>图 1　私钥 → 公钥 → 地址的单向流水线。所有钱包安全都建立在这条链「不可逆」上；反过来，用户丢失资产的第一步几乎都是私钥/助记词从这条链的源头泄露。</figcaption>
+</figure>
+<div class="tw"><table>
+<thead><tr>
+<th>体系</th>
+<th>曲线 / 公钥</th>
+<th>地址派生</th>
+<th>签名算法</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>Bitcoin（Legacy / SegWit）</td>
+<td>secp256k1，压缩 33 B</td>
+<td>SHA-256→RIPEMD-160，Base58Check；Bech32 编码</td>
+<td>ECDSA（DER 或 64 B compact）</td>
+<td>低 s 值（BIP-62）防延展性</td>
+</tr>
+<tr>
+<td>Bitcoin（Taproot）</td>
+<td>secp256k1，x-only 32 B</td>
+<td>Bech32m 编码，Schnorr</td>
+<td>BIP-340 Schnorr</td>
+<td>支持 MuSig2 聚合（第 11 卷）</td>
+</tr>
+<tr>
+<td>Ethereum / EVM</td>
+<td>secp256k1，未压缩 64 B</td>
+<td>Keccak-256 末 20 B + EIP-55</td>
+<td>ECDSA（recovery id v；可恢复公钥）</td>
+<td>EIP-2 低 s；EIP-155 防重放</td>
+</tr>
+<tr>
+<td>Solana</td>
+<td>Ed25519，32 B</td>
+<td>公钥 Base58 即地址</td>
+<td>Ed25519</td>
+<td>256 条并行，panic-safe 签名</td>
+</tr>
+<tr>
+<td>Cosmos / Sui / Aptos</td>
+<td>Ed25519 / secp256k1 视链</td>
+<td>Bech32 带 HRP</td>
+<td>Ed25519 / ECDSA</td>
+<td>多链派生走 BIP-44 coin type</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s2"><h2><span class="num">02</span>助记词与 HD 钱包：一把种子派生所有密钥</h2>
+<p><strong>BIP-39</strong>：生成 128–256 bit 熵 → 附加校验和（SHA-256 前 ENT/32 位）→ 按 11 bit 一组映射到 2048 词表，得到 12/15/18/21/24 个词。助记词再经 PBKDF2-HMAC-SHA512（2048 轮，salt = <code>"mnemonic"</code> + 可选 passphrase）得到 512 bit 种子。<strong>所以助记词 = 主密钥，拿到任意 12/24 个词的人可以在任何钱包恢复全部资产</strong>；passphrase（第 25 个词）是额外保护但一旦忘记即丢失。</p>
+<p><strong>BIP-32</strong>：把种子派生成树形密钥。<code>HMAC-SHA512("Bitcoin seed", seed)</code> 得主私钥与链码；子密钥由两类派生：</p>
+<figure>
+<svg viewBox="0 0 700 286" role="img" aria-label="BIP-32 派生树与 xpub 风险"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <text x="14" y="18" font-size="9.5" fill="#9a948d">BIP-32 派生树（BIP-44 路径 m / 44' / 60' / 0' / 0 / i）</text>
+
+    <!-- 根 -->
+    <rect x="20" y="120" width="96" height="46" rx="6" fill="#5b3fa8"/>
+    <text x="68" y="140" text-anchor="middle" fill="#fff" font-size="9.2" font-weight="600">种子 / 主密钥 m</text>
+    <text x="68" y="155" text-anchor="middle" fill="#d8cdf0" font-size="7.8">BIP-39 产出</text>
+
+    <!-- 层级 -->
+    <path d="M116 143 L142 143 L142 60 L164 60" fill="none" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <path d="M116 143 L142 143 L142 220 L164 220" fill="none" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <text x="136" y="118" text-anchor="middle" font-size="7.6" fill="#a8431f">硬化 ' </text>
+
+    <rect x="166" y="40" width="124" height="42" rx="5" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="228" y="57" text-anchor="middle" fill="#5b3fa8" font-weight="600">m / 44'（目的）</text>
+    <text x="228" y="72" text-anchor="middle" fill="#7b7671" font-size="7.8">硬化：只由父私钥派生</text>
+
+    <rect x="166" y="200" width="124" height="42" rx="5" fill="#fff" stroke="#c9c3bb"/>
+    <text x="228" y="217" text-anchor="middle" fill="#454240" font-weight="600">m / 44' / 60' / 0'</text>
+    <text x="228" y="232" text-anchor="middle" fill="#7b7671" font-size="7.8">作用域：0' 外部链 / 1' 找零</text>
+
+    <path d="M290 61 L312 61 L312 46 L332 46" fill="none" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <path d="M290 61 L312 61 L312 78 L332 78" fill="none" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="334" y="34" width="152" height="24" rx="4" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="410" y="50" text-anchor="middle" fill="#1f6b4f" font-size="8.4">账户 0：0 / 0 / i（i = 0,1,2…）</text>
+    <rect x="334" y="66" width="152" height="24" rx="4" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="410" y="82" text-anchor="middle" fill="#1f6b4f" font-size="8.4">账户 1：0 / 0 / i …</text>
+
+    <!-- 非硬化风险 -->
+    <rect x="334" y="112" width="164" height="58" rx="5" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="346" y="128" font-size="8.8" font-weight="650" fill="#a8431f">非硬化派生（无 '）</text>
+    <text x="346" y="143" font-size="8.2" fill="#7d5340">子公钥可从父公钥 + 链码推</text>
+    <text x="346" y="157" font-size="8.2" fill="#a8431f">xpub + 任一子私钥 → 推出父私钥！</text>
+
+    <!-- xpub -->
+    <rect x="20" y="34" width="120" height="50" rx="5" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="80" y="52" text-anchor="middle" fill="#16636e" font-weight="600">xpub（xpub661…）</text>
+    <text x="80" y="66" text-anchor="middle" fill="#55757a" font-size="7.8">公钥 + 链码，可观察</text>
+    <text x="80" y="77" text-anchor="middle" fill="#7b7671" font-size="7.6">用于生成收款地址</text>
+    <text x="20" y="100" font-size="8" fill="#7b7671">只读钱包 / 财务系统只能拿 xpub</text>
+
+    <line x1="14" y1="186" x2="686" y2="186" stroke="#efece7" opacity="0"/>
+    <text x="166" y="262" font-size="8.8" fill="#7b7671"> hardened 硬化的作用：不让「父公钥 + 子私钥」反推父私钥（xpub 泄露后只能看到地址不能花钱），代价是无法从 xpub 派生硬化子公钥。</text>
+    <text x="166" y="278" font-size="8.8" fill="#9a948d">工程：热钱包派生路径固定并写进白名单；xpub 只用于归集监控；助记词不进任何联网系统；备份分片而非整词拍照。</text>
+  </g>
+</svg>
+<figcaption>图 2　BIP-32 派生树与非硬化派生的泄露路径。xpub 泄露本身不会丢钱，但非硬化子私钥一旦泄露就会反向暴露父私钥——所以账户层以上用硬化（'），且 xpub 绝不与任何子私钥出现在同一系统。</figcaption>
+</figure>
+<p>派生路径里的 <code>'</code>（硬化，索引 ≥2³¹）是安全边界：非硬化派生的子公钥可由父公钥推出，同样，<strong>父 xpub + 任一非硬化子私钥 = 父私钥</strong>。BIP-44 约定 <code>m/44'/coin'/0'/0/i</code>：前三级硬化，后两级用于收款/找零地址；以太坊 coin type 60，Bitcoin 0，Lightning/一些账户钱包有变体。Solana 用 Ed25519，走 SLIP-0010 派生（多签/多账户钱包有自己的路径约定）。</p>
+<div class="warnb">
+<div class="ct">助记词的真实泄露面</div>
+<p>工程事故里，助记词泄露的常见路径不是「被破解」，而是：截图存相册 → iCloud/Google Photos 同步；聊天软件/邮件草稿同步；云笔记；浏览器自动填充；二维码投屏被录；客服「帮你恢复」的钓鱼表单。助记词要么离线抄写/钢板保存，要么放硬件生成的受保护环境；<strong>任何要求你输入助记词或私钥的网页、客服、空投都是骗局</strong>。</p>
+</div>
+</section>
+<section id="s3"><h2><span class="num">03</span>交易签名：签的到底是什么字节</h2>
+<p>钱能丢，往往不是签名算法坏，而是<strong>用户不知道自己在签什么</strong>。三条演化：</p>
+<figure>
+<svg viewBox="0 0 700 270" role="img" aria-label="三种以太坊签名内容对比"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9">
+    <!-- 三列 -->
+    <rect x="14" y="26" width="216" height="150" rx="7" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="122" y="45" text-anchor="middle" font-weight="650" fill="#a8431f">eth_sign（盲签，禁止）</text>
+    <text x="122" y="61" text-anchor="middle" fill="#7d5340" font-size="8.2">对任意 32 字节哈希签名</text>
+    <rect x="26" y="72" width="192" height="54" rx="4" fill="#fff" stroke="#f0d8cc"/>
+    <text x="122" y="90" text-anchor="middle" fill="#a8431f" font-size="8.4">用户看不到内容，只看到一串哈希</text>
+    <text x="122" y="105" text-anchor="middle" fill="#a8431f" font-size="8.4">可签出任意交易/授权</text>
+    <text x="122" y="119" text-anchor="middle" fill="#9a5f4a" font-size="7.8">钓鱼站最爱</text>
+    <text x="122" y="147" text-anchor="middle" fill="#a8431f" font-size="8.2">结论：从钱包到 dApp 全链路禁用</text>
+    <text x="122" y="163" text-anchor="middle" fill="#9a5f4a" font-size="7.8">（MetaMask 默认拦截）</text>
+
+    <rect x="240" y="26" width="216" height="150" rx="7" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="348" y="45" text-anchor="middle" font-weight="650" fill="#16636e">personal_sign（EIP-191）</text>
+    <text x="348" y="61" text-anchor="middle" fill="#55757a" font-size="8.2">前缀 + 长度 + 文本</text>
+    <rect x="252" y="72" width="192" height="54" rx="4" fill="#fff" stroke="#c8e0e2"/>
+    <text x="348" y="90" text-anchor="middle" fill="#16636e" font-size="8.2">"\x19Ethereum Signed Message:\n" + len + msg</text>
+    <text x="348" y="105" text-anchor="middle" fill="#55757a" font-size="8.2">只签消息，不能直接签交易</text>
+    <text x="348" y="119" text-anchor="middle" fill="#7b7671" font-size="7.8">登录挑战 / 证明地址归属</text>
+    <text x="348" y="147" text-anchor="middle" fill="#16636e" font-size="8.2">域分离前缀防重放为交易签名</text>
+    <text x="348" y="163" text-anchor="middle" fill="#7b7671" font-size="7.8">仍需用户读懂文本，钓鱼「签名即授权」</text>
+
+    <rect x="466" y="26" width="220" height="150" rx="7" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="576" y="45" text-anchor="middle" font-weight="650" fill="#5b3fa8">EIP-712（结构化，推荐）</text>
+    <text x="576" y="61" text-anchor="middle" fill="#6e6480" font-size="8.2">域分隔符 + 类型哈希 + 字段哈希</text>
+    <rect x="478" y="72" width="196" height="54" rx="4" fill="#fff" stroke="#d9cff0"/>
+    <text x="576" y="88" text-anchor="middle" fill="#5b3fa8" font-size="8">domainSeparator = hash(</text>
+    <text x="576" y="101" text-anchor="middle" fill="#5b3fa8" font-size="8">name, version, chainId, verifyingContract</text>
+    <text x="576" y="114" text-anchor="middle" fill="#5b3fa8" font-size="8">)</text>
+    <text x="576" y="142" text-anchor="middle" fill="#5b3fa8" font-size="8.2">钱包可渲染「授权 1000 USDC 给 0x…」</text>
+    <text x="576" y="158" text-anchor="middle" fill="#7b7671" font-size="7.8">Permit / Permit2 / 订单签名都靠它</text>
+
+    <!-- 底部：签名计算 -->
+    <rect x="14" y="190" width="672" height="68" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="28" y="208" font-size="8.8" fill="#454240" font-weight="600">签名内容：sig = Sign(d, keccak256("\x19\x01" ‖ domainSeparator ‖ hashStruct(message)))</text>
+    <text x="28" y="224" font-size="8.2" fill="#7b7671">chainId 进 domainSeparator：同一签名在另一条链/另一个合约（verifyingContract）无效——这就是跨协议重放防护。</text>
+    <text x="28" y="240" font-size="8.2" fill="#a8431f">钓鱼仍然可能：EIP-712 只保证「内容与所见一致」，不保证「用户读懂了」。Permit/Permit2 签名=链下授权转账，已造成大量真实资损。</text>
+    <text x="28" y="254" font-size="8.2" fill="#9a948d">EIP-155：交易签名把 chainId 纳入 v（v = chainId×2+35/36），防跨链重放；EIP-2 要求低 s 值，消除 ECDSA 延展性。</text>
+  </g>
+</svg>
+<figcaption>图 3　三种签名内容对比。从盲签（eth_sign）到文本（EIP-191）再到结构化（EIP-712），每一步都在补「域分离」与「可读性」；但 EIP-712 也把钓鱼升级成了「格式正确、语义恶意」的授权签名，防线只能靠钱包解析与用户教育。</figcaption>
+</figure>
+<ul><li><strong>EIP-155 重放保护</strong>：交易签名包含 chainId，同一笔交易不能拿到另一条链重放（2016 年 ETC 分叉后的教训）。</li><li><strong>EIP-2 低 s</strong>：ECDSA 签名可被 s → n−s 变形（延展性），以太坊要求 s ≤ n/2；比特币 BIP-62 同样规定 low-s。</li><li><strong>BIP-340 Schnorr</strong>：x-only 公钥 + 确定性 nonce（带 aux rand）+ 标签哈希；天然不易延展；为 MuSig2/Taproot 聚合签名铺路（第 11 卷）。</li><li><strong>Solana 交易</strong>：对原始交易消息直接 Ed25519 签名（不需要先哈希）；消息里带 recent blockhash 防重放，过期即失效。钱包必须展示完整指令，而不是只显示「签名交易」。</li><li><strong>签名内容展示</strong>：硬件钱包/托管系统应对 EIP-712/交易 calldata 做白名单与限额，而不是只回显哈希。</li></ul>
+</section>
+<section id="s4"><h2><span class="num">04</span>资产丢失的密码学入口</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>入口</th>
+<th>机理</th>
+<th>真实案例</th>
+<th>防线（对应卷）</th>
+</tr></thead><tbody>
+<tr>
+<td>随机数 / nonce 复用</td>
+<td>同一 k 签两笔 → 解出私钥</td>
+<td>Profanity 靓号钱包（2022），多钱包被扫，约 330 万美元</td>
+<td>确定性 nonce（RFC 6979）、不要用弱种子 vanity 生成器（02/05）</td>
+</tr>
+<tr>
+<td>弱随机源</td>
+<td>熵不足 → 私钥可枚举</td>
+<td>BitcoinJS 2011–2015 生成的钱包；Randstorm（2023）</td>
+<td>硬件 CSPRNG、标准库（05）</td>
+</tr>
+<tr>
+<td>盲签 / 授权钓鱼</td>
+<td>用户签了看不懂的哈希或 Permit</td>
+<td>大量 Permit/Permit2、NFT 挂单钓鱼</td>
+<td>禁用 eth_sign；白名单 calldata；硬件钱包解析；限额（本卷/12 卷）</td>
+</tr>
+<tr>
+<td>助记词泄露</td>
+<td>截图/云同步/钓鱼表单</td>
+<td>案例不可计数（多为社工）</td>
+<td>离线介质、分片备份、硬件钱包；任何索要助记词的均为诈骗（05/09）</td>
+</tr>
+<tr>
+<td>私钥单点</td>
+<td>单把热钥在服务器，被拖库/内鬼</td>
+<td>交易所热钱包盗币</td>
+<td>热/温/冷分层、多签/MPC（第 11 卷）、HSM（08）</td>
+</tr>
+<tr>
+<td>地址投毒（非密码学）</td>
+<td>伪造相似地址骗取转账</td>
+<td>常见于大额用户</td>
+<td>地址白名单、EIP-55 校验、硬件屏显全地址</td>
+</tr>
+<tr>
+<td>跨链重放</td>
+<td>签名不绑 chainId</td>
+<td>2016 分叉初期</td>
+<td>EIP-155；EIP-712 domain 含 chainId</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s5"><h2><span class="num">05</span>工程清单</h2>
+<div class="cards">
+<div class="card"><h4>私钥/助记词生成</h4><p>只从设备 CSPRNG 或硬件钱包生成；vanity 地址生成器只用成熟实现（Profanity 已因 32 位种子被弃用），且仅用于低价值收款地址。</p></div>
+<div class="card"><h4>派生路径固定</h4><p>账户以上硬化（'）；xpub 只进只读监控系统，绝不与任何子私钥同系统；助记词 + passphrase 分离备份。</p></div>
+<div class="card"><h4>签名白名单</h4><p>托管/交易所出金用策略引擎：目标地址白名单、额度、EIP-712 字段解析、交易 calldata 解码展示。</p></div>
+<div class="card"><h4>禁用盲签</h4><p>dApp 交互不接 eth_sign；消息用 EIP-191、结构化用 EIP-712，domain 必含 chainId + verifyingContract。</p></div>
+<div class="card"><h4>防重放</h4><p>交易 EIP-155；签名涵盖 nonce/blockhash/过期时间；跨链操作每条链独立 domain。</p></div>
+<div class="card"><h4>硬件钱包回显</h4><p>金额、目标地址、合约函数名与参数全部在受信屏幕显示；大额操作强制多签/MPC。</p></div>
+<div class="card"><h4>监控与应急</h4><p>监控异常签名/大额转出；私钥疑似泄露立即转移资产（若可能）并撤销授权（EIP-7702/approve 清理）。</p></div>
+</div>
+</section>
+<section id="s6"><h2><span class="num">06</span>结论</h2>
+<ol><li>地址从私钥单向导出（secp256k1/Ed25519 → 哈希截断），这条流水线不可逆；因此安全边界就是<strong>私钥与助记词的生成与保管</strong>，不涉及任何「地址会被破解」的假设。</li><li>BIP-39/32 的助记词 = 主密钥；硬化派生阻止「子私钥 + xpub 反推父私钥」，xpub 可用于只读监控但不得与子私钥同域。</li><li>链上资产损失绝大多数不在算法被破，而在随机数复用（Profanity 2022）、盲签/授权钓鱼（Permit）、助记词泄露与单点热钥；防线是确定性签名、签名内容可读可限、多签/MPC 与离线保管。</li></ol>
+<p><strong>边界</strong>：曲线与地址算法为公开规范（secp256k1/SEC1、BIP-39/32/44/340、EIP-55/155/191/712）；本机未单独测 secp256k1 签名性能，参照同机 ECDSA P-256 实测；Profanity 事件约为 330 万美元（公开报道口径），Wintermute 的 1.6 亿美元事件亦与 Profanity 生成地址相关；事件金额与归因以公开报告为准。</p>
+</section>
+<div class="lede">
+<div class="lh">下一卷 · 11 阈值签名、多签与 MPC 托管</div>
+<p>如果私钥不能完整存在于任何一台机器，还能签出合法签名吗？下一卷讲多签、阈值签名（TSS）与 MPC 的边界：2-of-3 到底拆的是什么、GG18/FROST 各要几轮、以及交易所热/温/冷钱包该怎么配。</p>
+</div>
+<footer class="pager"><a href="09-authn.html"><b>上一卷</b>09 · 口令与 Passkey</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="11-mpc.html"><b>下一卷</b>11 · 阈值签名 / MPC</a></footer>
+<p class="foot">「应用密码学工程笔记」第 10 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>

@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RSA · 密码学算法笔记</title>
+<title>RSA：陷门置换与填充 · 应用密码学工程笔记</title>
 <style>
 :root{
---bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
 --line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
 --teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
 --ok:#1f6b4f;--ok-soft:#e9f3ee;
@@ -20,13 +20,15 @@ a{color:var(--accent)}
 /* top bar */
 .topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
 backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:26px;height:56px}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
 .brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
 .brand span{color:var(--accent)}
-.topnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
 .topnav a:hover{background:var(--line-2);color:var(--ink)}
 .topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
 /* hero */
 header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
 .hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
@@ -44,6 +46,7 @@ nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color
 nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
 nav.toc a:hover{color:var(--accent)}
 nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
 main{min-width:0}
 section{margin-bottom:44px;scroll-margin-top:72px}
 h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
@@ -110,16 +113,44 @@ vertical-align:2px;margin-left:6px}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
 .kv dt{color:var(--ink-3)}
 .kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
 footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
-display:flex;justify-content:space-between;gap:16px;font-size:13px}
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
 footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
-padding:10px 15px;background:var(--paper)}
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
 footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
 footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
 .foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
 @media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
-.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}h1{font-size:27px}
-.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
 @media print{
   @page{size:A4;margin:0}
   body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
@@ -130,12 +161,16 @@ footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600
   .layout{display:block}
   section{margin-bottom:16pt}
   h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
-  figure,table,.card,.stat,.note,.warnb{break-inside:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
   .tw{overflow:visible}
   figure{padding:8px 6px 2px}figcaption{font-size:8pt}
   th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
   .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
   .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
   .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
   pre.code{background:#f4f2ee;color:#222;font-size:8pt}
   a{color:inherit;text-decoration:none}
@@ -145,23 +180,27 @@ footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
-  <a class="brand" href="index.html">密码学<span>·</span>算法笔记</a>
-  <nav class="topnav"><a href="index.html">密码学算法地图</a><a href="rsa.html" class="on">RSA</a><a href="ecc.html">椭圆曲线 · ECDSA · EdDSA</a><a href="symmetric.html">对称加密与哈希</a><a href="compare.html">选型 · 实测 · 迁移</a></nav>
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="index.html">← 上一卷</a><a class="navlink" href="02-ecc.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">01 / 20 · 一 · 非对称原语</span>
 </div></header>
 <header class="hero"><div class="hero-in">
-  <div class="kicker">Public-key encryption</div>
-  <h1>RSA</h1>
+  <div class="kicker">01 · Public-key encryption</div>
+  <h1>RSA：陷门置换与填充</h1>
   <p class="deck">1977 年由 Rivest、Shamir、Adleman 提出，是第一个同时具备加密与签名能力的实用公钥算法。它的全部安全性建立在一个假设上：分解两个大素数之积很难。这个假设至今没有被经典计算机打破，但它的工程实现被打破了无数次。</p>
-  <div class="meta"><span><b>主题</b> 应用密码学 · 算法原理与工程选型</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>版本</b> v1.0 · 2026.12</span></div>
+  <div class="meta"><span><b>卷次</b> 01 / 20　一 · 非对称原语</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
 </div></header>
 <div class="wrap"><div class="layout">
-<nav class="toc"><div class="tl">本页目录</div><a href="#s1">一句话原理：有陷门的置换</a>
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">一句话原理：有陷门的置换</a>
 <a href="#s2">密钥生成：五步，其中两步最容易出错</a>
 <a href="#s3">加密与签名：同一个置换，两个方向</a>
 <a href="#s4">填充：RSA 真正的战场</a>
 <a href="#s5">实现层的六个坑</a>
 <a href="#s6">密钥长度与寿命</a>
-<a href="#s7">工程建议</a></nav>
+<a href="#s7">工程建议</a><a class="back" href="index.html">← 返回系列地图</a></nav>
 <main>
 <div class="lede">
 <div class="lh">本页速览</div>
@@ -577,8 +616,8 @@ openssl rsa -in key.pem -text -noout | head -20</code></pre>
 <div class="lh">下一页</div>
 <p>RSA 的困境在于「为了 128 位安全要付 3072 位密钥和毫秒级签名」。椭圆曲线用完全不同的数学——有限域上的点群——把同样强度压缩到 256 位密钥和 64 字节签名。代价是几何直觉更难，以及一个致命细节：签名用的随机数只要重复一次，私钥就没了。</p>
 </div>
-<footer class="pager"><a href="index.html"><b>上一页</b>密码学算法地图</a><a href="ecc.html"><b>下一页</b>椭圆曲线 · ECDSA · EdDSA</a></footer>
-<p class="foot">本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准。实测数据来自本机单线程基准，用于相对比较，不代表生产吞吐。</p>
+<footer class="pager"><a href="index.html"><b>上一卷</b>00 · 算法地图</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="02-ecc.html"><b>下一卷</b>02 · 椭圆曲线</a></footer>
+<p class="foot">「应用密码学工程笔记」第 01 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
 </main>
 </div></div>
 </body>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PKI、X.509 证书与 mTLS · 应用密码学工程笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="05-random.html">← 上一卷</a><a class="navlink" href="07-tls.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">06 / 20 · 三 · 协议与密钥管理</span>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">06 · PKI &amp; certificates</div>
+  <h1>PKI、X.509 证书与 mTLS</h1>
+  <p class="deck">密钥交换只证明「某把公钥今天和你协商出了密钥」，不证明「这把公钥属于 example.com」。把公钥与身份绑定的是 PKI：一张由 CA 签名的 X.509 证书、一条到信任锚的链，以及一套在每次握手时执行的路径验证。这一层的工程事故不比算法少——吊销长期失灵、有效期越压越短、CA 被入侵能一次签出全网伪造证书。</p>
+  <div class="meta"><span><b>卷次</b> 06 / 20　三 · 协议与密钥管理</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">一张证书的解剖</a>
+<a href="#s2">信任链与路径验证</a>
+<a href="#s3">有效期：从 398 天到 47 天</a>
+<a href="#s4">吊销为什么长期失灵</a>
+<a href="#s5">信任链事故：CA 一旦失守</a>
+<a href="#s6">mTLS 与工作负载身份</a>
+<a href="#s7">工程清单</a>
+<a href="#s8">结论</a><a class="back" href="index.html">← 返回系列地图</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本卷速览</div>
+<p>证书 = TBS 字段 + 签名算法 + CA 签名，本质是一个被签名的 JSON 式的键值记录（DER/ASN.1 编码）。验证 = 从信任锚出发，对链上每一张证书检查签名、有效期、基本约束（是否 CA、路径长度）、用途（KeyUsage/EKU）、名称约束，最后检查主机名是否匹配 SAN。</p>
+<p>有效期正在被压缩：CA/B Forum 的 SC-081 把上限从 398 天压到 <strong>200 天（2026-03-15 起）→ 100 天（2027-03-15）→ 47 天（2029-03-15）</strong>；OCSP 被 Let's Encrypt 停止支持、短周期证书 + ACME 自动化正在替代吊销。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">证书上限（2026-03 起）</div><div class="sv">200 天</div><div class="sn">CA/B Forum SC-081；之后 100 天（2027）、47 天（2029）</div></div>
+<div class="stat"><div class="sl">自签证书 DER（P-256）</div><div class="sv">391 B</div><div class="sn">本机实测；RSA-2048 787 B，Ed25519 326 B</div></div>
+<div class="stat"><div class="sl">自签证书 DER（ML-DSA-44）</div><div class="sv">3,987 B</div><div class="sn">约 P-256 的 10 倍；全链迁移后握手多 15–17 KB</div></div>
+<div class="stat"><div class="sl">CT 日志强制</div><div class="sv">2018 起</div><div class="sn">Chrome 要求公开证书带 SCT，否则不信任</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>一张证书的解剖</h2>
+<p>X.509 v3 证书在线上最常见的编码是 DER（二进制的 ASN.1），文本形式是 PEM（<code>-----BEGIN CERTIFICATE-----</code> 包裹的 Base64）。结构只有三层：</p>
+<figure>
+<svg viewBox="0 0 700 292" role="img" aria-label="X.509 证书的字段结构"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.6">
+    <text x="14" y="18" font-size="9.5" fill="#9a948d">Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }</text>
+
+    <!-- TBS -->
+    <rect x="24" y="30" width="382" height="236" rx="6" fill="#faf8f5" stroke="#d9d4ce"/>
+    <text x="38" y="48" font-size="9.8" font-weight="650" fill="#5b3fa8">tbsCertificate（被签名的部分）</text>
+
+    <g>
+      <rect x="38" y="58" width="354" height="22" rx="3" fill="#fff" stroke="#e4e0da"/><text x="50" y="73" fill="#454240">version（v3）　serialNumber（≤20 字节，随机）</text>
+      <rect x="38" y="84" width="354" height="22" rx="3" fill="#fff" stroke="#e4e0da"/><text x="50" y="99" fill="#454240">signature（算法 OID：ecdsa-with-SHA256…）</text>
+      <rect x="38" y="110" width="168" height="40" rx="3" fill="#f1edf9" stroke="#d9cff0"/><text x="50" y="126" fill="#5b3fa8" font-weight="600">issuer</text><text x="50" y="140" fill="#7b7671">CA 的可分辨名（DN）</text>
+      <rect x="212" y="110" width="180" height="40" rx="3" fill="#e8f2f3" stroke="#c8e0e2"/><text x="224" y="126" fill="#16636e" font-weight="600">validity</text><text x="224" y="140" fill="#5f6e70">notBefore / notAfter</text>
+      <rect x="38" y="154" width="354" height="22" rx="3" fill="#fff" stroke="#e4e0da"/><text x="50" y="169" fill="#454240">subject（证书主体 DN；现代证书常为空，见 SAN）</text>
+      <rect x="38" y="180" width="354" height="34" rx="3" fill="#e9f3ee" stroke="#cbe3d7"/><text x="50" y="196" fill="#1f6b4f" font-weight="600">subjectPublicKeyInfo：算法 + 公钥比特串</text><text x="50" y="209" fill="#546a60">P-256 公钥 65 B（DER 91 B）；ML-DSA-44 公钥 1,312 B（DER 1,334 B）</text>
+      <rect x="38" y="218" width="354" height="40" rx="3" fill="#fff" stroke="#e4e0da"/>
+      <text x="50" y="232" fill="#5b3fa8" font-weight="600">extensions ［3］（真正决定信任的字段）</text>
+      <text x="50" y="247" fill="#7b7671">SAN（DNS/IP/URI）· BasicConstraints · KeyUsage · EKU · NameConstraints · CRLDP · AIA · SCT</text>
+    </g>
+
+    <!-- 签名区 -->
+    <rect x="420" y="30" width="256" height="82" rx="6" fill="#fff" stroke="#e4e0da"/>
+    <text x="434" y="48" font-size="9.8" fill="#454240" font-weight="600">signatureAlgorithm</text>
+    <text x="434" y="64" font-size="9" fill="#7b7671">与 TBS 内算法一致，禁止混合</text>
+    <text x="434" y="80" font-size="9" fill="#7b7671">（防止算法替换攻击）</text>
+    <text x="434" y="100" font-size="8.8" fill="#9a948d">例：ecdsa-with-SHA256 / RSASSA-PSS</text>
+
+    <rect x="420" y="122" width="256" height="86" rx="6" fill="#5b3fa8"/>
+    <text x="434" y="142" font-size="9.8" fill="#fff" font-weight="600">signatureValue</text>
+    <text x="434" y="160" font-size="9" fill="#d8cdf0">CA 的私钥对 tbsCertificate</text>
+    <text x="434" y="175" font-size="9" fill="#d8cdf0">DER 编码的哈希做签名</text>
+    <text x="434" y="195" font-size="8.6" fill="#b9a9e6">P-256：DER 签名约 70 B　·　ML-DSA-44：2,420 B</text>
+
+    <rect x="420" y="222" width="256" height="44" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="434" y="240" font-size="9" fill="#454240">本机实测自签证书 DER：</text>
+    <text x="434" y="256" font-size="9" fill="#5b3fa8" font-weight="600">RSA-2048 787 B · P-256 391 B · Ed25519 326 B</text>
+
+    <text x="24" y="284" font-size="9" fill="#7b7671">验证时先看 extensions：没有 SAN 的证书、BasicConstraints 为 CA:TRUE 的终端证书、EKU 不含 serverAuth 的证书，都不该通过。</text>
+  </g>
+</svg>
+<figcaption>图 1　X.509 v3 证书结构。真正决定信任的是 extensions：BasicConstraints 决定能不能当 CA、KeyUsage/EKU 决定能干什么、SAN 决定属于哪个主机名、NameConstraints 限制子 CA 能签什么。CN 从 2017 年起已不再用于主机名匹配。</figcaption>
+</figure>
+<p>几个关系到安全性的细节：</p>
+<div class="tw"><table>
+<thead><tr>
+<th>字段</th>
+<th>典型值 / 规则</th>
+<th>如果写错</th>
+</tr></thead><tbody>
+<tr>
+<td class="mono"><code>serialNumber</code></td>
+<td>随机、≤20 字节（CA/B 要求至少 64 bit 熵）</td>
+<td>序号碰撞导致吊销/审计困难</td>
+</tr>
+<tr>
+<td class="mono"><code>validity</code></td>
+<td>受 CA/B Forum 上限约束；推荐 90 天甚至更短</td>
+<td>长寿命证书把私钥泄露的风险窗口拉长</td>
+</tr>
+<tr>
+<td class="mono"><code>SAN</code></td>
+<td>所有需要的 DNS/IP/URI 全部列入；可含通配符</td>
+<td>只靠 CN 匹配 → 现代浏览器直接拒绝</td>
+</tr>
+<tr>
+<td class="mono"><code>BasicConstraints</code></td>
+<td>终端证书 <code>CA:FALSE</code>；CA 证书 <code>CA:TRUE, pathlen</code></td>
+<td>终端证书可签子证书 → 信任链被利用</td>
+</tr>
+<tr>
+<td class="mono"><code>KeyUsage</code> / <code>EKU</code></td>
+<td>叶子证书至少 <code>digitalSignature</code>；服务器 <code>serverAuth</code>，客户端 <code>clientAuth</code></td>
+<td>一张签名证书既能做证书又能做 TLS</td>
+</tr>
+<tr>
+<td class="mono"><code>NameConstraints</code></td>
+<td>子 CA 限制在指定域名/IP 范围</td>
+<td>企业中间 CA 被入侵后可签发任意域名</td>
+</tr>
+<tr>
+<td class="mono"><code>AIA</code> / <code>CRLDP</code></td>
+<td>签发者证书位置 / 吊销列表位置</td>
+<td>链构建失败或无法检查吊销</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s2"><h2><span class="num">02</span>信任链与路径验证</h2>
+<p>浏览器/操作系统内置一组<strong>信任锚</strong>（根证书），不信任任何不在链上的东西。服务器发送叶子证书外加若干中间证书；根证书通常不在链里（已在本地信任库）。验证算法在 RFC 5280 §6 中定义，实际实现（OpenSSL、BoringSSL、Go <code>crypto/x509</code>、rustls-webpki）遵循同一套步骤：</p>
+<figure>
+<svg viewBox="0 0 700 286" role="img" aria-label="证书链路径验证流程"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.6">
+    <text x="14" y="18" font-size="9.5" fill="#9a948d">从信任锚出发，逐张验证到叶子证书；任一环失败即拒连</text>
+
+    <!-- 链 -->
+    <rect x="24" y="36" width="170" height="54" rx="6" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="109" y="56" text-anchor="middle" fill="#1f6b4f" font-weight="650">信任锚（根证书）</text>
+    <text x="109" y="72" text-anchor="middle" fill="#5e7068" font-size="8.6">预装在系统/浏览器信任库</text>
+    <text x="109" y="84" text-anchor="middle" fill="#7b7671" font-size="8.2">永不通过网络下发</text>
+
+    <path d="M194 63 L234 63" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="236" y="36" width="170" height="54" rx="6" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="321" y="56" text-anchor="middle" fill="#5b3fa8" font-weight="650">中间 CA（可多级）</text>
+    <text x="321" y="72" text-anchor="middle" fill="#6e6480" font-size="8.6">由根签发，随握手一起发</text>
+    <text x="321" y="84" text-anchor="middle" fill="#7b7671" font-size="8.2">CA:TRUE，可带 NameConstraints</text>
+
+    <path d="M406 63 L446 63" stroke="#8f8899" marker-end="url(#ar-2)"/>
+    <rect x="448" y="36" width="228" height="54" rx="6" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="562" y="56" text-anchor="middle" fill="#16636e" font-weight="650">叶子证书（本服务）</text>
+    <text x="562" y="72" text-anchor="middle" fill="#55757a" font-size="8.6">SAN = api.example.com + 通配符</text>
+    <text x="562" y="84" text-anchor="middle" fill="#7b7671" font-size="8.2">来源：证书文件或 ACME 自动签发</text>
+
+    <!-- 验证步骤 -->
+    <line x1="24" y1="110" x2="676" y2="110" stroke="#efece7"/>
+    <text x="24" y="132" font-size="10" font-weight="650" fill="#1c1b1a">路径验证检查什么（RFC 5280 顺序）</text>
+
+    <g fill="#454240">
+      <rect x="24" y="144" width="208" height="50" rx="4" fill="#fff" stroke="#e4e0da"/>
+      <text x="36" y="161" font-size="9.4" font-weight="600" fill="#5b3fa8">① 签名与算法一致性</text>
+      <text x="36" y="176" font-size="8.6" fill="#7b7671">每张证书用 issuer 公钥验证签名；</text>
+      <text x="36" y="188" font-size="8.6" fill="#7b7671">TBS 内外算法 OID 必须一致。</text>
+
+      <rect x="246" y="144" width="208" height="50" rx="4" fill="#fff" stroke="#e4e0da"/>
+      <text x="258" y="161" font-size="9.4" font-weight="600" fill="#5b3fa8">② 主体名称链接</text>
+      <text x="258" y="176" font-size="8.6" fill="#7b7671">issuer DN == 上一级 subject DN；</text>
+      <text x="258" y="188" font-size="8.6" fill="#7b7671">用 AKI/SKI 辅助定位签发者。</text>
+
+      <rect x="468" y="144" width="208" height="50" rx="4" fill="#fff" stroke="#e4e0da"/>
+      <text x="480" y="161" font-size="9.4" font-weight="600" fill="#5b3fa8">③ 有效期</text>
+      <text x="480" y="176" font-size="8.6" fill="#7b7671">notBefore ≤ now ≤ notAfter；</text>
+      <text x="480" y="188" font-size="8.6" fill="#7b7671">根证书过期同样导致整链失效。</text>
+
+      <rect x="24" y="202" width="208" height="50" rx="4" fill="#fff" stroke="#e4e0da"/>
+      <text x="36" y="219" font-size="9.4" font-weight="600" fill="#5b3fa8">④ 基本约束与用途</text>
+      <text x="36" y="234" font-size="8.6" fill="#7b7671">CA 才能签子证书；路径长度受限；</text>
+      <text x="36" y="246" font-size="8.6" fill="#7b7671">EKU 必须包含 serverAuth / clientAuth。</text>
+
+      <rect x="246" y="202" width="208" height="50" rx="4" fill="#fff" stroke="#e4e0da"/>
+      <text x="258" y="219" font-size="9.4" font-weight="600" fill="#5b3fa8">⑤ 吊销状态</text>
+      <text x="258" y="234" font-size="8.6" fill="#7b7671">OCSP / CRL / Stapling；</text>
+      <text x="258" y="246" font-size="8.6" fill="#7b7671">软失败（查询超时就放行）是常态。</text>
+
+      <rect x="468" y="202" width="208" height="50" rx="4" fill="#5b3fa8"/>
+      <text x="480" y="219" font-size="9.4" font-weight="600" fill="#fff">⑥ 主机名匹配（最常被跳过）</text>
+      <text x="480" y="234" font-size="8.6" fill="#e1d8f2">对叶子证书的 SAN 做精确/通配符匹配，</text>
+      <text x="480" y="246" font-size="8.6" fill="#e1d8f2">不是 issuer，不是 CN；大小写不敏感。</text>
+    </g>
+
+    <text x="24" y="276" font-size="9" fill="#7b7671">六步中任何一步被关掉（`InsecureSkipVerify`、只验链不验主机名、忽略过期），整条链的保证都归零。</text>
+  </g>
+</svg>
+<figcaption>图 2　X.509 路径验证。工程上最容易犯的错是只做了 ①②③ 而跳过 ⑥：证书是给别的域名签的有效证书，签名链完全正确，但主机名不匹配——不检查就等于允许任意中间人用任意合法证书冒充你的服务。</figcaption>
+</figure>
+<p><strong>实现的坑</strong>（OpenSSL / Go / 自研都要注意）：</p>
+<ul><li><strong>信任锚不是「链里自己带的」</strong>：服务端发来的根证书不自动可信；必须来自本地 trust store（或应用显式配置的 CA bundle）。</li><li><strong>on-path 攻击者可以夹带额外证书</strong>（证书链注入），验证器必须只使用能构建到信任锚的路径，不要让最坏路径 O(n!) 拖垮 CPU。</li><li><strong>通配符规则</strong>：<code>*.example.com</code> 只匹配一级子域，不匹配 <code>a.b.example.com</code>，也不匹配 <code>example.com</code>；同理也不匹配 <code>*.com</code>。</li><li><strong>时间与时区</strong>：检查的是 UTC 对比；容器时钟漂移会让整批调用在证书生效/过期边界集体失败。</li><li><strong>吊销的软失败</strong>：OpenSSL、Go、Firefox 对 OCSP 不可达的默认策略并不一致，不能假设吊销被检查了。</li></ul>
+</section>
+<section id="s3"><h2><span class="num">03</span>有效期：从 398 天到 47 天</h2>
+<p>CA/B Forum 的 Ballot SC-081 在 2025 年通过，把公开信任 TLS 证书的最长有效期分三阶段压缩（并对域控验证复用期同步收紧）：</p>
+<figure>
+<svg viewBox="0 0 700 232" role="img" aria-label="公开 TLS 证书最长有效期时间线"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.6">
+    <text x="14" y="18" font-size="9.5" fill="#9a948d">公开信任 TLS 证书最长有效期（天）　CA/B Forum SC-081 分阶段</text>
+
+    <!-- 坐标：2020-01 → 2029-12，x 44..676；每年 70.2px -->
+    <line x1="44" y1="170" x2="676" y2="170" stroke="#d5cfc7"/>
+    <g fill="#b3aca4" font-size="8.4" text-anchor="middle">
+      <text x="44" y="186">2020</text><text x="114.2" y="186">2021</text><text x="184.4" y="186">2022</text>
+      <text x="254.6" y="186">2023</text><text x="324.8" y="186">2024</text><text x="395" y="186">2025</text>
+      <text x="465.2" y="186">2026</text><text x="535.4" y="186">2027</text><text x="605.6" y="186">2028</text><text x="675.8" y="186">2029</text>
+    </g>
+    <g stroke="#d5cfc7">
+      <line x1="44" y1="166" x2="44" y2="174"/><line x1="184.4" y1="166" x2="184.4" y2="174"/>
+      <line x1="324.8" y1="166" x2="324.8" y2="174"/><line x1="465.2" y1="166" x2="465.2" y2="174"/>
+      <line x1="605.6" y1="166" x2="605.6" y2="174"/>
+    </g>
+
+    <!-- y: 398 -> y=56 ; 200 -> y=88 ; 100 -> y=124 ; 47 -> y=148 -->
+    <text x="40" y="60" text-anchor="end" font-size="8.4" fill="#9a948d">398 天</text>
+    <text x="40" y="92" text-anchor="end" font-size="8.4" fill="#9a948d">200 天</text>
+    <text x="40" y="128" text-anchor="end" font-size="8.4" fill="#9a948d">100 天</text>
+    <text x="40" y="152" text-anchor="end" font-size="8.4" fill="#9a948d">47 天</text>
+
+    <!-- 398 段：2020-09-01 → 2026-03-15 -->
+    <path d="M95 56 L465.2 56 L465.2 88" fill="none" stroke="#5b3fa8" stroke-width="2.2"/>
+    <circle cx="95" cy="56" r="3.5" fill="#5b3fa8"/>
+    <text x="102" y="46" font-size="8.8" fill="#5b3fa8" font-weight="600">2020-09 起：398 天</text>
+    <text x="102" y="68" font-size="8.2" fill="#7b7671">Apple/Chrome/CA/B 同步收紧</text>
+
+    <!-- 200 段：2026-03-15 → 2027-03-15 -->
+    <path d="M465.2 88 L535.4 88 L535.4 124" fill="none" stroke="#16636e" stroke-width="2.2"/>
+    <circle cx="465.2" cy="88" r="3.5" fill="#16636e"/>
+    <text x="474" y="82" font-size="8.8" fill="#16636e" font-weight="600">2026-03-15：200 天</text>
+    <text x="474" y="100" font-size="8.2" fill="#7b7671">本图数据截至 2026-12：当前生效</text>
+
+    <!-- 100 段：2027-03-15 → 2029-03-15 -->
+    <path d="M535.4 124 L605.6 124 L605.6 148" fill="none" stroke="#a8431f" stroke-width="2.2"/>
+    <circle cx="535.4" cy="124" r="3.5" fill="#a8431f"/>
+    <text x="543" y="140" font-size="8.8" fill="#a8431f" font-weight="600">2027-03：100 天</text>
+
+    <!-- 47 段 -->
+    <path d="M605.6 148 L676 148" fill="none" stroke="#a8431f" stroke-width="2.2" stroke-dasharray="4 3"/>
+    <circle cx="605.6" cy="148" r="3.5" fill="#a8431f"/>
+    <text x="614" y="164" font-size="8.8" fill="#a8431f" font-weight="600">2029-03-15：47 天</text>
+
+    <text x="44" y="212" font-size="9" fill="#7b7671">有效期每缩短一档，人工换证的成本就升一档：47 天意味着一年至少 8 次续期，只能靠 ACME/ACME 类自动化与集中式证书管理。</text>
+    <text x="44" y="226" font-size="9" fill="#9a948d">来源：CA/B Forum Ballot SC-081（2025 通过）；Let's Encrypt 默认 90 天并推动 ARI 自动续期，2025 年停止 OCSP 服务。</text>
+  </g>
+</svg>
+<figcaption>图 3　公开 TLS 证书有效期时间线（真实年份等比）。2026-03 起上限 200 天、2027-03 起 100 天、2029-03 起 47 天；证书库存里每一个手工续期的证书都是未来的一次故障。</figcaption>
+</figure>
+<p><strong>自动化是唯一可行路径</strong>：ACME（RFC 8555）用 HTTP-01 / DNS-01 / TLS-ALPN-01 挑战证明域名控制权，自动签发并部署；ACME 客户端（certbot、lego、acme.sh、Caddy 内置）按有效期前 1/3 续期。生产上还应：</p>
+<ul><li>把证书和私钥放进密钥管理（Vault PKI、cert-manager、云 ACM），不要手工拷贝 <code>.pem</code> 文件到服务器。</li><li>用 CAA 记录限制哪些 CA 可为你的域名签发（<code>example.com. CAA 0 issue "letsencrypt.org"</code>）。</li><li>用证书透明日志（CT）监控自己的域名：<code>crt.sh</code>、Cloudflare CT alerts、Cert Spotter 能发现错误签发或内部泄露的域名。</li></ul>
+</section>
+<section id="s4"><h2><span class="num">04</span>吊销为什么长期失灵</h2>
+<p>证书被提前泄露/误签后，本应靠吊销让依赖方立即拒绝。但二十多年实践证明吊销链条非常脆弱：</p>
+<div class="tw"><table>
+<thead><tr>
+<th>机制</th>
+<th>怎么工作</th>
+<th>为什么不够</th>
+</tr></thead><tbody>
+<tr>
+<td>CRL</td>
+<td>CA 定期发布被吊销序列号列表</td>
+<td>文件越来越大、更新延迟、客户端不一定下载</td>
+</tr>
+<tr>
+<td>OCSP</td>
+<td>在线查询单个证书状态</td>
+<td>隐私泄露（CA 知道你访问谁）；可用性差；多数实现是<strong>软失败</strong>（查不到就放行）</td>
+</tr>
+<tr>
+<td>OCSP Stapling</td>
+<td>服务器缓存 OCSP 响应随握手下发</td>
+<td>依赖服务器正确配置与刷新；被攻击者阻断时仍会软失败</td>
+</tr>
+<tr>
+<td>Must-Staple</td>
+<td>证书标记必须带 Stapling</td>
+<td>配置复杂、兼容性差，部署率低</td>
+</tr>
+<tr>
+<td>短寿命证书</td>
+<td>90 天 / 更短，过期即失效</td>
+<td>把「撤销」问题转化成「续期」问题；不能即时吊销，但把窗口缩到小时/天级</td>
+</tr>
+</tbody></table></div>
+<p>2025 年 Let's Encrypt 停止 OCSP 支持、各大浏览器与研究界推动 CRLite/短寿命证书，方向已经明确：<strong>用短周期 + 自动续期替代对吊销的依赖</strong>；CRL/OCSP 只作为纵深防御保留。</p>
+</section>
+<section id="s5"><h2><span class="num">05</span>信任链事故：CA 一旦失守</h2>
+<ul><li><strong>DigiNotar（2011）</strong>：荷兰 CA 被入侵，攻击者签发了包括 <code>*.google.com</code> 在内数百张证书，用于伊朗境内的中间人；被各大浏览器移除信任，公司破产。教训：CA 的系统安全是全网的单点。</li><li><strong>Symantec（2017）</strong>：Google 调查发现 Symantec 的 CA 部门存在多次误签与流程失控，Chrome/Firefox 宣布逐步不信任其证书，最终 CA 业务出售给 DigiCert。</li><li><strong>Let's Encrypt 交叉签名到期（2024）</strong>：旧 Android 设备依赖的交叉签名 <code>DST Root CA X3</code> 过期导致部分客户端大面积报错，暴露了长尾客户端对旧根路径的依赖。</li><li><strong>Entrust（2024）</strong>：因多次合规与吊销流程问题，Chrome 与 Mozilla 宣布不再信任其新签发证书，大量企业/SaaS 被迫在数月内换 CA。</li></ul>
+<p>共同点：事故都<strong>不是</strong>伪造了某个签名算法，而是<strong>签发流程与治理</strong>出了问题。所以 <code>Certificate Transparency</code>（RFC 6962）要求所有公开信任证书把 SCT 提交到公开日志：任何 CA 签了你的域名，全世界都能查到。</p>
+</section>
+<section id="s6"><h2><span class="num">06</span>mTLS 与工作负载身份</h2>
+<p>服务间双向 TLS 的配置要点（也和云端工作负载身份相通）：</p>
+<ul><li>服务端要求客户端证书；客户端验证服务端主机名与 EKU（服务器 <code>serverAuth</code>，客户端 <code>clientAuth</code>）。</li><li>签发专用内部 CA（不要用公开 CA 签 mTLS 证书），或使用 SPIFFE/SPIRE 发放短期 X.509 SVID：SAN 里是 <code>spiffe://trust-domain/path</code>，有效期可短至分钟/小时级。</li><li>校验必须同时检查 SAN、EKU、链到内部信任锚；不要只检查「有证书」。</li><li>内部证书同样面临 47 天趋势？公开 CA 的 47 天上限不直接约束内部 CA，但短期+自动轮换是同向最佳实践。</li></ul>
+<pre class="code"><code># 观察一张公网证书的完整链与有效期
+openssl s_client -connect example.com:443 -servername example.com -showcerts &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+
+# 验证证书链（指定信任锚）
+openssl verify -CAfile internal-root.pem -untrusted intermediate.pem server.pem</code></pre>
+</section>
+<section id="s7"><h2><span class="num">07</span>工程清单</h2>
+<div class="cards">
+<div class="card"><h4>用 SAN 而不是 CN</h4><p>所有主机名/IP/URI 进 SAN；通配符只覆盖一级子域且不匹配裸域；代码里永远做主机名校验。</p></div>
+<div class="card"><h4>保留基本约束</h4><p>终端证书 CA:FALSE；中间 CA 带 pathlen 与 NameConstraints；校验 EKU 的 serverAuth/clientAuth。</p></div>
+<div class="card"><h4>链要短而完整</h4><p>只发中间证书、不发根；控制链长度（≤3 级）；用 <code>openssl s_client -showcerts</code> 验证实际下发内容。</p></div>
+<div class="card"><h4>把续期自动化</h4><p>ACME + cert-manager/Vault PKI；监控到期时间，告警阈值 ≤1/3 有效期；2029 年后 47 天周期无法手工维护。</p></div>
+<div class="card"><h4>接受吊销的边界</h4><p>不要假设 OCSP 一定被检查；关键场景缩短证书寿命或用 CRLite；内部吊销用短寿命 SVID。</p></div>
+<div class="card"><h4>公开日志监控</h4><p>为所有域名开 CT 监控与 CAA，发现非授权签发。</p></div>
+<div class="card"><h4>mTLS 正确校验</h4><p>内部专用 CA；校验 SAN/EKU/链；短期 SVID 自动轮换；不要用 <code>verify=False</code> 或只验链不验主机名。</p></div>
+<div class="card"><h4>迁移预留</h4><p>证书里换 ML-DSA 会让证书从约 0.4 KB 涨到 4 KB，提前在 06/17 卷的链大小预算里评估。</p></div>
+</div>
+</section>
+<section id="s8"><h2><span class="num">08</span>结论</h2>
+<ol><li>证书本质是「CA 对一组字段的签名」，决定安全的是 extensions 与路径验证，而不是算法本身；工程上最容易死在跳过主机名校验或信任了链里自带的根。</li><li>有效期被 CA/B Forum 压到 200 天（2026-03）→ 100 天（2027-03）→ 47 天（2029-03），自动化续期（ACME）与集中证书管理从「优化项」变成「生存项」。</li><li>吊销机制（CRL/OCSP/Stapling）在可用性与隐私上都有硬伤，行业正用短寿命证书 + CT 日志监控替代；CA 被攻陷（DigiNotar、Symantec、Entrust）是系统性风险，CT 是唯一全网可见的早期预警。</li></ol>
+<p><strong>边界</strong>：证书 DER 字节为本机 OpenSSL 3.5.2 自签实测（2026-12-18，CN=example.test，P-256 曲线 prime256v1）；CA/B Forum 有效期时间表以 SC-081 为准（写稿前复核）；OCSP 停止支持等厂商行为以 2026-12 前公告为据。</p>
+</section>
+<div class="lede">
+<div class="lh">下一卷 · 07 TLS 1.3、QUIC 与握手密码学</div>
+<p>证书解决「对端是谁」，下一卷把它放进一次真实的 1-RTT 握手里：六个原语各在哪一步上场、密钥调度表的每一格从哪来、0-RTT 为什么有重放风险，以及 X25519MLKEM768 让 ClientHello 多出 1,216 字节的细节。</p>
+</div>
+<footer class="pager"><a href="05-random.html"><b>上一卷</b>05 · 随机数</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="07-tls.html"><b>下一卷</b>07 · TLS 1.3 / QUIC</a></footer>
+<p class="foot">「应用密码学工程笔记」第 06 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>

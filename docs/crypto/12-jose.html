@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API 鉴权与 JOSE：JWT、OAuth、HMAC 签名 · 应用密码学工程笔记</title>
+<style>
+:root{
+--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#454240;--ink-3:#7b7671;--ink-4:#9a948d;
+--line:#e4e0da;--line-2:#efece7;--accent:#5b3fa8;--accent-soft:#f1edf9;
+--teal:#16636e;--teal-soft:#e8f2f3;--warn:#a8431f;--warn-soft:#fbeee8;
+--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,246,244,.93);
+backdrop-filter:saturate(160%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:56px}
+.brand{font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.topnav a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 11px;border-radius:6px;white-space:nowrap}
+.topnav a:hover{background:var(--line-2);color:var(--ink)}
+.topnav a.on{background:var(--accent);color:#fff;font-weight:600}
+.topnav a.navlink{color:var(--ink-3)}
+.volnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;letter-spacing:.02em}
+/* hero */
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.hero-in{max-width:1240px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-size:36px;line-height:1.22;margin:0 0 14px;letter-spacing:-.023em;font-weight:700}
+.deck{font-size:16.5px;color:var(--ink-2);max-width:800px;line-height:1.75;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:38px 24px 90px}
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:50px;align-items:start}
+nav.toc{position:sticky;top:82px;font-size:13px;border-left:2px solid var(--line);padding-left:16px}
+nav.toc .tl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;font-weight:600}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:3.5px 0;line-height:1.45}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.sub{padding-left:12px;font-size:12.2px;color:var(--ink-3)}
+nav.toc a.back{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+main{min-width:0}
+section{margin-bottom:44px;scroll-margin-top:72px}
+h2{font-size:24px;line-height:1.35;margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:11px;font-weight:700;letter-spacing:-.012em}
+h2 .num{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+h3{font-size:17px;margin:28px 0 9px;font-weight:650;letter-spacing:-.005em}
+h4{font-size:14.5px;margin:0 0 5px;font-weight:650}
+p{margin:0 0 13px;color:var(--ink-2)}
+strong{color:var(--ink);font-weight:650}
+em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line)}
+ul,ol{margin:0 0 15px;padding-left:21px;color:var(--ink-2)}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2)}
+blockquote p{margin:0}
+/* components */
+.lede{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 30px}
+.lede .lh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.lede p{margin:0;font-size:14px;line-height:1.8}
+.lede p+p{margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 15px 12px;min-width:0}
+.sl{font-size:11.5px;color:var(--ink-3);margin-bottom:7px;overflow-wrap:anywhere}
+.sv{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv small{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:6px 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.card h4{margin-bottom:4px;font-size:14px}
+.card p{margin:0;font-size:13.2px;line-height:1.65}
+.note,.warnb{background:var(--accent-soft);border:1px solid #e0d8f2;border-left:3px solid var(--accent);
+border-radius:6px;padding:13px 17px;margin:16px 0 20px}
+.note .ct,.warnb .ct{font-weight:650;color:var(--accent);margin-bottom:5px;font-size:13.5px}
+.warnb{background:var(--warn-soft);border-color:#f0d8cc;border-left-color:var(--warn)}
+.warnb .ct{color:var(--warn)}
+.note p,.warnb p{margin:0 0 7px;font-size:13.3px;line-height:1.7}
+.note p:last-child,.warnb p:last-child{margin:0}
+.note ul,.warnb ul{margin:4px 0 0;font-size:13.3px}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.9px}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:9px 11px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);font-size:11.8px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdfcfa}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 18px 10px}
+figure svg{display:block;width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+figcaption{font-size:11.8px;color:var(--ink-3);margin-top:9px;text-align:center;line-height:1.6}
+pre.code{background:#1f1d22;color:#e8e3f0;border-radius:8px;padding:15px 18px;overflow-x:auto;
+font-family:var(--mono);font-size:12.3px;line-height:1.7;margin:12px 0 20px}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+.formula{font-family:var(--mono);font-size:12.8px;background:#faf8f5;border:1px solid var(--line);
+border-radius:6px;padding:12px 16px;margin:10px 0 18px;color:#33302c;line-height:2.05;overflow-x:auto}
+.formula b{color:var(--accent);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+padding:2px 7px;border-radius:4px;background:var(--teal-soft);color:var(--teal);font-weight:600;
+vertical-align:2px;margin-left:6px}
+.tag.p{background:var(--accent-soft);color:var(--accent)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.2px;margin:8px 0 20px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink-2)}
+/* series map (index only) */
+.series-map{margin:0 0 12px}
+.sm-part{margin-bottom:20px}
+.sm-ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sm-ph:before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sm-card:hover{border-color:var(--accent)}
+.sm-card.cur{border-color:var(--accent);background:var(--accent-soft)}
+.sm-top{display:flex;align-items:baseline;gap:7px}
+.sm-no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none}
+.sm-ti{font-size:13.2px;font-weight:650;color:var(--ink);line-height:1.5}
+.sm-st{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;margin-left:auto;flex:none;
+background:var(--line-2);color:var(--ink-3);letter-spacing:.02em}
+.sm-st.new{background:var(--teal-soft);color:var(--teal)}
+.sm-st.old{background:var(--ok-soft);color:var(--ok)}
+.sm-st.mix{background:var(--accent-soft);color:var(--accent)}
+.sm-de{font-size:11.4px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.path-list{display:grid;gap:8px;margin:8px 0 20px}
+.path-item{display:flex;gap:10px;align-items:baseline;font-size:13.2px;color:var(--ink-2);background:var(--paper);
+border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.path-item .pn{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex:none;width:74px}
+.path-item .seq{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);line-height:1.7}
+/* pager */
+footer.pager{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:stretch}
+footer.pager a{text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;
+padding:10px 15px;background:var(--paper);flex:1 1 0;min-width:0}
+footer.pager a:hover{border-color:var(--accent);color:var(--accent)}
+footer.pager a b{display:block;font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+footer.pager a.nx{text-align:right}
+footer.pager a.mid{flex:0 0 auto;text-align:center;color:var(--ink-3);font-size:12px}
+footer.pager span.ghost{flex:1 1 0}
+.foot{margin-top:26px;font-size:11.8px;color:var(--ink-3);line-height:1.7}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}
+.stat-row{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.sm-grid{grid-template-columns:1fr}h1{font-size:27px}
+.topnav{display:none}.hero-in{padding:0 18px}.wrap{padding:26px 18px 70px}.volnum{margin-left:auto}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;font-size:10pt;line-height:1.62;padding:14mm 12mm 13mm;overflow-x:hidden}
+  .topbar,nav.toc,footer.pager{display:none}
+  header.hero{padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid #ddd}
+  .hero-in{max-width:none;padding:0;margin:0}
+  .wrap{max-width:none;padding:0;margin:0;width:auto}
+  .layout{display:block}
+  section{margin-bottom:16pt}
+  h2{font-size:14pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}
+  figure,table,.card,.stat,.note,.warnb,.sm-card{break-inside:avoid}
+  .tw{overflow:visible}
+  figure{padding:8px 6px 2px}figcaption{font-size:8pt}
+  th,td{padding:4.5px 6px;font-size:8.4pt}th{white-space:normal}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .cards{grid-template-columns:1fr 1fr}
+  .sm-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card{padding:5px 7px;border-radius:5px}.sm-ti{font-size:8pt}.sm-de{display:none}.sm-ph{font-size:7pt;margin-bottom:4px}
+  .sm-part{margin-bottom:7px}
+  .path-item{padding:5px 8px;font-size:8.4pt}
+  .stat{padding:8px 9px 7px}.sl{font-size:7.8pt}.sv{font-size:14pt}.sn{font-size:7.6pt}
+  pre.code{background:#f4f2ee;color:#222;font-size:8pt}
+  a{color:inherit;text-decoration:none}
+  .pagebreak{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">应用密码学<span>·</span>工程笔记</a>
+  <nav class="topnav">
+    <a href="index.html">系列地图</a>
+    <a class="navlink" href="11-mpc.html">← 上一卷</a><a class="navlink" href="13-supply-chain.html">下一卷 →</a>
+  </nav>
+  <span class="volnum">12 / 20 · 四 · 应用战场</span>
+</div></header>
+<header class="hero"><div class="hero-in">
+  <div class="kicker">12 · API authn &amp; JOSE</div>
+  <h1>API 鉴权与 JOSE：JWT、OAuth、HMAC 签名</h1>
+  <p class="deck">开放接口要回答三件事：谁在调用（身份）、能不能做这件事（授权）、请求有没有被改/被重放（完整性与新鲜性）。Token、Cookie、API Key、请求签名各有边界；JWT 只是其中一种「自包含令牌」的编码格式，却因为库默认值与开发者的想当然，成了渗透测试里最高频的入口。</p>
+  <div class="meta"><span><b>卷次</b> 12 / 20　四 · 应用战场</span><span><b>规范基线</b> FIPS 186-5 / SP 800-57 / RFC 8017 / RFC 8032 / RFC 8446</span><span><b>实测环境</b> OpenSSL 3.5.2 · i5-1038NG7 · macOS 15.6</span><span><b>数据截至</b> 2026-12-18</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">本卷目录</div><a href="#s1">先分清四种机制</a>
+<a href="#s2">JWT/JWS 结构：哪里能藏攻击</a>
+<a href="#s3">OAuth 2.1 / OIDC：授权码 + PKCE 是唯一默认</a>
+<a href="#s4">请求签名：HMAC + 时间戳 + nonce</a>
+<a href="#s5">工程清单</a>
+<a href="#s6">结论</a><a class="back" href="index.html">← 返回系列地图</a></nav>
+<main>
+<div class="lede">
+<div class="lh">本卷速览</div>
+<p>先把概念摆正：<strong>JWT 不是加密</strong>（JWS 只签名，载荷 Base64URL 明文可读，要保密用 JWE）；<strong>签名 ≠ 认证</strong>（验签只证明签发者签过，不证明令牌没被重放、也没证明 `aud`/`iss` 对）；<strong>Bearer Token 谁拿到都能用</strong>（泄露即失守，必须有短有效期与绑定）。</p>
+<p>三类高频漏洞：① 算法混淆——`alg: none`、把 RS256 公钥当 HS256 密钥用；② 密钥注入——`kid` 路径穿越/注入、`jku`/`x5u` 让服务端去攻击者的 URL 取公钥；③ 不校验声明——`exp`、`aud`、`iss`、`typ` 任一漏验都能被重放或跨系统冒用。JOSE 正确用法是：固定算法白名单、只用成熟库的 verify、逐字段校验声明。</p>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="sl">JWT 结构</div><div class="sv">header.payload.signature</div><div class="sn">载荷仅 Base64URL 编码，<strong>不加密</strong></div></div>
+<div class="stat"><div class="sl">HS256 签名耗时</div><div class="sv">本机 HMAC-SHA256 1.10 GB/s</div><div class="sn">小载荷下微秒级，适合单方系统</div></div>
+<div class="stat"><div class="sl">ES256 签名 / 验签</div><div class="sv">约 32 µs / 85 µs</div><div class="sn">由 P-256 实测 31,358 / 11,785 ops/s 换算</div></div>
+<div class="stat"><div class="sl">RS256 签名 / 验签</div><div class="sv">约 709 µs / 22 µs</div><div class="sn">由 RSA-2048 实测 1,411 / 45,444 ops/s 换算</div></div>
+</div>
+<section id="s1"><h2><span class="num">01</span>先分清四种机制</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>机制</th>
+<th>证明什么</th>
+<th>谁持有秘密</th>
+<th>典型场景</th>
+<th>主要风险</th>
+</tr></thead><tbody>
+<tr>
+<td>API Key（随机串）</td>
+<td>调用方身份</td>
+<td>双方共享同一串</td>
+<td>服务端到服务端、简单公开 API</td>
+<td>泄露即长期有效；常缺限速/范围</td>
+</tr>
+<tr>
+<td>HMAC 请求签名</td>
+<td>身份 + 请求完整性 + 新鲜性</td>
+<td>双方共享对称密钥</td>
+<td>交易所 API、AWS SigV4、支付回调</td>
+<td>重放、规范化歧义、密钥轮换缺失</td>
+</tr>
+<tr>
+<td>Bearer JWT</td>
+<td>签发者的声明（身份/权限）</td>
+<td>只有签发方持私钥（RS/ES/EdDSA）</td>
+<td>OIDC、微服务间传递身份</td>
+<td>alg 混淆、声明漏验、无法吊销</td>
+</tr>
+<tr>
+<td>mTLS 客户端证书</td>
+<td>传输层身份</td>
+<td>各自持私钥</td>
+<td>内部服务、金融对接</td>
+<td>证书管理成本、校验不准（第 06 卷）</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s2"><h2><span class="num">02</span>JWT/JWS 结构：哪里能藏攻击</h2>
+<figure>
+<svg viewBox="0 0 700 300" role="img" aria-label="JWT 结构与三类攻击"><defs><marker id="ar-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <!-- token 三段 -->
+    <rect x="14" y="28" width="150" height="36" rx="5" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="89" y="44" text-anchor="middle" fill="#5b3fa8" font-weight="650">header</text>
+    <text x="89" y="57" text-anchor="middle" fill="#7b7671" font-size="7.8">{"alg":"ES256","kid":"k1"}</text>
+    <text x="170" y="50" font-size="13" fill="#9a948d">.</text>
+    <rect x="182" y="28" width="258" height="36" rx="5" fill="#e8f2f3" stroke="#c8e0e2"/>
+    <text x="311" y="44" text-anchor="middle" fill="#16636e" font-weight="650">payload（仅 Base64URL，不是加密）</text>
+    <text x="311" y="57" text-anchor="middle" fill="#55757a" font-size="7.8">{"sub":"u123","aud":"api","exp":…,"role":"trader"}</text>
+    <text x="446" y="50" font-size="13" fill="#9a948d">.</text>
+    <rect x="458" y="28" width="228" height="36" rx="5" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="572" y="44" text-anchor="middle" fill="#1f6b4f" font-weight="650">signature</text>
+    <text x="572" y="57" text-anchor="middle" fill="#4d6058" font-size="7.8">JWS：对 header.payload 的签名（ES256 64 B）</text>
+
+    <!-- 三列攻击 -->
+    <rect x="14" y="84" width="216" height="170" rx="7" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="28" y="103" font-weight="650" fill="#a8431f">① 算法混淆 / alg:none</text>
+    <text x="28" y="120" fill="#7d5340" font-size="8.4">把 header 改成 {"alg":"none"}，</text>
+    <text x="28" y="134" fill="#7d5340" font-size="8.4">签名段留空；校验方若接受</text>
+    <text x="28" y="148" fill="#7d5340" font-size="8.4">就形同虚设。</text>
+    <text x="28" y="166" fill="#7d5340" font-size="8.4">RS256 → HS256：把服务的 RSA</text>
+    <text x="28" y="180" fill="#7d5340" font-size="8.4">公钥当 HMAC 密钥，攻击者用</text>
+    <text x="28" y="194" fill="#7d5340" font-size="8.4">公开公钥自签任意令牌。</text>
+    <text x="28" y="216" fill="#a8431f" font-size="8.4" font-weight="600">防线：固定允许的 alg 白名单；</text>
+    <text x="28" y="230" fill="#a8431f" font-size="8.4" font-weight="600">按 alg 取对应密钥类型，禁止混用；</text>
+    <text x="28" y="244" fill="#a8431f" font-size="8.4" font-weight="600">拒绝 none。</text>
+
+    <rect x="242" y="84" width="216" height="170" rx="7" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="256" y="103" font-weight="650" fill="#a8431f">② 密钥注入：kid / jku / x5u</text>
+    <text x="256" y="120" fill="#7d5340" font-size="8.4">kid = "../../dev/null" 或 SQL 注入</text>
+    <text x="256" y="134" fill="#7d5340" font-size="8.4">让服务端取到已知/空密钥；</text>
+    <text x="256" y="148" fill="#7d5340" font-size="8.4">jku/x5u 指向攻击者公钥 URL，</text>
+    <text x="256" y="162" fill="#7d5340" font-size="8.4">服务端真的去拉取并信任。</text>
+    <text x="256" y="180" fill="#7d5340" font-size="8.4">x5c 证书链未校验信任锚、</text>
+    <text x="256" y="194" fill="#7d5340" font-size="8.4">未限定 kid 格式。</text>
+    <text x="256" y="216" fill="#a8431f" font-size="8.4" font-weight="600">防线：kid 只作内部映射键</text>
+    <text x="256" y="230" fill="#a8431f" font-size="8.4" font-weight="600">（白名单查表）；绝不禁用静态</text>
+    <text x="256" y="244" fill="#a8431f" font-size="8.4" font-weight="600">JWKS；不从 jku/x5u 取密钥。</text>
+
+    <rect x="470" y="84" width="216" height="170" rx="7" fill="#fbeee8" stroke="#f0d8cc"/>
+    <text x="484" y="103" font-weight="650" fill="#a8431f">③ 不校验声明</text>
+    <text x="484" y="120" fill="#7d5340" font-size="8.4">漏验 exp：过期令牌永久有效；</text>
+    <text x="484" y="134" fill="#7d5340" font-size="8.4">漏验 aud：A 服务的令牌拿到</text>
+    <text x="484" y="148" fill="#7d5340" font-size="8.4">B 服务也能用；漏验 iss：</text>
+    <text x="484" y="162" fill="#7d5340" font-size="8.4">任意签发者都被接受。</text>
+    <text x="484" y="180" fill="#7d5340" font-size="8.4">typ/cty 混淆、jti 不防重放、</text>
+    <text x="484" y="194" fill="#7d5340" font-size="8.4">ECDSA 签名不归一化（延展性）。</text>
+    <text x="484" y="216" fill="#a8431f" font-size="8.4" font-weight="600">防线：exp/nbf/aud/iss/sub 全验；</text>
+    <text x="484" y="230" fill="#a8431f" font-size="8.4" font-weight="600">时钟偏移 ≤30 s；拒绝无 typ 或</text>
+    <text x="484" y="244" fill="#a8431f" font-size="8.4" font-weight="600">把 JWT 当 session 传递。</text>
+
+    <text x="14" y="276" font-size="8.8" fill="#7b7671">规范：RFC 8725（JWT BCP）要求算法白名单、明确校验全部声明、不得信任未验证头部参数；RFC 7515/7519 是格式定义，不是安全配置。</text>
+    <text x="14" y="292" font-size="8.8" fill="#9a948d">符号：JWS = 签名（可读），JWE = 加密（5 段），JWT = 声明集；"JWT 加密了" 是错误说法。</text>
+  </g>
+</svg>
+<figcaption>图 1　JWT 的三段结构与三类高频攻击。载荷只是 Base64URL，任何人都能读到 `role` 与 `sub`——所以不要把敏感数据塞进 JWT，也不要把它当「加密」。所有攻击的根因都是服务端信任了不可信输入（header 或未验声明）。</figcaption>
+</figure>
+<p>令牌选型与单次耗时（由附录 A 台账换算，2026-12-05 实测）：</p>
+<div class="tw"><table>
+<thead><tr>
+<th>算法</th>
+<th>签名密钥</th>
+<th>验签密钥</th>
+<th>单次签名</th>
+<th>单次验签</th>
+<th>适用</th>
+</tr></thead><tbody>
+<tr>
+<td>HS256</td>
+<td>共享秘密（≥32 B）</td>
+<td>同一共享秘密</td>
+<td style="text-align:right">由 HMAC 吞吐得微秒级</td>
+<td style="text-align:right">同左</td>
+<td>单方签单方验（内部服务），不适合多方验证</td>
+</tr>
+<tr>
+<td>RS256</td>
+<td>RSA-2048 私钥</td>
+<td>公钥</td>
+<td style="text-align:right">≈709 µs</td>
+<td style="text-align:right">≈22 µs</td>
+<td>兼容旧系统；密钥 256 B、签名 256 B</td>
+</tr>
+<tr>
+<td>ES256</td>
+<td>P-256 私钥</td>
+<td>公钥</td>
+<td style="text-align:right">≈32 µs</td>
+<td style="text-align:right">≈85 µs</td>
+<td>签名 64 B，性能与体积均衡；注意 s 归一化</td>
+</tr>
+<tr>
+<td>EdDSA</td>
+<td>Ed25519 私钥</td>
+<td>公钥</td>
+<td style="text-align:right">≈53 µs</td>
+<td style="text-align:right">≈140 µs</td>
+<td>确定性 nonce、无延展性，新系统首选</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2><span class="num">03</span>OAuth 2.1 / OIDC：授权码 + PKCE 是唯一默认</h2>
+<figure>
+<svg viewBox="0 0 700 286" role="img" aria-label="OAuth 2.1 授权码 + PKCE 流程"><defs><marker id="ar-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <text x="82" y="20" text-anchor="middle" font-weight="650" fill="#16636e">用户 / 浏览器</text>
+    <text x="250" y="20" text-anchor="middle" font-weight="650" fill="#5b3fa8">客户端应用</text>
+    <text x="440" y="20" text-anchor="middle" font-weight="650" fill="#454240">授权服务器（OIDC）</text>
+    <text x="610" y="20" text-anchor="middle" font-weight="650" fill="#1f6b4f">资源 API</text>
+    <line x1="82" y1="30" x2="82" y2="270" stroke="#c9c3bb" stroke-dasharray="3 3"/>
+    <line x1="250" y1="30" x2="250" y2="270" stroke="#c9c3bb" stroke-dasharray="3 3"/>
+    <line x1="440" y1="30" x2="440" y2="270" stroke="#c9c3bb" stroke-dasharray="3 3"/>
+    <line x1="610" y1="30" x2="610" y2="270" stroke="#c9c3bb" stroke-dasharray="3 3"/>
+
+    <path d="M250 52 L436 52" stroke="#5b3fa8" marker-end="url(#ar-2)"/>
+    <text x="342" y="45" text-anchor="middle" fill="#5b3fa8" font-size="8.1">① 生成 code_verifier（43–128 字符 CSPRNG）+ code_challenge = S256(verifier)</text>
+    <text x="342" y="64" text-anchor="middle" fill="#5b3fa8" font-size="8.1">重定向到 /authorize?response_type=code&amp;code_challenge=…&amp;state=…</text>
+
+    <path d="M82 88 L86 88 L436 88" stroke="#16636e" stroke-dasharray="4 3" marker-end="url(#ar-2)"/>
+    <text x="340" y="81" text-anchor="middle" fill="#16636e" font-size="8.1">② 用户认证并同意授权（Passkey / 口令+MFA）</text>
+
+    <path d="M436 116 L90 116" stroke="#454240" marker-end="url(#ar-2)"/>
+    <text x="260" y="109" text-anchor="middle" fill="#454240" font-size="8.1">③ 302 回调 redirect_uri?code=…&amp;state=…（state 必须与发起时一致）</text>
+
+    <path d="M250 150 L436 150" stroke="#5b3fa8" marker-end="url(#ar-2)"/>
+    <text x="342" y="143" text-anchor="middle" fill="#5b3fa8" font-size="8.1">④ POST /token：code + code_verifier + client_id（+ 客户端认证）</text>
+
+    <path d="M436 184 L254 184" stroke="#1f6b4f" marker-end="url(#ar-2)"/>
+    <text x="344" y="177" text-anchor="middle" fill="#1f6b4f" font-size="8.1">⑤ 校验 S256(verifier) == challenge → 颁发 access_token（+ 可选 refresh/id_token）</text>
+
+    <path d="M250 218 L606 218" stroke="#16636e" marker-end="url(#ar-2)"/>
+    <text x="430" y="211" text-anchor="middle" fill="#16636e" font-size="8.1">⑥ Authorization: Bearer &lt;token&gt;（短有效期；aud 必须是该 API）</text>
+    <path d="M610 242 L254 242" stroke="#1f6b4f" marker-end="url(#ar-2)"/>
+    <text x="432" y="235" text-anchor="middle" fill="#1f6b4f" font-size="8.1">⑦ 验证签名 / 声明 / 范围，返回数据</text>
+
+    <text x="14" y="268" font-size="8.6" fill="#7b7671">PKCE：授权码即使被截获，没有 verifier 也换不到 token；public client 全部要求 PKCE。state 防登录 CSRF；OIDC 的 nonce 把 id_token 绑到本次认证。</text>
+    <text x="14" y="282" font-size="8.6" fill="#9a948d">已移除：implicit flow、ROPC；refresh token 轮换 + 重复使用即撤销整条授权链；redirect_uri 精确匹配（禁止通配前缀）。</text>
+  </g>
+</svg>
+<figcaption>图 2　OAuth 2.1 授权码 + PKCE。PKCE（RFC 7636）让「截获授权码」失去价值：令牌端点要求提交原始 `code_verifier`，其哈希必须等于发起时的 `code_challenge`；`state` 防 CSRF，OIDC `nonce` 防 id_token 重放。</figcaption>
+</figure>
+<p>OAuth 工程规则（详细实现以 RFC 6749/7636/9700 与 OAuth 2.1 草案、OIDC Core 为准）：</p>
+<ul><li><strong>只使用授权码 + PKCE（S256）</strong>；SPA/移动端不存 client secret，靠 PKCE 与短寿命 access token。</li><li><strong>redirect_uri 精确匹配</strong>（协议+主机+路径），不允许通配符、不允许开放重定向；<code>state</code> 与 <code>nonce</code> 用 CSPRNG、一次性。</li><li><strong>access token 短寿命</strong>（分钟–小时级）+ 校验 <code>aud</code>（目标 API 标识）；<strong>refresh token 轮换 + 复用检测</strong>（同一 refresh 用两次即撤销整条链）。</li><li><strong>scope 最小化</strong>，按 API 校验 scope；服务间调用用 client credentials（机器对机器）或 mTLS 绑定令牌，不要复用用户令牌。</li><li><strong>令牌不落 localStorage</strong>（XSS 可读）；优先 <code>HttpOnly; Secure; SameSite</code> Cookie 或内存态 + BFF 模式。</li><li>签发端用 <strong>EdDSA/ES256</strong>，JWKS 通过受信端点发布并按 <code>kid</code> 轮换；验证端缓存 JWKS 但必须有刷新与限速（防止攻击者用未知 <code>kid</code> 打爆缓存）。</li></ul>
+</section>
+<section id="s4"><h2><span class="num">04</span>请求签名：HMAC + 时间戳 + nonce</h2>
+<p>开放 API（尤其交易所、支付）常用「共享密钥签请求」，因为不依赖令牌签发方、天然支持双方认证与防篡改。正确构造必须让签名覆盖<strong>所有影响语义的字段</strong>，并绑定<strong>时间与一次性 nonce</strong>：</p>
+<figure>
+<svg viewBox="0 0 700 282" role="img" aria-label="HMAC 请求签名与防重放校验"><defs><marker id="ar-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8f8899"/></marker></defs>
+  <g font-size="9.1">
+    <!-- 客户端 -->
+    <rect x="14" y="30" width="300" height="150" rx="7" fill="#f1edf9" stroke="#d9cff0"/>
+    <text x="28" y="50" font-weight="650" fill="#5b3fa8">客户端：签什么</text>
+    <text x="28" y="68" fill="#6e6480" font-size="8.5">canonical = method ‖ path ‖ 排序后的 query ‖</text>
+    <text x="28" y="82" fill="#6e6480" font-size="8.5">           关键 header(host, content-type, x-ts, x-nonce) ‖</text>
+    <text x="28" y="96" fill="#6e6480" font-size="8.5">           SHA-256(body)</text>
+    <text x="28" y="114" fill="#5b3fa8" font-size="8.5">sig = HMAC-SHA256(signing_key, x-ts ‖ x-nonce ‖ SHA-256(canonical))</text>
+    <text x="28" y="132" fill="#7b7671" font-size="8.2">signing_key 可由主密钥按日期/服务 HMAC 派生（类 SigV4 的 scope）</text>
+    <text x="28" y="148" fill="#7b7671" font-size="8.2">x-ts = Unix 秒，x-nonce = 128 bit CSPRNG 随机串</text>
+    <text x="28" y="166" fill="#9a948d" font-size="8.2">请求头：Authorization: HMAC kid="k1", ts=…, nonce=…, sig=…</text>
+
+    <!-- 服务端 -->
+    <rect x="330" y="30" width="356" height="150" rx="7" fill="#e9f3ee" stroke="#cbe3d7"/>
+    <text x="344" y="50" font-weight="650" fill="#1f6b4f">服务端：验什么（顺序有讲究）</text>
+    <text x="344" y="68" fill="#4d6058" font-size="8.5">① 时间窗：|now − ts| ≤ 300 s，且 ts 非未来</text>
+    <text x="344" y="84" fill="#4d6058" font-size="8.5">② nonce 未用过：Redis SETNX(key=sig_id, TTL=600s)</text>
+    <text x="344" y="100" fill="#4d6058" font-size="8.5">③ 按 kid 取密钥（白名单，不信任请求里的 key）</text>
+    <text x="344" y="116" fill="#4d6058" font-size="8.5">④ 重建 canonical，用常量时间比较重算的 HMAC</text>
+    <text x="344" y="132" fill="#4d6058" font-size="8.5">⑤ 校验后立即标记 nonce 已用（防止并发重放窗口）</text>
+    <text x="344" y="148" fill="#4d6058" font-size="8.5">⑥ 按 kid 支持新旧密钥并行窗口，过期删除</text>
+    <text x="344" y="166" fill="#9a948d" font-size="8.2">非对称变体：用 ES256/EdDSA 签同样内容，服务端只存公钥。</text>
+
+    <!-- 底部 -->
+    <rect x="14" y="194" width="672" height="72" rx="6" fill="#faf8f5" stroke="#e4e0da"/>
+    <text x="28" y="212" font-size="8.8" fill="#454240" font-weight="600">为什么不能 HMAC(body)？</text>
+    <text x="28" y="228" font-size="8.4" fill="#7b7671">不带 method/path/query：同一签名可被挪到别的接口；不带时间戳：永久可重放；不带 nonce：窗口内可重复提交（下单重复、提币重复）。</text>
+    <text x="28" y="244" font-size="8.4" fill="#7b7671">规范化歧义是真实漏洞来源（如 query 排序/编码不一致、重复参数、header 拼接注入），签名与验签必须共用同一份 canonical 实现。</text>
+    <text x="28" y="258" font-size="8.4" fill="#a8431f">回调验签必须用常量时间比较，验签失败不返回细节；密钥轮换支持双密钥并行，禁止「停旧密钥」式硬切换。</text>
+  </g>
+</svg>
+<figcaption>图 3　HMAC 请求签名与防重放。签名覆盖 method/path/query/headers/body 哈希 + 时间戳 + 一次性 nonce；服务端先查时间窗与 nonce 是否用过，再常量时间验签——只签 body 等于给攻击者开了「改路径、重放、重复下单」三道门。</figcaption>
+</figure>
+</section>
+<section id="s5"><h2><span class="num">05</span>工程清单</h2>
+<div class="cards">
+<div class="card"><h4>JWT 验证清单</h4><p>固定算法白名单（不允许 none）；按 alg 取对应类型密钥；校验 exp/nbf/aud/iss/sub/typ；时钟偏移 ≤30 s；用库的 verify 而非自己拼字符串。</p></div>
+<div class="card"><h4>密钥与 kid</h4><p>kid 只作内部映射键（白名单查表），禁止拼路径/SQL；禁用 jku/x5u/x5c 远程取钥；JWKS 只从受信端点取并缓存刷新。</p></div>
+<div class="card"><h4>令牌不进 URL</h4><p>不放 query string（日志/Referer 泄漏）、不放 localStorage（XSS）；优先 HttpOnly+Secure+SameSite Cookie 或 BFF。</p></div>
+<div class="card"><h4>OAuth 2.1</h4><p>授权码 + PKCE（S256）；redirect_uri 精确匹配；state/nonce 一次性；禁止 implicit/ROPC；refresh token 轮换 + 复用检测。</p></div>
+<div class="card"><h4>请求签名</h4><p>覆盖 method/path/query/headers/body 哈希 + ts + nonce；服务端时间窗 + nonce SETNX；常量时间比较；规范化实现唯一。</p></div>
+<div class="card"><h4>密钥轮换</h4><p>支持双签名密钥并行与过期；kid 驱动路由；JWKS 缓存控制与限流；泄露后立即吊销且审计。</p></div>
+<div class="card"><h4>API Key 治理</h4><p>≥256 bit 随机、只显示一次、库里存哈希、按 scope/租户隔离；泄漏可通过控制台即时吊销。</p></div>
+<div class="card"><h4>令牌吊销</h4><p>高风险操作/改密/离职立即失效；JWT 用短寿命 + 黑名单 jti 或版本号；跨服务传播"身份版本"。</p></div>
+</div>
+</section>
+<section id="s6"><h2><span class="num">06</span>结论</h2>
+<ol><li>JWT 只是签名编码，不是加密也不是会话容器；正确验证 = 固定算法白名单 + 按 alg 取钥 + 验全声明 + 受信 JWKS + 拒绝 jku/x5u/kid 注入。</li><li>JOSE 签名算法的性能排序（本机实测换算）：ES256（32 µs）与 EdDSA（53 µs）远快于 RS256（709 µs），签名体积也更小；验签侧 RS256 最快（22 µs）但密钥/签名大 4 倍。</li><li>开放 API 的默认组合是：OAuth 2.1 授权码 + PKCE 拿短寿命 Bearer Token（面向用户/第三方），服务间用 HMAC/EdDSA 请求签名覆盖全字段 + 时间窗 + nonce（面向机器），会话令牌绝不进 URL/localStorage。</li></ol>
+<p><strong>边界</strong>：单次耗时由附录 A 台账 ops/s 换算（1/ops/s，2026-12-05 实测）；RFC 8725、RFC 7636、OAuth 2.1 与 OIDC 条款以最终文档为准；JWT 攻击清单来自公开漏洞类型与 RFC 8725 建议；不同库默认行为可能改变（如自动拒绝 alg:none），但不能依赖默认值。</p>
+</section>
+<div class="lede">
+<div class="lh">下一卷 · 13 供应链签名：代码、制品与 SBOM</div>
+<p>代码从提交到上线经过 Git 仓库、CI、镜像仓库、包管理器、部署系统，每一环都可能被替换。下一卷讲 Sigstore、TUF 与 SBOM 签名如何给这条链建立可验证的信任根。</p>
+</div>
+<footer class="pager"><a href="11-mpc.html"><b>上一卷</b>11 · 阈值签名 / MPC</a><a class="mid" href="index.html"><b>系列</b>地图</a><a class="nx" href="13-supply-chain.html"><b>下一卷</b>13 · 供应链签名</a></footer>
+<p class="foot">「应用密码学工程笔记」第 12 卷，共 20 卷。本页为技术调研笔记，结论以文中标注的规范版本与实测环境为准；实测数字来自附录 A 台账（同机单线程相对比较），不代表生产吞吐。</p>
+</main>
+</div></div>
+</body>
+</html>
