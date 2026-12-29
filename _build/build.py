@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-交易所研究报告构建器：Markdown -> 单文件 HTML（含 TOC、内联 SVG 直通、打印样式）。
+交易所研究报告构建器（v3.0 早期模板，仅作参考；当前报告以 HTML 为源、由 tools/md_export.py 导出 Markdown）。
 
 用法:
     python3 _build/build.py mexc/mexc-research.md
@@ -365,8 +365,8 @@ def main():
             'bitstamp': 'Bitstamp', 'gemini': 'Gemini',
             'compliance': '合规交易所专题'}.get(slug, slug)
     meta = (f'<span><b>研究标的</b> {name}</span>'
-            '<span><b>数据截止</b> 2026-12-01</span>'
-            '<span><b>版本</b> v1.0</span>')
+            '<span><b>数据截止</b> 2026-12-26</span>'
+            '<span><b>版本</b> v1.1</span>')
     out = TPL.format(title=title, deck=deck, meta=meta, toc=toc, body=body,
                      css=CSS, date='2026.12', kicker=f'Exchange Research · {name}')
     dst = path.replace('.md', '.html')

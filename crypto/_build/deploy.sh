@@ -9,13 +9,13 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOST="${CRYPTO_SSH_HOST:-kkex}"
 BASE="${CRYPTO_WEB_ROOT:-/root/public}"
 
-echo "[1/6] 上传 HTML / PDF 到 $HOST:$BASE/crypto/"
+echo "[1/7] 上传 HTML / PDF 到 $HOST:$BASE/crypto/"
 ssh "$HOST" "mkdir -p $BASE/crypto"
 # shellcheck disable=SC2086
 scp -q -C "$ROOT"/*.html "$ROOT"/*.pdf "$HOST:$BASE/crypto/"
 ssh "$HOST" "chmod 644 $BASE/crypto/*.html $BASE/crypto/*.pdf && printf '  %s files, %s\n' \"\$(ls $BASE/crypto | wc -l)\" \"\$(du -sh $BASE/crypto | cut -f1)\""
 
-echo "[2/6] 首页卡片（幂等）"
+echo "[2/7] 首页卡片（幂等）"
 scp -q "$ROOT/_build/homepage-card.html" "$HOST:/tmp/crypto-homepage-card.html"
 ssh "$HOST" python3 - "$BASE/home/index.html" /tmp/crypto-homepage-card.html <<'PY'
 import datetime
@@ -43,7 +43,7 @@ print('  已插入卡片，原文件已备份')
 PY
 ssh "$HOST" "chmod 644 $BASE/home/index.html"
 
-echo "[3/6] 首页 04 研究分析区（幂等，防止旧版覆盖后丢失）"
+echo "[3/7] 首页 04 研究分析区（幂等，防止旧版覆盖后丢失）"
 scp -q "$ROOT/_build/homepage-research.html" "$HOST:/tmp/crypto-homepage-research.html"
 ssh "$HOST" python3 - "$BASE/home/index.html" /tmp/crypto-homepage-research.html <<'PY'
 import datetime
@@ -68,7 +68,7 @@ print('  已恢复 04 研究分析区（两张卡片），原文件已备份')
 PY
 ssh "$HOST" "chmod 644 $BASE/home/index.html"
 
-echo "[4/6] 首页数据平台两张卡与丢失样式（幂等）"
+echo "[4/7] 首页数据平台两张卡与丢失样式（幂等）"
 scp -q "$ROOT/_build/homepage-data-cards.html" "$HOST:/tmp/crypto-homepage-data-cards.html"
 scp -q "$ROOT/_build/homepage-missing-css.css" "$HOST:/tmp/crypto-homepage-missing-css.css"
 ssh "$HOST" python3 - "$BASE/home/index.html" /tmp/crypto-homepage-data-cards.html /tmp/crypto-homepage-missing-css.css <<'PY'
@@ -101,7 +101,7 @@ else:
 PY
 ssh "$HOST" "chmod 644 $BASE/home/index.html"
 
-echo "[5/6] nginx /crypto 路由（幂等）"
+echo "[5/7] nginx /crypto 路由（幂等）"
 scp -q "$ROOT/_build/nginx-crypto.conf" "$HOST:/tmp/crypto-nginx.conf"
 ssh "$HOST" python3 - /etc/nginx/nginx.conf /tmp/crypto-nginx.conf <<'PY'
 import datetime
@@ -122,6 +122,33 @@ print('  已写入路由，原配置已备份')
 PY
 ssh "$HOST" 'nginx -t >/dev/null && nginx -s reload && echo "  nginx 已重载"'
 
-echo "[6/6] 线上校验"
+echo "[6/7] 线上校验"
 ssh "$HOST" 'for u in /crypto/ /crypto/index.html /crypto/01-rsa.html /crypto/crypto-book.pdf /; do printf "  %-34s " "$u"; curl -sk -o /dev/null -w "%{http_code} %{content_type}\n" "https://kimmking.cn$u" --resolve kimmking.cn:443:127.0.0.1; done; page=$(curl -sk https://kimmking.cn/ --resolve kimmking.cn:443:127.0.0.1); printf "  %-34s " "首页 /crypto/ 卡片"; printf "%s" "$page" | grep -c "card c-crypto"; printf "  %-34s " "首页 04 研究卡片"; printf "%s" "$page" | grep -c "card c-research"; printf "  %-34s " "首页 数据平台卡片"; printf "%s" "$page" | grep -c "数据平台建设实战"; printf "  %-34s " "首页 恢复样式项"; printf "%s" "$page" | grep -o -F -e ".c-data .ic svg" -e ".c-research .ic svg" -e ".vlinks{" | wc -l'
+echo "[7/7] 首页研究库卡片文案同步（幂等）"
+scp -q "$ROOT/_build/homepage-research.html" "$HOST:/tmp/crypto-homepage-research.html"
+ssh "$HOST" python3 - "$BASE/home/index.html" /tmp/crypto-homepage-research.html <<'PY'
+import datetime
+import re
+import shutil
+import sys
+
+page, snippet_path = sys.argv[1:]
+s = open(page, encoding='utf-8').read()
+sn = open(snippet_path, encoding='utf-8').read()
+pat = r'      <a class="card c-research" href="/exchange-research/">.*?      </a>'
+m = re.search(pat, sn, re.S)
+assert m, 'snippet 缺少研究库卡片'
+card = m.group(0)
+cur = re.search(pat, s, re.S)
+assert cur, '首页缺少研究库卡片'
+if cur.group(0) == card:
+    print('  卡片已是最新，跳过')
+    sys.exit(0)
+shutil.copy2(page, page + '.bak.exchangecard.' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))
+s = s[:cur.start()] + card + s[cur.end():]
+open(page, 'w', encoding='utf-8').write(s)
+print('  已更新研究库卡片文案，原文件已备份')
+PY
+ssh "$HOST" "chmod 644 $BASE/home/index.html"
+
 echo "完成：https://kimmking.cn/crypto/"
