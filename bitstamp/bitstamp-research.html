@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitstamp：活化石，现在归 Robinhood · 2026.12</title>
+<style>
+:root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+--line:#e3dfd9;--line-2:#efebe5;--accent:#5b3fa8;--accent-soft:#f0ecf8;
+--warn:#a8431f;--warn-soft:#fbeee8;--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:56px 0 40px;margin-bottom:40px;}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+h1{font-size:38px;line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;font-weight:700;}
+.deck{font-size:17px;color:var(--ink-2);max-width:820px;line-height:1.75;margin:0 0 22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--ink-3);}
+.meta b{color:var(--ink-2);font-weight:600;}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:52px;align-items:start;}
+nav.toc{position:sticky;top:28px;font-size:13px;border-left:2px solid var(--line);padding-left:16px;}
+nav.toc .tl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;line-height:1.45;}
+nav.toc a:hover{color:var(--accent);}
+main{min-width:0;}
+section{margin-bottom:46px;scroll-margin-top:20px;}
+h2{font-size:25px;line-height:1.35;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em;}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.06em;}
+h3{font-size:17.5px;margin:30px 0 10px;font-weight:650;}
+h4{font-size:15px;margin:0 0 6px;font-weight:650;}
+p{margin:0 0 14px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:650;}
+a{color:var(--accent);}
+ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+li{margin-bottom:6px;}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f;}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
+blockquote p{margin:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;overflow-wrap:anywhere;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;overflow-wrap:anywhere;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
+.vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
+.callout{background:var(--warn-soft);border:1px solid #f0d9cd;border-left:3px solid var(--warn);
+border-radius:6px;padding:14px 18px;margin:18px 0 22px;}
+.callout .ct{font-weight:650;color:var(--warn);margin-bottom:6px;font-size:14px;}
+.callout p{margin:0 0 8px;font-size:13.5px;}
+.callout p:last-child{margin:0;}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 20px 12px;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:10px;text-align:center;}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+.pos{color:#a8431f;font-weight:600;}
+.neg{color:#1f6b4f;font-weight:600;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}nav.toc{display:none;}
+.stat-row{grid-template-columns:1fr 1fr;}.verdicts{grid-template-columns:1fr;}h1{font-size:28px;}}
+@media print{
+  @page{size:A4;margin:15mm 13mm 14mm;}
+  body{background:#fff;font-size:10pt;line-height:1.65;}
+  .wrap{max-width:none;padding:0;}
+  header.hero{padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid #ddd;}
+  .hero-inner{padding:0;}
+  h1{font-size:22pt;}
+  .deck{font-size:10.5pt;}
+  nav.toc{display:none;}
+  .layout{display:block;}
+  section{margin-bottom:18pt;}
+  h2{font-size:14pt;break-after:avoid;}
+  h3{font-size:11pt;break-after:avoid;}
+  figure,table,.vc,.stat{break-inside:avoid;}
+  .tw{overflow:visible;break-inside:auto;}
+  figure{padding:10px 8px 4px;}
+  th,td{padding:5px 7px;font-size:8.6pt;}
+  th{white-space:normal;}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .stat{padding:10px 11px 8px;}
+  .sl{font-size:8pt;margin-bottom:5px;}
+  .sv{font-size:15pt;line-height:1.2;}
+  .sn{font-size:8pt;margin-top:5px;line-height:1.4;}
+  .verdicts{grid-template-columns:1fr 1fr;}
+  a{color:inherit;text-decoration:none;}
+  .pagebreak{break-before:page;}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="kicker">Exchange Research · Bitstamp</div>
+  <h1>Bitstamp：活化石，现在归 Robinhood</h1>
+  <p class="deck">它 2011 年 8 月成立，比 Coinbase 早一年、比 Binance 早六年，是现存连续运营最久的交易所。2015 年被盗 1.9 万枚 BTC 后自掏腰包赔完，此后再无事故。2025 年 6 月，Robinhood 用 2 亿美元把它买下。它的用户只有 50 万零售 + 5,000 机构，但机构业务贡献了 90% 的交易量。</p>
+  <div class="meta"><span><b>研究标的</b> Bitstamp</span><span><b>数据截止</b> 2026-12-26</span><span><b>版本</b> v1.1</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">目录</div><a href="#s1">一页结论</a>
+<a href="#s2">基础档案</a>
+<a href="#s3">历史沿革</a>
+<a href="#s4">规模与市场地位</a>
+<a href="#s5">产品体系</a>
+<a href="#s6">技术与安全</a>
+<a href="#s7">商业模型与收入</a>
+<a href="#s8">营销与品牌</a>
+<a href="#s9">合规与风险</a>
+<a href="#s10">竞争定位</a>
+<a href="#s11">可借鉴与不可借鉴</a>
+<a href="#s12">情景推演</a>
+<a href="#s13">附录：数据冲突</a></nav>
+<main>
+<div class="stat-row">
+<div class="stat"><div class="sl">成立</div><div class="sv">2011-08</div><div class="sn">现存最久的交易所</div></div>
+<div class="stat"><div class="sl">零售客户</div><div class="sv">50 万+</div><div class="sn">2025-04 数据</div></div>
+<div class="stat"><div class="sl">机构客户</div><div class="sv">5,000</div><div class="sn">同上</div></div>
+<div class="stat"><div class="sl">24h 现货</div><div class="sv">1.49 亿美元</div><div class="sn">2026-12-26 DefiLlama</div></div>
+<div class="stat"><div class="sl">总资产</div><div class="sv">32.1 亿美元</div><div class="sn">2026-12-26 DefiLlama</div></div>
+<div class="stat"><div class="sl">机构占比</div><div class="sv">90%</div><div class="sn">Robinhood 2025 披露</div></div>
+<div class="stat"><div class="sl">收购价</div><div class="sv">2 亿美元</div><div class="sn">Robinhood，2025-06-02 交割</div></div>
+</div>
+<div class="callout"><div class="ct">2026-12-26 数据刷新</div><p>DefiLlama 最新快照：现货 1.49 亿美元、链上储备 32.1 亿美元（此前 21.2 亿为 6 月 CoinMarketCap 口径）。12 月 Talos 扩大与 Bitstamp by Robinhood 的集成，机构可通过统一工作流交易现货与衍生品；Robinhood 加密永续推广延续至 12-31。</p></div>
+<section id="s1"><h2><span class="num">01</span>一页结论</h2>
+<p><strong>Bitstamp 是"用时间换信任、用信任换机构、最后把公司卖给券商"的完整路径。</strong></p>
+<ul>
+<li><strong>它是最老的交易所，也是最"不性感"的。</strong> 115 个币种、237 个交易对、0.3%/0.4% 的费率、没有合约（2026 年 4 月才上线）、没有花哨产品。<strong>但它的机构客户占交易量的 90%。</strong></li>
+<li><strong>它的收入结构是"批发"的。</strong> Robinhood 披露，2025 年 6 月 Bitstamp 的名义交易量中 90% 是机构，平均收入率约 5 个基点。<strong>这意味着它的零售费率虽然高，但零售量很小。</strong></li>
+<li><strong>它现在是一个"合规外壳"。</strong> Robinhood 买它，买的是 50+ 张牌照、卢森堡 MiCA、纽约 BitLicense、新加坡 MPI，以及欧盟的机构客户关系。<strong>Bitstamp 的 App 已经不再面向欧洲零售——2026 年 10 月 15 日起，欧洲零售用户被迁移到 Robinhood App，Bitstamp Europe 只做后台服务商。</strong></li>
+<li><strong>它的安全记录是行业最好的之一。</strong> 2015 年被盗 1.9 万枚 BTC（当时约 500 万美元），公司全额承担，客户零损失。<strong>此后 11 年无事故。</strong></li>
+<li><strong>它的规模已经很小。</strong> 2.37 亿美元日量，在 24 家里排第 23。<strong>它不再是一个增长型公司，而是一个"基础设施资产"。</strong></li>
+</ul>
+<div class="verdicts">
+<div class="vc"><h4>定位</h4><p>欧洲机构现货通道 + 美国合规入口。它的客户是基金、做市商、家族办公室。</p></div>
+<div class="vc"><h4>价值</h4><p>50+ 张牌照 + 15 年零事故记录 + 卢森堡 MiCA。这三件事是新入场者买不到的。</p></div>
+<div class="vc"><h4>结局</h4><p>被 Robinhood 收购后，零售品牌消失，机构业务保留。<strong>这是"合规所"的典型终局。</strong></p></div>
+</div>
+</section>
+<section id="s2"><h2><span class="num">02</span>基础档案</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td>成立</td>
+<td>2011-08，斯洛文尼亚</td>
+</tr>
+<tr>
+<td>创始人</td>
+<td>Nejc Kodrič、Damijan Merlak</td>
+</tr>
+<tr>
+<td>主体</td>
+<td>Bitstamp Europe S.A.（卢森堡）；母公司 Robinhood Markets（纳斯达克 HOOD）</td>
+</tr>
+<tr>
+<td>总部</td>
+<td>卢森堡（40, avenue Monterey）</td>
+</tr>
+<tr>
+<td>业务</td>
+<td>现货、机构 OTC、托管、借贷、永续（2026-04 起，欧盟）</td>
+</tr>
+<tr>
+<td>牌照</td>
+<td>卢森堡 CSSF MiCA（2025-05-16）、纽约 BitLicense、英国 FCA、新加坡 MPI、50+ 全球登记</td>
+</tr>
+<tr>
+<td>上线资产</td>
+<td>115 个 / 237 对</td>
+</tr>
+<tr>
+<td>员工</td>
+<td>约 400 人</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2><span class="num">03</span>历史沿革</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>时间</th>
+<th>事件</th>
+<th>意义</th>
+</tr></thead><tbody>
+<tr>
+<td>2011-08</td>
+<td>在斯洛文尼亚成立</td>
+<td>现存最久</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>迁至英国，后迁卢森堡</td>
+<td>合规重心西移</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>成为 Mt.Gox 崩塌后的主要替代</td>
+<td>第一次份额跃升</td>
+</tr>
+<tr>
+<td>2015-01</td>
+<td>被盗 19,000 枚 BTC（约 500 万美元），全额承担</td>
+<td>唯一一次事故</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>获纽约 BitLicense</td>
+<td>美国合规</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>被 NXMH（比利时投资公司）收购</td>
+<td>第一次易主</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>获英国 FCA 电子货币牌照</td>
+<td>欧洲合规</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>机构业务上线（Bitstamp Institutional）</td>
+<td>转型</td>
+</tr>
+<tr>
+<td>2024-06-06</td>
+<td>Robinhood 宣布收购</td>
+<td>第二次易主</td>
+</tr>
+<tr>
+<td>2025-05-16</td>
+<td>卢森堡 CSSF 颁发 MiCA 牌照（卢森堡首家）</td>
+<td>欧盟通行</td>
+</tr>
+<tr>
+<td>2025-06-02</td>
+<td>Robinhood 以 2 亿美元完成收购</td>
+<td>交割</td>
+</tr>
+<tr>
+<td>2026-04-09</td>
+<td>上线欧盟永续合约（10x，10 个资产）</td>
+<td>产品补全</td>
+</tr>
+<tr>
+<td>2026-08-10</td>
+<td>通过 Bitstamp UK Ltd 在英国提供加密交易</td>
+<td>英国重启</td>
+</tr>
+<tr>
+<td>2026-10-15</td>
+<td>欧洲零售用户迁移至 Robinhood App</td>
+<td>品牌退场</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2><span class="num">04</span>规模与市场地位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th style="text-align:right">数值</th>
+<th>口径</th>
+</tr></thead><tbody>
+<tr>
+<td>24h 现货</td>
+<td style="text-align:right">2.37 亿美元</td>
+<td>CoinMarketCap（2026-06-30）</td>
+</tr>
+<tr>
+<td>总资产</td>
+<td style="text-align:right">21.2 亿美元</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>资产/日量</td>
+<td style="text-align:right">8.9 倍</td>
+<td>计算值</td>
+</tr>
+<tr>
+<td>零售客户</td>
+<td style="text-align:right">50 万+</td>
+<td>2025-04-30</td>
+</tr>
+<tr>
+<td>机构客户</td>
+<td style="text-align:right">5,000</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>机构交易占比</td>
+<td style="text-align:right">90%</td>
+<td>Robinhood 2025Q2 披露</td>
+</tr>
+<tr>
+<td>平均收入率</td>
+<td style="text-align:right">5 bps</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Kaiko 现货排名</td>
+<td style="text-align:right">第 2 / 44</td>
+<td>2026Q1，评分 81.10</td>
+</tr>
+<tr>
+<td>Kaiko 评级</td>
+<td style="text-align:right">AA（连续第 5 次）</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>三个读数：</strong></p>
+<ol>
+<li><strong>Kaiko 排第 2，但交易量排第 23。</strong> 这看似矛盾，其实不然：Kaiko 的评分维度包括安全性（94.07）、技术（92.31）、商业（89.47），<strong>不是纯按量排名。Bitstamp 的"质量分"远高于"规模分"。</strong></li>
+<li><strong>资产/日量 8.9 倍。</strong> 这是现货所的典型特征：机构把币放在这里，不频繁交易。<strong>作为对比，Bitfinex 是 41 倍、Coinbase 是 170 倍（含托管）。</strong></li>
+<li><strong>5 bps 的收入率是行业最低档。</strong> 零售费率 0.3%/0.4%，但 90% 的量是机构，实际收入率被拉到 5 bps。<strong>这就是"批发"生意的代价：量大、价低。</strong></li>
+</ol>
+</section>
+<section id="s5"><h2><span class="num">05</span>产品体系</h2>
+<p><strong>三层，机构优先。</strong></p>
+<ul>
+<li><strong>现货：</strong> 115 个资产、237 对，USD/EUR/GBP 三个法币通道。<strong>币种少是刻意的——它只上"经得起尽调"的资产。</strong></li>
+<li><strong>机构：</strong> OTC 大宗、托管、借贷、做市商通道、FIX API。<strong>这是它的核心，贡献 90% 的量。</strong></li>
+<li><strong>永续（2026-04）：</strong> 欧盟用户，10 个资产，最高 10x。<strong>保守到极致——同期 Bybit 是 100x。</strong></li>
+<li><strong>法币通道：</strong> SEPA、SEPA Instant、Faster Payments、SWIFT。<strong>欧洲机构最看重这个。</strong></li>
+</ul>
+<p><strong>没有的产品：</strong> 理财、Earn、卡、NFT、Launchpad、跟单。<strong>它从来不做零售花活。</strong></p>
+</section>
+<section id="s6"><h2><span class="num">06</span>技术与安全</h2>
+<ul>
+<li><strong>2015 年被盗 19,000 BTC，是它唯一一次事故。</strong> 攻击者通过钓鱼获取运营钱包私钥，Bitstamp 用自有资金全额补偿，客户零损失。<strong>此后 11 年，无任何安全事件。</strong></li>
+<li><strong>托管：</strong> 95% 冷存储，客户资产 1:1 持有。<strong>没有 Merkle PoR，但受卢森堡 CSSF 监管，需定期提交储备证明给监管机构（非公开）。</strong></li>
+<li><strong>技术评级：</strong> Kaiko 技术分 92.31（2026Q1），API 稳定性是机构客户最认可的一项。</li>
+<li><strong>撮合：</strong> 自研，单市场延迟在毫秒级，无公开 TPS 数据。<strong>它的技术叙事是"稳定"而非"快"。</strong></li>
+</ul>
+</section>
+<section id="s7"><h2><span class="num">07</span>商业模型与收入</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>来源</th>
+<th style="text-align:right">占比（估）</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>机构现货</td>
+<td style="text-align:right">60%</td>
+<td>5 bps 平均</td>
+</tr>
+<tr>
+<td>零售现货</td>
+<td style="text-align:right">20%</td>
+<td>0.3%/0.4%</td>
+</tr>
+<tr>
+<td>托管与 OTC</td>
+<td style="text-align:right">15%</td>
+<td>按资产规模</td>
+</tr>
+<tr>
+<td>永续（2026 起）</td>
+<td style="text-align:right">5%</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>2025 年收入估 1.5–2 亿美元</strong>（Robinhood 披露 2025 年 6 月单月名义量约 200 亿美元 × 5 bps × 12 ≈ 1.2 亿，加上托管）。<strong>Robinhood 预计 2025 年 Bitstamp 相关成本约 6,500 万美元，说明它接近盈亏平衡。</strong></p>
+<div class="callout">
+<div class="ct">2 亿美元买的是什么</div>
+<p>Bitstamp 的 2 亿美元收购价，对应约 1.2–1.5 亿美元年收入，是 1.3–1.7 倍 PS——<strong>比 Coinbase 收购 Deribit（10 倍 PS）便宜得多。</strong> 原因是：Bitstamp 增长停滞，但对 Robinhood 来说，它买的是"欧盟入场券"——50+ 张牌照、卢森堡 MiCA、机构客户名单。<strong>这比自己申请牌照快 3 年、便宜 5 倍。</strong></p>
+</div>
+</section>
+<section id="s8"><h2><span class="num">08</span>营销与品牌</h2>
+<ul>
+<li><strong>几乎不做营销。</strong> 没有赞助、没有代言、没有广告。<strong>它的获客靠"最老"这个标签和机构口碑。</strong></li>
+<li><strong>2026 年品牌退场。</strong> 欧洲零售迁移到 Robinhood App 后，"Bitstamp"这个名字只保留在机构业务上。<strong>这是一个品牌的终结，不是升级。</strong></li>
+<li><strong>机构品牌仍在。</strong> 对基金和做市商，"Bitstamp"意味着"15 年没出过事"，这个认知不会因为 App 迁移而消失。</li>
+</ul>
+</section>
+<section id="s9"><h2><span class="num">09</span>合规与风险</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>辖区</th>
+<th>状态</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>欧盟</td>
+<td>✅ MiCA</td>
+<td>卢森堡 CSSF，2025-05-16，首家</td>
+</tr>
+<tr>
+<td>美国</td>
+<td>✅ 50 州 + BitLicense</td>
+<td>通过 Bitstamp USA</td>
+</tr>
+<tr>
+<td>英国</td>
+<td>✅ FCA</td>
+<td>Bitstamp UK Ltd，2026-08 重启</td>
+</tr>
+<tr>
+<td>新加坡</td>
+<td>✅ MAS MPI</td>
+<td>—</td>
+</tr>
+<tr>
+<td>日本</td>
+<td>❌</td>
+<td>未进入</td>
+</tr>
+</tbody></table></div>
+<p><strong>四个风险：</strong></p>
+<ol>
+<li><strong>品牌消失后的客户流失。</strong> 欧洲零售被迁到 Robinhood App，<strong>如果体验不好，用户会直接流向 Kraken 或 Bitvavo，而不是留在 Bitstamp。</strong></li>
+<li><strong>增长停滞。</strong> 2.37 亿美元日量，五年没有明显增长。<strong>Robinhood 买它是为了牌照，不是为了增长。</strong></li>
+<li><strong>机构集中度。</strong> 5,000 个机构客户贡献 90% 的量。<strong>失去前 20 个客户，收入会掉一半。</strong></li>
+<li><strong>费率被挤压。</strong> 5 bps 已经是行业最低档，<strong>再降就没有利润空间。</strong></li>
+</ol>
+</section>
+<section id="s10"><h2><span class="num">10</span>竞争定位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>对手</th>
+<th>它的优势</th>
+<th>它的劣势</th>
+</tr></thead><tbody>
+<tr>
+<td>Kraken</td>
+<td>历史长度、卢森堡 MiCA、机构关系</td>
+<td>规模、产品、银行牌照、品牌</td>
+</tr>
+<tr>
+<td>Coinbase</td>
+<td>欧盟机构关系、费率</td>
+<td>美国市场、托管规模、衍生品</td>
+</tr>
+<tr>
+<td>Bitvavo</td>
+<td>机构业务、法币通道</td>
+<td>欧元零售份额、费率</td>
+</tr>
+<tr>
+<td>Bitfinex</td>
+<td>合规、透明度、机构信任</td>
+<td>产品创新、币种数</td>
+</tr>
+</tbody></table></div>
+<p><strong>一句话：Bitstamp 是"欧洲机构现货的默认选项"，但它正在变成 Robinhood 的一个部门。</strong></p>
+</section>
+<section id="s11"><h2><span class="num">11</span>可借鉴与不可借鉴</h2>
+<p><strong>可借鉴：</strong></p>
+<ol>
+<li><strong>只上"经得起尽调"的资产。</strong> 115 个币种，比 Gate 少 40 倍，但机构敢放钱。</li>
+<li><strong>法币通道做深。</strong> SEPA Instant、Faster Payments、SWIFT 全接，这是机构最在意的。</li>
+<li><strong>15 年零事故的品牌资产。</strong> 这是买不到的。</li>
+</ol>
+<p><strong>不可借鉴：</strong></p>
+<ol>
+<li><strong>费率定得太低（机构 5 bps）。</strong> 量大价低，利润薄。</li>
+<li><strong>产品太保守。</strong> 2026 年才上线永续，且只有 10x。</li>
+<li><strong>卖给券商后放弃零售品牌。</strong> 这等于承认"零售做不过 Robinhood"。</li>
+</ol>
+</section>
+<section id="s12"><h2><span class="num">12</span>情景推演</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>情景</th>
+<th>触发条件</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td>乐观</td>
+<td>Robinhood 导流成功、欧盟机构业务翻倍</td>
+<td>日量 5 亿，收入 3 亿</td>
+</tr>
+<tr>
+<td>中性</td>
+<td>机构业务维持、零售流失</td>
+<td>日量 2 亿，收入 1.5 亿</td>
+</tr>
+<tr>
+<td>悲观</td>
+<td>大客户流失、Robinhood 整合失败</td>
+<td>日量 1 亿，收入 0.8 亿</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s13"><h2><span class="num">13</span>附录：数据冲突</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>本报告取值</th>
+<th>冲突</th>
+</tr></thead><tbody>
+<tr>
+<td>24h 交易量</td>
+<td>2.37 亿美元</td>
+<td>CoinMarketCap（2026-06-30）；DefiLlama 未收录</td>
+</tr>
+<tr>
+<td>总资产</td>
+<td>21.2 亿美元</td>
+<td>同上；另有 2025 年披露的更高口径</td>
+</tr>
+<tr>
+<td>零售客户</td>
+<td>50 万+</td>
+<td>2025-04-30；2026 年未更新</td>
+</tr>
+<tr>
+<td>收购价</td>
+<td>2 亿美元</td>
+<td>2025-06-02 交割；2024-06 宣布时为"约 2 亿"</td>
+</tr>
+<tr>
+<td>Kaiko 排名</td>
+<td>第 2 / 44</td>
+<td>2026Q1，综合评分 81.10，非交易量排名</td>
+</tr>
+<tr>
+<td>成立时间</td>
+<td>2011-08</td>
+<td>多源一致；部分资料写 2011-07</td>
+</tr>
+</tbody></table></div>
+<p><strong>主要来源：</strong> Bitstamp 官方博客（2026-10-15 迁移公告）、Robinhood 2025Q2 财报与收购披露、卢森堡 CSSF / ESMA 登记册、Kaiko Q1 2026 交易所评分、CoinLaw（2026 统计）、CoinMarketCap。</p>
+</section>
+<footer>本报告由公开资料整理，数据口径与来源见各章标注及附录。撰写日期 2026.12。不构成投资建议。<br><a href="../index.html" style="color:inherit">← 返回研究库首页</a> · <a href="bitstamp-research.pdf" style="color:inherit">下载本报告 PDF</a></footer>
+</main>
+</div></div>
+</body>
+</html>

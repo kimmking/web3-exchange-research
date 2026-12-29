@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEXC（抹茶）交易所研究报告 · 2026.12</title>
+<style>
+:root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+--line:#e3dfd9;--line-2:#efebe5;--accent:#5b3fa8;--accent-soft:#f0ecf8;
+--warn:#a8431f;--warn-soft:#fbeee8;--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:56px 0 40px;margin-bottom:40px;}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+h1{font-size:38px;line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;font-weight:700;}
+.deck{font-size:17px;color:var(--ink-2);max-width:820px;line-height:1.75;margin:0 0 22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--ink-3);}
+.meta b{color:var(--ink-2);font-weight:600;}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:52px;align-items:start;}
+nav.toc{position:sticky;top:28px;font-size:13px;border-left:2px solid var(--line);padding-left:16px;}
+nav.toc .tl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;line-height:1.45;}
+nav.toc a:hover{color:var(--accent);}
+main{min-width:0;}
+section{margin-bottom:46px;scroll-margin-top:20px;}
+h2{font-size:25px;line-height:1.35;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em;}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.06em;}
+h3{font-size:17.5px;margin:30px 0 10px;font-weight:650;}
+h4{font-size:15px;margin:0 0 6px;font-weight:650;}
+p{margin:0 0 14px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:650;}
+a{color:var(--accent);}
+ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+li{margin-bottom:6px;}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f;}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
+blockquote p{margin:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;overflow-wrap:anywhere;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;overflow-wrap:anywhere;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
+.vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
+.callout{background:var(--warn-soft);border:1px solid #f0d9cd;border-left:3px solid var(--warn);
+border-radius:6px;padding:14px 18px;margin:18px 0 22px;}
+.callout .ct{font-weight:650;color:var(--warn);margin-bottom:6px;font-size:14px;}
+.callout p{margin:0 0 8px;font-size:13.5px;}
+.callout p:last-child{margin:0;}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 20px 12px;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:10px;text-align:center;}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+.pos{color:#a8431f;font-weight:600;}
+.neg{color:#1f6b4f;font-weight:600;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}nav.toc{display:none;}
+.stat-row{grid-template-columns:1fr 1fr;}.verdicts{grid-template-columns:1fr;}h1{font-size:28px;}}
+@media print{
+  @page{size:A4;margin:15mm 13mm 14mm;}
+  body{background:#fff;font-size:10pt;line-height:1.65;}
+  .wrap{max-width:none;padding:0;}
+  header.hero{padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid #ddd;}
+  .hero-inner{padding:0;}
+  h1{font-size:22pt;}
+  .deck{font-size:10.5pt;}
+  nav.toc{display:none;}
+  .layout{display:block;}
+  section{margin-bottom:18pt;}
+  h2{font-size:14pt;break-after:avoid;}
+  h3{font-size:11pt;break-after:avoid;}
+  figure,table,.vc,.stat{break-inside:avoid;}
+  .tw{overflow:visible;break-inside:auto;}
+  figure{padding:10px 8px 4px;}
+  th,td{padding:5px 7px;font-size:8.6pt;}
+  th{white-space:normal;}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .stat{padding:10px 11px 8px;}
+  .sl{font-size:8pt;margin-bottom:5px;}
+  .sv{font-size:15pt;line-height:1.2;}
+  .sn{font-size:8pt;margin-top:5px;line-height:1.4;}
+  .verdicts{grid-template-columns:1fr 1fr;}
+  a{color:inherit;text-decoration:none;}
+  .pagebreak{break-before:page;}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="kicker">Exchange Research · MEXC</div>
+  <h1>MEXC（抹茶）交易所研究报告</h1>
+  <p class="deck">全球最激进的“上币工厂”：用 0 手续费和 3000+ 资产换来了 8%–9% 的现货份额，也用同样的开放度换来了 FinCEN 的“主要洗钱关注对象”认定。</p>
+  <div class="meta"><span><b>研究标的</b> MEXC</span><span><b>数据截止</b> 2026-12-26</span><span><b>版本</b> v1.1</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">目录</div><a href="#s1">一页结论</a>
+<a href="#s2">基础档案</a>
+<a href="#s3">历史沿革</a>
+<a href="#s4">规模与市场地位</a>
+<a href="#s5">产品体系</a>
+<a href="#s6">技术与安全</a>
+<a href="#s7">商业模式与收入</a>
+<a href="#s8">增长引擎与营销</a>
+<a href="#s9">合规与风险</a>
+<a href="#s10">竞争定位与启示</a>
+<a href="#s11">附录：数据冲突清单</a></nav>
+<main>
+<div class="stat-row">
+<div class="stat"><div class="sl">成立时间</div><div class="sv">2018</div><div class="sn">原名 MXC，2021 年改名 MEXC Global</div></div>
+<div class="stat"><div class="sl">用户规模</div><div class="sv">4000 万+</div><div class="sn">官方口径，170+ 国家/地区</div></div>
+<div class="stat"><div class="sl">上架资产</div><div class="sv">3000+</div><div class="sn">现货 2905 对、合约 1130 个币种</div></div>
+<div class="stat"><div class="sl">现货份额</div><div class="sv">8.2%–9%</div><div class="sn">CoinGecko 2026 报告，全球第二</div></div>
+</div>
+<div class="callout"><div class="ct">2026-12-26 数据刷新</div><p>FinCEN 于 12-08 将禁令生效日延后 30 天至 2027-01-09，以便机构完成合规调整。DefiLlama 最新快照：日交易量 75.1 亿美元、储备 29.8 亿美元（12-01 为 142 亿/50 亿），主因市场急跌与美元通道受限预期。</p></div>
+<section id="s1"><h2><span class="num">01</span>一页结论</h2>
+<p><strong>MEXC 是二线交易所里唯一把“广度”做成结构性优势的一家。</strong> 它不跟币安拼深度、不跟 Bybit 拼品牌，而是把上币速度、资产数量、手续费压到极限，用“币安没有的币在这里有”吸走长尾流量。这套打法在 2024–2026 年被验证有效：现货份额从 5% 翻到 9%，一年新上 1333 个代币，占全市场新币的 17%。</p>
+<p>但同样的开放度正在反噬。2026 年 11 月 6 日，美国财政部 FinCEN 依据《打击俄罗斯洗钱法》第 9714(a) 条，认定 MEXC Global 为“主要洗钱关注对象”，指其 2021 年 5 月至 2026 年 5 月间促成了 <strong>167 亿美元</strong>涉俄、涉伊、涉网络犯罪的资金流动，禁令原定 12 月 10 日生效，FinCEN 于 12 月 8 日延后 30 天至 2027 年 1 月 9 日。这不是 OFAC 的 SDN 制裁，MEXC 不会立刻消失，但它意味着美元通道被切断、合作银行与稳定币发行方需要重新评估对手方风险。</p>
+<div class="verdicts">
+<div class="vc"><h4>规模是真的</h4><p>现货份额 8%–9%、合约份额 11.8%，按 CoinGecko 口径已是全球前三。不是靠刷量刷出来的位次，周报里的币种结构（BTC/ETH/SOL 领跑）符合真实零售盘特征。</p></div>
+<div class="vc"><h4>成本结构是护城河</h4><p>全现货对 0% maker / 0% taker，合约 0% maker / 0.04% taker。用手续费换份额，再用上币费和合约费赚钱——这是典型的“剃刀-刀片”模型。</p></div>
+<div class="vc"><h4>合规是致命短板</h4><p>塞舌尔无牌（FSA 2026-05-26 执法）、迪拜 VARA 罚款（2026-06-22）、无 MiCA、FinCEN 点名。任何一个主要市场都没有一级牌照。</p></div>
+<div class="vc"><h4>上币业务是隐形现金牛</h4><p>每月约 100 个新币，按行业 3 万–15 万美元的上币费区间估算，年收入 3600 万–1.8 亿美元，且几乎无成本。</p></div>
+</div>
+</section>
+<section id="s2"><h2><span class="num">02</span>基础档案</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>内容</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>品牌名</td>
+<td>MEXC（社区称“抹茶”）</td>
+<td>曾用名 MXC Exchange</td>
+</tr>
+<tr>
+<td>成立时间</td>
+<td>2018 年 4 月</td>
+<td>2018 年 7 月 13 日发行 MX</td>
+</tr>
+<tr>
+<td>运营主体</td>
+<td>MX Global Ltd</td>
+<td>塞舌尔维多利亚注册</td>
+</tr>
+<tr>
+<td>注册地 / 总部</td>
+<td>塞舌尔 / 分布式（迪拜、新加坡团队）</td>
+<td>2026 年新闻稿落款出现“科摩罗”</td>
+</tr>
+<tr>
+<td>创始人</td>
+<td>早期为 John Chen（新加坡）</td>
+<td>现 CEO 为 Vugar Usi Zade（前 Bitget COO）</td>
+</tr>
+<tr>
+<td>CCO</td>
+<td>Robert MacDonald</td>
+<td>2026 年官网领导层页列出</td>
+</tr>
+<tr>
+<td>员工规模</td>
+<td>未披露，业内估算 800–1500 人</td>
+<td>客服与运营大量外包</td>
+</tr>
+<tr>
+<td>平台币</td>
+<td>MX（ERC-20）</td>
+<td>总量 4.09 亿，流通 9184 万</td>
+</tr>
+<tr>
+<td>主要牌照</td>
+<td>美国 MSB、澳洲 AUSTRAC、爱沙尼亚（2023 撤销）</td>
+<td>均为登记类，非交易所牌照</td>
+</tr>
+<tr>
+<td>官方定位</td>
+<td>“Gateway to Infinite Opportunities”</td>
+<td>2026 年品牌升级后的新口号</td>
+</tr>
+</tbody></table></div>
+<p><strong>一句话理解主体结构：</strong> MEXC 没有“总部”概念，只有“注册地 + 分布式团队 + 多地壳主体”。塞舌尔主体负责全球签约，迪拜团队负责商务与做市，新加坡/马来西亚团队负责技术与客服，各地再按需设本地实体。这种结构在顺境时效率极高，在逆境时——比如现在——没有任何一个监管辖区愿意为它背书。</p>
+</section>
+<section id="s3"><h2><span class="num">03</span>历史沿革</h2>
+<figure>
+<svg viewBox="0 0 1000 300" role="img" aria-label="MEXC 发展时间线">
+  <line x1="60" y1="150" x2="950" y2="150" stroke="#e3dfd9" stroke-width="2"/>
+  <g font-family="-apple-system,PingFang SC,sans-serif">
+    <g>
+      <circle cx="110" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="110" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2018</text>
+      <text x="110" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">MXC 上线</text>
+      <text x="110" y="200" text-anchor="middle" font-size="11" fill="#7a7570">发行 MX</text>
+    </g>
+    <g>
+      <circle cx="290" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="290" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2021</text>
+      <text x="290" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">改名 MEXC Global</text>
+      <text x="290" y="200" text-anchor="middle" font-size="11" fill="#7a7570">MX 2.0 通缩模型</text>
+    </g>
+    <g>
+      <circle cx="470" cy="150" r="7" fill="#5b3fa8"/>
+      <text x="470" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2024</text>
+      <text x="470" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">现货份额 5%</text>
+      <text x="470" y="200" text-anchor="middle" font-size="11" fill="#7a7570">多国监管警告</text>
+    </g>
+    <g>
+      <circle cx="650" cy="150" r="7" fill="#1f6b4f"/>
+      <text x="650" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2025.06</text>
+      <text x="650" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">1 亿守护基金</text>
+      <text x="650" y="200" text-anchor="middle" font-size="11" fill="#7a7570">月度 PoR 启动</text>
+    </g>
+    <g>
+      <circle cx="800" cy="150" r="7" fill="#1f6b4f"/>
+      <text x="800" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1b1a">2026.04</text>
+      <text x="800" y="182" text-anchor="middle" font-size="11.5" fill="#4a4744">品牌升级</text>
+      <text x="800" y="200" text-anchor="middle" font-size="11" fill="#7a7570">份额 9%，合约第三</text>
+    </g>
+    <g>
+      <circle cx="920" cy="150" r="9" fill="#a8431f"/>
+      <text x="920" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#a8431f">2026.11</text>
+      <text x="920" y="182" text-anchor="middle" font-size="11.5" fill="#a8431f">FinCEN 点名</text>
+      <text x="920" y="200" text-anchor="middle" font-size="11" fill="#a8431f">延至 1-9 生效</text>
+    </g>
+    <text x="60" y="36" font-size="12" fill="#7a7570">8 年四个阶段：闷声上币 → 改名出海 → 零费扩张 → 监管清算</text>
+  </g>
+</svg>
+<figcaption>图 1　MEXC 发展时间线（2018–2026）</figcaption>
+</figure>
+<p><strong>阶段一（2018–2020）闷声上币。</strong> 以 MXC 名义起盘，靠“上所快、上币费低”吸引项目方，用户主要来自亚洲。这一时期体量很小，日交易量在 1 亿美元量级，行业排名 30 名开外。</p>
+<p><strong>阶段二（2021–2023）改名出海。</strong> 2021 年改名 MEXC Global，同步推出 MX 2.0（利润回购销毁、目标把流通量压到 1 亿枚以下）。打法明确为“币安没有的币，我有”，靠 meme、GameFi、新公链早期资产吃到了 2021 年牛市的长尾。2023 年起开始收到多国警告（德国 BaFin 2023-10、日本 FSA 2023-04）。</p>
+<p><strong>阶段三（2024–2025）零费扩张。</strong> 2024 年把现货费率打到 maker 0%，2025 年进一步扩大到全现货对双边 0%。份额从 5% 涨到 9%，2025 年 6 月推出 1 亿美元守护基金、启动月度 Hacken 审计与默克尔树 PoR。这一年 MEXC 从“小交易所”变成“前五”。</p>
+<p><strong>阶段四（2026）监管清算。</strong> 4 月 8 日完成品牌升级（性能提升 300%、撮合延迟 0.02ms）；6 月 22 日被迪拜 VARA 罚款；5 月 26 日被塞舌尔 FSA 认定无牌；7 月 1 日 MiCA 过渡期结束仍无牌照；10 月 20 日退出俄罗斯、白俄罗斯；11 月 6 日被 FinCEN 点名。</p>
+</section>
+<section id="s4"><h2><span class="num">04</span>规模与市场地位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th>数值</th>
+<th>时点/口径</th>
+<th>来源</th>
+</tr></thead><tbody>
+<tr>
+<td>现货份额</td>
+<td>8.2%～9%</td>
+<td>2026 年，全球第 2</td>
+<td>CoinGecko《2026 现货 CEX 报告》</td>
+</tr>
+<tr>
+<td>永续合约份额</td>
+<td>11.8%</td>
+<td>2026 年，全球第 3</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>现货日交易量</td>
+<td>32 亿美元</td>
+<td>2026 年 1–2 月</td>
+<td>CoinGecko（经 MEXC 周报引用）</td>
+</tr>
+<tr>
+<td>现货日交易量</td>
+<td>7.07 亿美元</td>
+<td>2026 年 8 月</td>
+<td>CoinGecko 独立页面</td>
+</tr>
+<tr>
+<td>合约日交易量</td>
+<td>135 亿美元</td>
+<td>2026 年 1 月</td>
+<td>CoinGecko</td>
+</tr>
+<tr>
+<td>日均总交易额</td>
+<td>&gt;10 亿美元</td>
+<td>2026 年 9 月</td>
+<td>美国财政部声明</td>
+</tr>
+<tr>
+<td>用户储备金</td>
+<td>约 50 亿美元</td>
+<td>2026 年 9 月</td>
+<td>美国财政部声明</td>
+</tr>
+<tr>
+<td>新币上架</td>
+<td>1333 个/20 个月</td>
+<td>2025-01 起</td>
+<td>CoinGecko</td>
+</tr>
+<tr>
+<td>平台币市值</td>
+<td>1.3 亿美元</td>
+<td>2026-11，排名 195</td>
+<td>CoinPaprika</td>
+</tr>
+</tbody></table></div>
+<figure>
+<svg viewBox="0 0 1000 340" role="img" aria-label="MEXC 交易量不同口径对比">
+  <g font-family="-apple-system,PingFang SC,sans-serif">
+    <text x="60" y="30" font-size="13" font-weight="600" fill="#1c1b1a">同一平台，三种口径，最多差 4.5 倍（单位：亿美元/日）</text>
+    <g font-size="12" fill="#4a4744">
+      <text x="60" y="86">现货 2026-01</text>
+      <text x="60" y="146">现货 2026-08</text>
+      <text x="60" y="206">合约 2026-01</text>
+      <text x="60" y="266">财政部口径（总）</text>
+    </g>
+    <g>
+      <rect x="200" y="68" width="480" height="26" fill="#5b3fa8" rx="3"/>
+      <text x="692" y="87" font-size="13" font-weight="600" fill="#1c1b1a">32</text>
+      <rect x="200" y="128" width="106" height="26" fill="#9b8ac4" rx="3"/>
+      <text x="318" y="147" font-size="13" font-weight="600" fill="#1c1b1a">7.1</text>
+      <rect x="200" y="188" width="600" height="26" fill="#3f2d75" rx="3"/>
+      <text x="812" y="207" font-size="13" font-weight="600" fill="#1c1b1a">135</text>
+      <rect x="200" y="248" width="160" height="26" fill="#a8431f" rx="3"/>
+      <text x="372" y="267" font-size="13" font-weight="600" fill="#1c1b1a">≥10（监管保守估算）</text>
+    </g>
+    <line x1="200" y1="50" x2="200" y2="292" stroke="#e3dfd9"/>
+    <text x="60" y="318" font-size="11" fill="#7a7570">注：1–2 月为牛市高峰，8 月为回调期；合约量含 1000 倍杠杆黄金等高频品种，不宜与现货直接相加。</text>
+  </g>
+</svg>
+<figcaption>图 2　MEXC 交易量的口径差异：牛市高峰与回调期相差 4.5 倍</figcaption>
+</figure>
+<p><strong>怎么读这组数字。</strong> 三点判断：</p>
+<ol>
+<li><strong>份额是真的，但波动极大。</strong> 8%–9% 的现货份额在 2026 年 1 月（牛市）成立，到 8 月现货日量掉到 7 亿美元，说明它的量高度依赖散户情绪和新币热度，不是靠机构做市撑起来的稳定盘子。</li>
+<li><strong>合约才是主战场。</strong> 合约日量是现货的 4 倍以上（135 亿 vs 32 亿），且合约有真实费率收入。MEXC 本质上是“合约所”，现货是流量入口。</li>
+<li><strong>官方与第三方差 4–5 倍。</strong> 官方口径常年“日交易量 50 亿美元+”，CoinGecko 独立页面只有 7 亿。这不是造假，而是统计口径包含杠杆合约、重复计算与清洗交易，读任何交易所自报数据都要先打三折。</li>
+</ol>
+</section>
+<section id="s5"><h2><span class="num">05</span>产品体系</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>板块</th>
+<th>产品</th>
+<th>定位与特点</th>
+</tr></thead><tbody>
+<tr>
+<td>现货</td>
+<td>2905 个交易对</td>
+<td>全现货对 0% maker / 0% taker；新币首发是核心卖点</td>
+</tr>
+<tr>
+<td>合约</td>
+<td>U 本位永续，1130 个币种</td>
+<td>0% maker / 0.04% taker；主流币最高 500x，黄金 XAUT 最高 1000x</td>
+</tr>
+<tr>
+<td>打新</td>
+<td>Kickstarter、Launchpad、M-Day</td>
+<td>持 MX 投票/抽签，是 MX 的主要消耗场景</td>
+</tr>
+<tr>
+<td>理财</td>
+<td>MEXC Earn、质押、双币</td>
+<td>稳定币活期、新币高息挖矿，年化常年在 10%–30%</td>
+</tr>
+<tr>
+<td>链上</td>
+<td>DEX+</td>
+<td>聚合 DEX 流动性，CEX 账户直接买链上长尾资产</td>
+</tr>
+<tr>
+<td>股票</td>
+<td>Stocks / RealStocks / 代币化股票 / 股票合约 / Pre-IPO</td>
+<td>与 Ondo 合作 105+ 代币化股票对，另有真实持股通道</td>
+</tr>
+<tr>
+<td>支付</td>
+<td>MEXC Card</td>
+<td>2026 年推出的加密借记卡，覆盖欧洲部分市场</td>
+</tr>
+<tr>
+<td>跟单</td>
+<td>合约跟单</td>
+<td>交易员带单，平台抽成</td>
+</tr>
+</tbody></table></div>
+<p><strong>产品逻辑的一句话总结：把“币安没有的东西”全部做成入口。</strong> 币安不上小币，MEXC 上；币安不做 1000 倍杠杆，MEXC 做；币安不碰代币化股票，MEXC 与 Ondo 合作铺了 105 个对；币安不发卡，MEXC 发卡。每一个“币安不做”的缝隙，都是它的获客渠道。</p>
+<div class="callout">
+<div class="ct">值得注意的产品设计：Stocks 与代币化股票的双轨</div>
+<p>MEXC 同时提供两条股票通道：一条是 Ondo 的 ERC-20 代币化股票（链上、24/7、USDT 交易、股息计入净值），另一条是 RealStocks（通过持牌券商买真实股票、享分红）。前者解决“全球散户没有美股账户”，后者解决“合规与法律确权”。这种“双轨并行”是把监管套利产品化的典型手法——同一个需求，用两个监管属性完全不同的产品去接。</p>
+</div>
+</section>
+<section id="s6"><h2><span class="num">06</span>技术与安全</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>维度</th>
+<th>现状</th>
+<th>评价</th>
+</tr></thead><tbody>
+<tr>
+<td>撮合性能</td>
+<td>2026-04 升级后延迟 0.02ms，处理能力 +300%</td>
+<td>官方口径，无第三方基准</td>
+</tr>
+<tr>
+<td>系统容量</td>
+<td>宣称百万级 TPS</td>
+<td>无法验证，但 2026 年未出现大规模宕机</td>
+</tr>
+<tr>
+<td>储备证明</td>
+<td>月度 Merkle Tree PoR，Hacken 审计</td>
+<td>BTC 270%–295%、ETH 119%、USDT 115%</td>
+</tr>
+<tr>
+<td>风险准备金</td>
+<td>30 亿 USDT（含 1 亿守护基金）</td>
+<td>守护基金链上可查，属行业较高水平</td>
+</tr>
+<tr>
+<td>冷热钱包</td>
+<td>多层隔离，冷钱包多签</td>
+<td>未披露具体方案与托管方</td>
+</tr>
+<tr>
+<td>风控</td>
+<td>AI 实时风控 + 人工审核</td>
+<td>冻结账户争议较多，是把双刃剑</td>
+</tr>
+<tr>
+<td>安全事件</td>
+<td>无重大被盗记录</td>
+<td>但被 FinCEN 指为洗钱通道，属另一类风险</td>
+</tr>
+</tbody></table></div>
+<p><strong>技术评价：够用，但不是卖点。</strong> MEXC 从不公布撮合架构（是内存撮合还是持久化撮合、单机还是分片），也不参加第三方压测。0.02ms 这个数字在行业内属于“第一梯队但非顶尖”（Bybit 宣称 &lt;10ms 端到端、Binance 宣称 &lt;5ms），考虑到它承载 1130 个合约币种，能做到不宕机已经说明工程能力合格。</p>
+<p><strong>真正的技术亮点在 PoR。</strong> 月度更新、Hacken 审计、用户可自助验证，这套流程在二线所里属于最规范的一档。BTC 储备率 270%–295% 看着夸张，实际是因为用户 BTC 存款少、平台自持多，不必过度解读为“特别安全”。</p>
+</section>
+<section id="s7"><h2><span class="num">07</span>商业模式与收入</h2>
+<p>MEXC 的收入结构和其他交易所不一样：<strong>现货不赚钱，合约和上币赚钱。</strong></p>
+<div class="tw"><table>
+<thead><tr>
+<th>收入项</th>
+<th>估算方式</th>
+<th>年收入区间</th>
+</tr></thead><tbody>
+<tr>
+<td>合约手续费</td>
+<td>日均 80–135 亿美元 × 0.04% × 70% taker 占比</td>
+<td>8.2 亿–13.8 亿美元</td>
+</tr>
+<tr>
+<td>上币费</td>
+<td>每月约 100 个新币 × 3 万–15 万美元</td>
+<td>0.36 亿–1.8 亿美元</td>
+</tr>
+<tr>
+<td>提币费</td>
+<td>链上手续费加价，估算占收入 5%–8%</td>
+<td>0.6 亿–1.5 亿美元</td>
+</tr>
+<tr>
+<td>理财/借贷利差</td>
+<td>Earn 资金再投放</td>
+<td>0.3 亿–0.8 亿美元</td>
+</tr>
+<tr>
+<td>现货手续费</td>
+<td>全免</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td><strong>约 9.5 亿–17.9 亿美元</strong></td>
+</tr>
+</tbody></table></div>
+<div class="callout">
+<div class="ct">估算的不确定性</div>
+<p>MEXC 无财报、无审计收入数据。上表基于三个假设：合约 70% 为 taker 单、上币费中位数 8 万美元、提币费占收入 6%。任一假设变动 50%，结果会变动 20%–30%。<strong>建议只把它当作量级参考（十亿美元级），不要引用具体数字做估值。</strong></p>
+</div>
+<p><strong>这套模型的脆弱点：</strong></p>
+<ul>
+<li><strong>0 费率不可逆。</strong> 一旦恢复收费，靠费率敏感型用户撑起的份额会立刻流失。MEXC 被锁死在“免费”这个定位上，没有涨价空间。</li>
+<li><strong>上币费依赖新币供给。</strong> 2025–2026 年新币发行量创历史新高（全市场 7847 个），这是上币费收入的根本前提。一旦进入熊市、发币节奏放缓，这块收入会腰斩。</li>
+<li><strong>合规成本正在变成刚性支出。</strong> FinCEN 之后，独立 AML 审计、律师团队、游说、潜在的罚款与和解金，都是新增的十亿美元级潜在支出。</li>
+</ul>
+</section>
+<section id="s8"><h2><span class="num">08</span>增长引擎与营销</h2>
+<p>MEXC 的营销风格和 CoinW 完全不同：<strong>CoinW 买品牌（球队、球星），MEXC 买流量（空投、活动、上币）。</strong></p>
+<div class="tw"><table>
+<thead><tr>
+<th>手段</th>
+<th>具体做法</th>
+<th>效果</th>
+</tr></thead><tbody>
+<tr>
+<td>零手续费</td>
+<td>全现货对 0/0，累计为用户省 11 亿 USDT</td>
+<td>最核心的获客钩子，直接对标币安 0.1%</td>
+</tr>
+<tr>
+<td>空投</td>
+<td>每日空投、Kickstarter 打新、M-Day 抽签</td>
+<td>把“上币”变成用户的赚钱事件</td>
+</tr>
+<tr>
+<td>活动密度</td>
+<td>每周约 190 场活动</td>
+<td>极高强度，用运营密度弥补品牌短板</td>
+</tr>
+<tr>
+<td>新币首发</td>
+<td>平均每月 100 个新资产</td>
+<td>长尾交易者的刚需</td>
+</tr>
+<tr>
+<td>体育赞助</td>
+<td>区域性合作（拉美、东南亚）</td>
+<td>声量远小于 CoinW/Bybit</td>
+</tr>
+<tr>
+<td>品牌升级</td>
+<td>2026-04 “极致安全”主题</td>
+<td>从“便宜”转向“安全”，是在为合规转型铺垫</td>
+</tr>
+</tbody></table></div>
+<p><strong>关键洞察：MEXC 不做品牌广告，因为它算过账。</strong> 一次超级碗广告 700 万美元，等于 17.5 万个新用户（按 40 美元获客成本）；同样这笔钱做成空投，能带来 3–5 倍的真实注册。对一个靠长尾资产存活的平台，用户质量比品牌调性重要得多。</p>
+</section>
+<section id="s9"><h2><span class="num">09</span>合规与风险</h2>
+<h3>监管处罚全景（截至 2026-12-01）</h3>
+<div class="tw"><table>
+<thead><tr>
+<th>辖区</th>
+<th>机构</th>
+<th>时间</th>
+<th>措施</th>
+<th>性质</th>
+</tr></thead><tbody>
+<tr>
+<td>美国</td>
+<td>FinCEN</td>
+<td>2026-11-06</td>
+<td>认定“主要洗钱关注对象”，禁止美国金融机构资金往来，延期至 2027-01-09 生效</td>
+<td><strong>最严厉</strong></td>
+</tr>
+<tr>
+<td>阿联酋</td>
+<td>VARA</td>
+<td>2026-06-22</td>
+<td>认定 2022–2026.4 无牌向迪拜客户提供服务，罚款并责令停止</td>
+<td>罚款</td>
+</tr>
+<tr>
+<td>塞舌尔</td>
+<td>FSA</td>
+<td>2026-05-26</td>
+<td>认定 MX Global Ltd 无 VASP 牌照，启动执法</td>
+<td>执法</td>
+</tr>
+<tr>
+<td>欧盟</td>
+<td>—</td>
+<td>2026-07-01</td>
+<td>MiCA 过渡期结束，MEXC 无任何成员国 CASP 牌照</td>
+<td>非法运营</td>
+</tr>
+<tr>
+<td>荷兰</td>
+<td>AFM</td>
+<td>2025-09-24</td>
+<td>消费者警示：无牌提供加密服务</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>德国</td>
+<td>BaFin</td>
+<td>2023-10-19</td>
+<td>消费者提示：未经许可提供金融服务</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>英国</td>
+<td>FCA</td>
+<td>2024-03-22</td>
+<td>警告名单：未授权、可能服务英国客户</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>中国香港</td>
+<td>SFC</td>
+<td>2024-03-15</td>
+<td>无牌虚拟资产交易平台警示</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>日本</td>
+<td>FSA</td>
+<td>2023-04-13</td>
+<td>无牌经营记录</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>韩国</td>
+<td>FIU</td>
+<td>2026-10-13</td>
+<td>封网 27 家未注册交易所（含 MEXC）</td>
+<td>封锁</td>
+</tr>
+<tr>
+<td>俄罗斯/白俄</td>
+<td>—</td>
+<td>2026-10-20</td>
+<td>主动停止服务、关闭账户</td>
+<td>退出</td>
+</tr>
+</tbody></table></div>
+<h3>FinCEN 命令的关键事实</h3>
+<ul>
+<li><strong>法律依据：</strong> 《打击俄罗斯洗钱法》第 9714(a) 条，属“特别措施”，不是 OFAC 的 SDN 制裁。</li>
+<li><strong>指控规模：</strong> 2021-05 至 2026-05 促成 167 亿美元非法相关资金流动（财政部新闻稿口径“至少 160 亿”）。</li>
+<li><strong>细分构成：</strong> 涉俄制裁规避约 15 亿（其中 2.32 亿直接对接美欧英制裁对象）、涉伊朗约 20 亿（18.7 亿涉伊朗敞口）、网络犯罪相关 19.9 亿、勒索软件付款 3790 万、Garantex 1.29 亿、Grinex 410 万、A7A5 稳定币近 2 亿。</li>
+<li><strong>直接后果：</strong> 美国金融机构不得处理与 MEXC 的资金划转（含加密货币）；非美国用户暂不受直接约束，但银行、托管、稳定币发行方可能主动收缩。</li>
+<li><strong>MEXC 回应：</strong> 称运营正常、用户资产安全，已启动独立 AML 审计。</li>
+</ul>
+<div class="callout">
+<div class="ct">这条命令对 MEXC 意味着什么</div>
+<p>短期（3–6 个月）：用户提币不受限，交易照常，非美国用户几乎无感。中期（6–18 个月）：稳定币出入金变难（发行方合规部门会先动手）、做市商因资金通道受限而降低报价深度、机构客户流失。长期：如果不能达成和解或被移出名单，MEXC 会被永久锁在“美国体系之外”，估值逻辑从“全球化交易所”降级为“离岸零售所”。参照历史（BTC-e、Liberty Reserve），这类命令极少撤销。</p>
+</div>
+<h3>其他风险</h3>
+<ul>
+<li><strong>资金冻结争议。</strong> 2025 年发生大额用户资金被冻结后道歉归还的事件，风控策略偏激进，大额资金停放有对手方风险。</li>
+<li><strong>MX 代币的治理风险。</strong> 流通量仅 9184 万（占总量的 22%），团队持有大量未解锁份额，回购销毁的执行透明度依赖自律。</li>
+<li><strong>上币质量。</strong> 一年 1333 个新币，必然包含大量归零项目，平台不承担投资者损失，这是“上币工厂”模式的固有代价。</li>
+<li><strong>主体不透明。</strong> 塞舌尔、迪拜、科摩罗多地主体并存，用户协议签约主体与实际运营方不一致，出事时追责困难。</li>
+</ul>
+</section>
+<section id="s10"><h2><span class="num">10</span>竞争定位与启示</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>对手</th>
+<th>MEXC 的相对优势</th>
+<th>相对劣势</th>
+</tr></thead><tbody>
+<tr>
+<td>币安</td>
+<td>上币快、费率为零、杠杆更高</td>
+<td>深度、合规、品牌、法币通道全面落后</td>
+</tr>
+<tr>
+<td>Gate</td>
+<td>资产数量相当（2100+ vs 3000+）</td>
+<td>技术积累与生态（GateChain）不如 Gate</td>
+</tr>
+<tr>
+<td>CoinW</td>
+<td>规模大 3–4 倍，份额高一个量级</td>
+<td>品牌投放、体育营销远不如 CoinW</td>
+</tr>
+<tr>
+<td>Bybit / Bitget</td>
+<td>上币更野、更便宜</td>
+<td>合规、储备透明度、品牌信任度不如</td>
+</tr>
+</tbody></table></div>
+<p><strong>可借鉴的三点：</strong></p>
+<ol>
+<li><strong>用“不做”定义战略。</strong> MEXC 明确不碰美国合规市场、不做品牌广告、不做机构业务，把资源全部压在长尾资产和零费率上。战略清晰度是它跑出来的根本原因。</li>
+<li><strong>把上币做成产品，而不是流程。</strong> Kickstarter、M-Day、打新日历、新币日历，把“上币”这件事产品化、事件化，让用户形成“来 MEXC 抢新币”的条件反射。</li>
+<li><strong>合规可以晚做，但不能不做。</strong> MEXC 的教训是：当份额做到 8%、储备做到 50 亿美元时，监管不会因为你注册在塞舌尔就放过你。合规不是成本，是规模化的门票。</li>
+</ol>
+<p><strong>不可借鉴的一点：</strong> 靠“无 KYC + 无牌 + 高风险资产”三件套冲规模，在 2026 年的监管环境下已经是末班车。MiCA、FATF 旅行规则、CARF 税务信息交换三套框架落地后，这条路的窗口已经关闭。</p>
+</section>
+<section id="s11"><h2><span class="num">11</span>附录：数据冲突清单</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th>冲突值</th>
+<th>处理方式</th>
+</tr></thead><tbody>
+<tr>
+<td>用户数</td>
+<td>1500 万（2026-03 新闻稿）/ 4000 万（2026-08 起）</td>
+<td>取 4000 万，标注为官方口径；半年增长 167% 不合常理，疑为口径变化</td>
+</tr>
+<tr>
+<td>现货日交易量</td>
+<td>32 亿（1 月）/ 7.07 亿（8 月）/ 50 亿（官方）</td>
+<td>全部列出，不取单一值；正文用区间</td>
+</tr>
+<tr>
+<td>CEO</td>
+<td>John Chen（早期）/ Vugar Usi Zade（2026）</td>
+<td>以 2026 年官网为准，早期信息标注</td>
+</tr>
+<tr>
+<td>注册地</td>
+<td>塞舌尔 / 科摩罗（新闻稿落款）</td>
+<td>以塞舌尔为主体注册地，科摩罗疑为营销主体</td>
+</tr>
+<tr>
+<td>上币费</td>
+<td>3 万–15 万美元（行业传闻）</td>
+<td>无官方披露，仅作区间估算</td>
+</tr>
+<tr>
+<td>MX 总量</td>
+<td>4.09 亿（CoinPaprika）/ 10 亿（历史初始量）</td>
+<td>初始 10 亿，已销毁过半，现总量 4.09 亿</td>
+</tr>
+</tbody></table></div>
+<p><strong>主要来源：</strong> 美国财政部 2026-11-06 声明与 FinCEN 命令（联邦公报 2026-22962）、VARA 罚款通知（2026-06-22）、塞舌尔 FSA 执法记录、CoinGecko《2026 现货 CEX 报告》、CoinPaprika、MEXC 官方博客与周报、CoinDesk（韩国 FIU）、Cryptopolitan（俄白退出）。</p>
+</section>
+<footer>本报告由公开资料整理，数据口径与来源见各章标注及附录。撰写日期 2026.12。不构成投资建议。<br><a href="../index.html" style="color:inherit">← 返回研究库首页</a> · <a href="mexc-research.pdf" style="color:inherit">下载本报告 PDF</a></footer>
+</main>
+</div></div>
+</body>
+</html>

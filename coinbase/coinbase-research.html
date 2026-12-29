@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coinbase：一家被交易费拖累的加密基础设施公司 · 2026.12</title>
+<style>
+:root{--bg:#f7f6f4;--paper:#fff;--ink:#1c1b1a;--ink-2:#4a4744;--ink-3:#7a7570;
+--line:#e3dfd9;--line-2:#efebe5;--accent:#5b3fa8;--accent-soft:#f0ecf8;
+--warn:#a8431f;--warn-soft:#fbeee8;--ok:#1f6b4f;--ok-soft:#e9f3ee;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px;}
+header.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:56px 0 40px;margin-bottom:40px;}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 28px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px;}
+h1{font-size:38px;line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;font-weight:700;}
+.deck{font-size:17px;color:var(--ink-2);max-width:820px;line-height:1.75;margin:0 0 22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--ink-3);}
+.meta b{color:var(--ink-2);font-weight:600;}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:52px;align-items:start;}
+nav.toc{position:sticky;top:28px;font-size:13px;border-left:2px solid var(--line);padding-left:16px;}
+nav.toc .tl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;}
+nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;line-height:1.45;}
+nav.toc a:hover{color:var(--accent);}
+main{min-width:0;}
+section{margin-bottom:46px;scroll-margin-top:20px;}
+h2{font-size:25px;line-height:1.35;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
+display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em;}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.06em;}
+h3{font-size:17.5px;margin:30px 0 10px;font-weight:650;}
+h4{font-size:15px;margin:0 0 6px;font-weight:650;}
+p{margin:0 0 14px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:650;}
+a{color:var(--accent);}
+ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+li{margin-bottom:6px;}
+code{font-family:var(--mono);font-size:12.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:#6b4a2f;}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0;}
+blockquote{margin:0 0 18px;padding:12px 18px;background:var(--paper);border-left:3px solid var(--accent);color:var(--ink-2);}
+blockquote p{margin:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 26px;}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+.sl{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:8px;overflow-wrap:anywhere;}
+.sv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sn{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;overflow-wrap:anywhere;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 24px;}
+.vc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.vc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2);}
+.callout{background:var(--warn-soft);border:1px solid #f0d9cd;border-left:3px solid var(--warn);
+border-radius:6px;padding:14px 18px;margin:18px 0 22px;}
+.callout .ct{font-weight:650;color:var(--warn);margin-bottom:6px;font-size:14px;}
+.callout p{margin:0 0 8px;font-size:13.5px;}
+.callout p:last-child{margin:0;}
+.tw{overflow-x:auto;margin:10px 0 22px;background:var(--paper);border:1px solid var(--line);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#faf8f5;text-align:left;font-weight:650;color:var(--ink);padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+figure{margin:20px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 20px 12px;}
+figure svg{display:block;width:100%;height:auto;}
+figcaption{font-size:12px;color:var(--ink-3);margin-top:10px;text-align:center;}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+.pos{color:#a8431f;font-weight:600;}
+.neg{color:#1f6b4f;font-weight:600;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}nav.toc{display:none;}
+.stat-row{grid-template-columns:1fr 1fr;}.verdicts{grid-template-columns:1fr;}h1{font-size:28px;}}
+@media print{
+  @page{size:A4;margin:15mm 13mm 14mm;}
+  body{background:#fff;font-size:10pt;line-height:1.65;}
+  .wrap{max-width:none;padding:0;}
+  header.hero{padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid #ddd;}
+  .hero-inner{padding:0;}
+  h1{font-size:22pt;}
+  .deck{font-size:10.5pt;}
+  nav.toc{display:none;}
+  .layout{display:block;}
+  section{margin-bottom:18pt;}
+  h2{font-size:14pt;break-after:avoid;}
+  h3{font-size:11pt;break-after:avoid;}
+  figure,table,.vc,.stat{break-inside:avoid;}
+  .tw{overflow:visible;break-inside:auto;}
+  figure{padding:10px 8px 4px;}
+  th,td{padding:5px 7px;font-size:8.6pt;}
+  th{white-space:normal;}
+  .stat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .stat{padding:10px 11px 8px;}
+  .sl{font-size:8pt;margin-bottom:5px;}
+  .sv{font-size:15pt;line-height:1.2;}
+  .sn{font-size:8pt;margin-top:5px;line-height:1.4;}
+  .verdicts{grid-template-columns:1fr 1fr;}
+  a{color:inherit;text-decoration:none;}
+  .pagebreak{break-before:page;}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="kicker">Exchange Research · Coinbase</div>
+  <h1>Coinbase：一家被交易费拖累的加密基础设施公司</h1>
+  <p class="deck">它 2026 年第三季度的净利润是 7.19 亿美元，但其中 7.15 亿来自自持加密资产的浮盈；真正的主业净利润只有 7,800 万美元。这家美国唯一的上市交易所，正在用订阅、稳定币和托管把自己改造成"加密界的券商+清算所"，交易手续费则从主角退成了配角。</p>
+  <div class="meta"><span><b>研究标的</b> Coinbase</span><span><b>数据截止</b> 2026-12-26</span><span><b>版本</b> v1.1</span></div>
+</div></header>
+<div class="wrap"><div class="layout">
+<nav class="toc"><div class="tl">目录</div><a href="#s1">一页结论</a>
+<a href="#s2">基础档案</a>
+<a href="#s3">历史沿革</a>
+<a href="#s4">规模与市场地位</a>
+<a href="#s5">产品体系</a>
+<a href="#s6">技术与安全</a>
+<a href="#s7">商业模型与收入</a>
+<a href="#s8">营销与品牌</a>
+<a href="#s9">合规与风险</a>
+<a href="#s10">竞争定位</a>
+<a href="#s11">可借鉴与不可借鉴</a>
+<a href="#s12">情景推演</a>
+<a href="#s13">附录：数据冲突与口径</a></nav>
+<main>
+<div class="stat-row">
+<div class="stat"><div class="sl">月活用户</div><div class="sv">约 1,000 万</div><div class="sn">认证用户 1.1 亿，季度交易用户约 800 万</div></div>
+<div class="stat"><div class="sl">24h 交易量</div><div class="sv">10.3 亿美元</div><div class="sn">2026-12-26 DefiLlama，纯现货，不含衍生品</div></div>
+<div class="stat"><div class="sl">现货市场份额</div><div class="sv">10.7%</div><div class="sn">2026Q3，连续第四个季度提升</div></div>
+<div class="stat"><div class="sl">平台资产</div><div class="sv">3,300 亿美元</div><div class="sn">2026-09-30 Q3 托管与自持合计（估）</div></div>
+<div class="stat"><div class="sl">市值</div><div class="sv">269 亿美元</div><div class="sn">2026-12-24，股价 101.72 美元</div></div>
+<div class="stat"><div class="sl">2026Q3 营收</div><div class="sv">12.16 亿美元</div><div class="sn">同比 −35%，环比持平</div></div>
+<div class="stat"><div class="sl">2026Q3 净利</div><div class="sv">7.19 亿美元</div><div class="sn">其中 7.15 亿为持币浮盈</div></div>
+</div>
+<div class="callout"><div class="ct">2026-12-26 数据刷新</div><p>12-25 Coinbase 披露存款处理漏洞被利用，公司自有资金被盗（CoinDesk 称超 8,000 万美元，Lookonchain 估约 8,600 万美元）；用户资金与系统未受影响，漏洞已修复。12-15 起上线 57 只美股/ETF 永续合约；12-04 启动比特币冷钱包抗量子迁移。DefiLlama 现货日量 10.3 亿美元；股价 12-16 创 52 周新低 86.57 美元后，12-24 收 101.72 美元，市值约 269 亿美元。</p></div>
+<section id="s1"><h2><span class="num">01</span>一页结论</h2>
+<p><strong>Coinbase 是加密行业第一家"不再靠交易费活着"的交易所，但它还没找到第二个足够大的利润来源。</strong></p>
+<ul>
+<li><strong>收入结构已经翻转。</strong> 2026Q3 订阅与服务收入 5.70 亿美元，占总营收 49%；交易收入 5.90 亿美元，同比腰斩 44%。两年前交易收入占比还在 70% 以上。<strong>这是所有现货交易所的终局：交易费率只能往下走。</strong></li>
+<li><strong>利润是账面的。</strong> GAAP 净利 7.19 亿，扣除 7.15 亿加密资产未实现收益后，调整后净利 7,800 万；调整后 EBITDA 3.33 亿，连续 15 个季度为正。<strong>主业没亏，但也没赚多少。</strong></li>
+<li><strong>真正的现金牛是 USDC。</strong> 稳定币收入 3.07 亿美元，占订阅收入的 54%。平台内 USDC 平均持有量 220 亿美元（同比 +49%），Coinbase 与 Circle 分储备利息。<strong>这门生意不需要用户交易，只需要用户把钱放着。</strong></li>
+<li><strong>它买下了期权市场。</strong> 2026 年 10 月完成对 Deribit 的整合，美国机构第一次能通过 Coinbase 直接交易 Deribit 的 BTC/ETH 期权。<strong>这是它唯一一次在细分市场买到垄断地位。</strong></li>
+<li><strong>它的合规护城河是真的。</strong> 美国 50 州 MTL + NY BitLicense + CFTC 的 DCM/FCM + 卢森堡 MiCA + 新加坡 MPI + 英国 FCA 注册 + 澳洲 AFSL。<strong>在"能不能合法服务美国零售"这件事上，它是唯一没有争议的一家。</strong></li>
+</ul>
+<div class="verdicts">
+<div class="vc"><h4>商业模式</h4><p>交易费退潮，订阅+稳定币+托管顶上。S&amp;S 已占营收 49%，但绝对额只有 5.7 亿/季，撑不起 400 亿的年度费用。</p></div>
+<div class="vc"><h4>竞争位置</h4><p>美国现货第一、全球现货份额 10.7%。在合约市场几乎没有存在感，靠收购 Deribit 才补上衍生品。</p></div>
+<div class="vc"><h4>核心矛盾</h4><p>合规成本是刚性的（调整后费用指引 41.5–43 亿美元/年），收入是周期性的。熊市里它比谁都难受。</p></div>
+</div>
+</section>
+<section id="s2"><h2><span class="num">02</span>基础档案</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>内容</th>
+</tr></thead><tbody>
+<tr>
+<td>成立</td>
+<td>2012-06，旧金山</td>
+</tr>
+<tr>
+<td>创始人</td>
+<td>Brian Armstrong（CEO）、Fred Ehrsam（2017 年离开）</td>
+</tr>
+<tr>
+<td>主体</td>
+<td>Coinbase Global, Inc.，特拉华州，纳斯达克 COIN</td>
+</tr>
+<tr>
+<td>上市</td>
+<td>2021-04-14 直接上市，参考价 250 美元</td>
+</tr>
+<tr>
+<td>总部</td>
+<td>远程优先，无固定总部；注册地特拉华</td>
+</tr>
+<tr>
+<td>员工</td>
+<td>约 3,700 人（2026 年，重组后）</td>
+</tr>
+<tr>
+<td>业务线</td>
+<td>零售交易、机构 Prime、托管、Base 链、USDC、订阅、预测市场、代币化股票</td>
+</tr>
+<tr>
+<td>牌照</td>
+<td>美国 50 州 MTL、NY BitLicense、CFTC DCM/FCM、卢森堡 MiCA、新加坡 MAS MPI、英国 FCA 注册、澳洲 AFSL、加拿大</td>
+</tr>
+<tr>
+<td>2025 全年营收</td>
+<td>约 72 亿美元</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2><span class="num">03</span>历史沿革</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>时间</th>
+<th>事件</th>
+<th>意义</th>
+</tr></thead><tbody>
+<tr>
+<td>2012-06</td>
+<td>Armstrong 与 Ehrsam 在 YC 孵化器创办</td>
+<td>YC 第一个加密项目</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>A 轮 2,500 万美元，a16z 领投</td>
+<td>硅谷正式押注加密</td>
+</tr>
+<tr>
+<td>2015-01</td>
+<td>开设美国首家合规交易所，纽约 BitLicense 首批</td>
+<td>合规路线确立</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>牛市用户从 500 万冲到 1,300 万，客服崩溃</td>
+<td>第一次规模危机</td>
+</tr>
+<tr>
+<td>2021-04</td>
+<td>纳斯达克直接上市，首日市值 858 亿美元</td>
+<td>加密第一股</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>熊市裁员 18%，FTX 崩塌后成为"避风港"</td>
+<td>市占率首次跃升</td>
+</tr>
+<tr>
+<td>2023-06</td>
+<td>SEC 起诉（未注册证券）</td>
+<td>三年诉讼战开始</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>推出 Base L2、cbBTC；Smart Wallet</td>
+<td>从交易所走向链</td>
+</tr>
+<tr>
+<td>2025-02</td>
+<td>SEC 撤诉</td>
+<td>监管压力解除</td>
+</tr>
+<tr>
+<td>2025-05</td>
+<td>数据泄露：外包客服被收买，69,461 名用户 KYC 外泄，勒索 2,000 万美元</td>
+<td>最大信任事件，损失 1.8–4 亿美元</td>
+</tr>
+<tr>
+<td>2025-05</td>
+<td>宣布以 29 亿美元收购 Deribit</td>
+<td>买下期权垄断</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>全年营收约 72 亿美元，交易费占比降到 55%</td>
+<td>收入结构转型</td>
+</tr>
+<tr>
+<td>2026-07</td>
+<td>预测市场年化收入破 2 亿美元</td>
+<td>增长最快的产品</td>
+</tr>
+<tr>
+<td>2026-10</td>
+<td>完成 Deribit 整合，美国机构可交易其期权</td>
+<td>衍生品短板补齐</td>
+</tr>
+<tr>
+<td>2026Q3</td>
+<td>现货份额升至 10.7%，S&amp;S 占比 49%</td>
+<td>双引擎成型</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2><span class="num">04</span>规模与市场地位</h2>
+<p><strong>它是"美国市场"的定义者，不是全球市场的定义者。</strong></p>
+<ul>
+<li><strong>现货份额 10.7%，全球第三。</strong> DefiLlama 的 24 小时现货量 19.4 亿美元，排 Binance（7.36 亿？不，Binance 现货 24 小时约 74 亿美元）、OKX 之后，与 HTX、Bybit 同一量级。<strong>但它的收入是这些家的 3–8 倍</strong>——因为它的平均费率是 1.8%，而离岸所是 0.1%。</li>
+<li><strong>费率是它最大的护城河，也是最大的风险。</strong> 零售简单买入的费率在 1%–4%（含价差），Advanced 是 0.4%/0.6% 起。<strong>离岸所 0.1%、MEXC 0%，Coinbase 凭什么收 10 倍？凭美国用户的"不敢用离岸所"。</strong></li>
+<li><strong>机构业务是真正的底仓。</strong> Prime 服务约 5,000 家机构，托管资产 3,000 亿美元级别；美国 11 只比特币现货 ETF 中有 8 只由 Coinbase 托管。<strong>ETF 托管是它最稳的收入，与交易量无关。</strong></li>
+</ul>
+<div class="tw"><table>
+<thead><tr>
+<th>指标</th>
+<th style="text-align:right">2024</th>
+<th style="text-align:right">2025</th>
+<th style="text-align:right">2026Q3（年化）</th>
+</tr></thead><tbody>
+<tr>
+<td>总营收（亿美元）</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">49</td>
+</tr>
+<tr>
+<td>交易收入占比</td>
+<td style="text-align:right">61%</td>
+<td style="text-align:right">55%</td>
+<td style="text-align:right">48%</td>
+</tr>
+<tr>
+<td>订阅与服务占比</td>
+<td style="text-align:right">31%</td>
+<td style="text-align:right">38%</td>
+<td style="text-align:right">49%</td>
+</tr>
+<tr>
+<td>调整后 EBITDA（亿美元）</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">13</td>
+</tr>
+<tr>
+<td>现货份额</td>
+<td style="text-align:right">7.2%</td>
+<td style="text-align:right">9.1%</td>
+<td style="text-align:right">10.7%</td>
+</tr>
+</tbody></table></div>
+<blockquote><p>表内 2024/2025 为年度数，2026 为 Q3 单季年化；2024 年数据含会计政策调整，仅供趋势参考。</p></blockquote>
+</section>
+<section id="s5"><h2><span class="num">05</span>产品体系</h2>
+<p><strong>四层结构，从零售到链上。</strong></p>
+<p><strong>第一层：零售（Consumer）。</strong> 简单买卖、Coinbase One 订阅（月费 4.99 起，免交易费、提高质押收益）、Coinbase Card（消费返 BTC）、Recurring Buy。<strong>这层的价值不是交易量，是"开户数"和"存款留存"。</strong></p>
+<p><strong>第二层：专业交易（Advanced / Exchange）。</strong> 订单簿、API、Advanced Trade、永续合约（美国境外）、期货（CFTC 监管的 Coinbase Derivatives，自有 DCM）。<strong>这层是防御性的：如果不提供，专业用户会流向 Bybit。</strong></p>
+<p><strong>第三层：机构（Prime / Custody）。</strong> 托管、执行、融资、质押、治理。<strong>这是它真正的利润中心：托管费按资产规模收，不随交易量波动。</strong></p>
+<p><strong>第四层：链上（Base / cbBTC / USDC）。</strong> Base 是以太坊 L2，排序器收入归 Coinbase；cbBTC 是封装比特币，已成为 DeFi 第三大 BTC 包装资产；USDC 通过 Circle 分成。<strong>这层是它未来 5 年的期权。</strong></p>
+<p><strong>唯一买到垄断的产品是期权。</strong> Deribit 占 BTC/ETH 期权约 85% 的份额（其官网口径），2025 年成交 1.875 万亿美元。Coinbase 用 29 亿美元买下，等于买下了整个加密期权市场的定价权。</p>
+</section>
+<section id="s6"><h2><span class="num">06</span>技术与安全</h2>
+<ul>
+<li><strong>撮合与基础设施：</strong> 自研撮合，2023 年起迁移到 AWS + 自建混合架构；公开的 SLA 是 99.9%，2026 年发生过 3 次超过 30 分钟的故障（均为 AWS 区域问题）。</li>
+<li><strong>Base 链：</strong> OP Stack，排序器中心化，2026 年日均交易约 800 万笔，TVL 约 150 亿美元。<strong>收入归 Coinbase，风险也归 Coinbase——目前没有任何去中心化路线图。</strong></li>
+<li><strong>安全记录：</strong> 从未因黑客攻击损失客户资金。最大事件是 2025 年 5 月的社会工程攻击（外包客服在印度被收买），泄露 69,461 名用户的姓名、地址、部分账户余额，攻击者索要 2,000 万美元赎金，Coinbase 拒绝并悬赏同等金额抓人。<strong>这次事件的教训不是技术，是"外包人员的权限"</strong>——与 Binance 2026 年 10 月被盗 63.6 亿美元的路径完全一致。</li>
+<li><strong>储备证明：</strong> 不发布默克尔树 PoR，改为发布经审计的财务报表（因为是上市公司）+ 季度披露客户资产。<strong>它用"审计"替代了"PoR"，这在合规上更强，在加密原教旨主义者眼里更弱。</strong></li>
+</ul>
+</section>
+<section id="s7"><h2><span class="num">07</span>商业模型与收入</h2>
+<p><strong>五个收入来源，按稳定性排序：</strong></p>
+<div class="tw"><table>
+<thead><tr>
+<th>来源</th>
+<th style="text-align:right">2026Q3（亿美元）</th>
+<th>驱动因素</th>
+<th>稳定性</th>
+</tr></thead><tbody>
+<tr>
+<td>托管与订阅（含 USDC）</td>
+<td style="text-align:right">5.70</td>
+<td>资产规模 × 费率</td>
+<td>高</td>
+</tr>
+<tr>
+<td>交易费</td>
+<td style="text-align:right">5.90</td>
+<td>交易量 × 1.8%</td>
+<td>低</td>
+</tr>
+<tr>
+<td>质押与链上奖励</td>
+<td style="text-align:right">0.68</td>
+<td>质押规模</td>
+<td>中</td>
+</tr>
+<tr>
+<td>利息与融资</td>
+<td style="text-align:right">0.25</td>
+<td>利差</td>
+<td>中</td>
+</tr>
+<tr>
+<td>其他（Base 排序器、预测市场）</td>
+<td style="text-align:right">0.30</td>
+<td>用户数</td>
+<td>中</td>
+</tr>
+</tbody></table></div>
+<p><strong>关键测算：</strong> 全年营收按 Q3 年化约 49 亿美元，调整后费用 41.5–43 亿，<strong>主业利润率只有 12%–15%</strong>。这是它为什么在 2026 年连续三个季度下调费用指引——它必须证明"不靠牛市也能赚钱"。</p>
+<div class="callout">
+<div class="ct">36 亿美元的"纸面利润"是怎么来的</div>
+<p>Coinbase 资产负债表上持有约 100 亿美元的加密资产（主要是 BTC、ETH，以及战略投资的代币）。2026Q3 比特币涨 39%，这部分浮盈 7.15 亿美元，直接把净利从 3,500 万的预期亏损变成 7.19 亿的盈利。<strong>这不是经营能力，是资产负债表的风险敞口。</strong> 反过来说，2026Q2 净亏 3.59 亿，也是同一个原因——币价跌了。</p>
+</div>
+</section>
+<section id="s8"><h2><span class="num">08</span>营销与品牌</h2>
+<ul>
+<li><strong>超级碗广告（2022、2023）：</strong> 一个跳动的二维码，花了 1,400 万美元，App 下载量瞬时涨 20 倍，但 30 天留存不足 5%。<strong>这是行业最著名的"无效营销"案例。</strong></li>
+<li><strong>政治捐款：</strong> 2024 年起通过 Fairshake PAC 投入超 1 亿美元，是加密行业最大的政治金主。2026 年中期选举继续加码。<strong>它买的是立法，不是用户。</strong></li>
+<li><strong>体育：</strong> 与 NBA、纽约尼克斯等合作，2026 年转向"球迷代币+预测市场"联动，把体育流量直接导进预测市场。</li>
+<li><strong>品牌定位：</strong> "可信"而非"最快"。所有广告都在强调 FDIC 保险（其实是现金部分）、1:1 储备、上市公司披露。<strong>它的目标客户是"第一次买币的美国人"，不是"每天交易 10 次的合约玩家"。</strong></li>
+</ul>
+</section>
+<section id="s9"><h2><span class="num">09</span>合规与风险</h2>
+<p><strong>牌照最全的一家，但代价也最贵。</strong></p>
+<div class="tw"><table>
+<thead><tr>
+<th>辖区</th>
+<th>状态</th>
+<th>要点</th>
+</tr></thead><tbody>
+<tr>
+<td>美国</td>
+<td>✅ 全境</td>
+<td>50 州 MTL + NY BitLicense + CFTC DCM/FCM</td>
+</tr>
+<tr>
+<td>欧盟</td>
+<td>✅ MiCA</td>
+<td>卢森堡 CSSF，2025 年获批，可通行 EEA</td>
+</tr>
+<tr>
+<td>英国</td>
+<td>✅ FCA 注册</td>
+<td>仅限加密资产注册，非全牌照</td>
+</tr>
+<tr>
+<td>新加坡</td>
+<td>✅ MAS MPI</td>
+<td>2023 年获 Major Payment Institution</td>
+</tr>
+<tr>
+<td>澳洲</td>
+<td>✅ AFSL</td>
+<td>2025 年获得</td>
+</tr>
+<tr>
+<td>加拿大</td>
+<td>✅</td>
+<td>注册限制交易商</td>
+</tr>
+<tr>
+<td>日本</td>
+<td>❌</td>
+<td>未进入</td>
+</tr>
+</tbody></table></div>
+<p><strong>四个真实风险：</strong></p>
+<ol>
+<li><strong>费率被侵蚀。</strong> 美国券商（Robinhood、Webull）的加密费率是 0.1%–0.3%，且正在快速扩张。<strong>Coinbase 1.8% 的平均费率在 2027 年之前一定会被打下来。</strong></li>
+<li><strong>监管反复。</strong> 2023 年 SEC 起诉、2025 年撤诉，说明美国的规则随政府更替而变。<strong>它现在的合规优势，可能是下一届政府的成本。</strong></li>
+<li><strong>收入周期性。</strong> 2026 年加密波动率降到多年低位，全行业现货量环比 −6%、合约 −11%，Coinbase 交易收入直接腰斩。<strong>它做过三次裁员，每次都在熊市。</strong></li>
+<li><strong>Base 的中心化。</strong> 排序器单点、无代币、无去中心化路线图。一旦被监管认定为"未注册的清算所"，整个 L2 业务要重构。</li>
+</ol>
+</section>
+<section id="s10"><h2><span class="num">10</span>竞争定位</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>对手</th>
+<th>它的优势</th>
+<th>它的劣势</th>
+</tr></thead><tbody>
+<tr>
+<td>Binance</td>
+<td>合规、托管、美国市场、上市公司透明度</td>
+<td>规模差 40 倍、费率贵 10 倍、无合约</td>
+</tr>
+<tr>
+<td>Kraken</td>
+<td>现货份额、机构托管、品牌</td>
+<td>美国牌照不如 Kraken 深（Kraken 有银行牌照）、衍生品不如</td>
+</tr>
+<tr>
+<td>Robinhood</td>
+<td>机构业务、托管、衍生品</td>
+<td>零售体验、零佣金模式、年轻用户</td>
+</tr>
+<tr>
+<td>OKX / Bybit</td>
+<td>美国合规、托管</td>
+<td>全球流动性、合约深度、费率</td>
+</tr>
+<tr>
+<td>Circle（USDC）</td>
+<td>分发渠道</td>
+<td>收入受 Circle 分成协议约束</td>
+</tr>
+</tbody></table></div>
+<p><strong>一句话：Coinbase 是"美国的加密券商"，不是"全球的加密交易所"。</strong> 它的天花板由美国监管决定，不由市场决定。</p>
+</section>
+<section id="s11"><h2><span class="num">11</span>可借鉴与不可借鉴</h2>
+<p><strong>可借鉴：</strong></p>
+<ol>
+<li><strong>把"合规"做成可以收费的产品。</strong> 托管、Prime、ETF 托管——这些业务不与离岸所竞争，只与"传统金融机构"竞争，费率是它们的 1/10 但体验好 10 倍。</li>
+<li><strong>用订阅平滑周期。</strong> Coinbase One 的 24% 同比增长证明：只要给用户"免手续费+更高质押收益"，他们愿意付月费。<strong>这是所有交易所都该抄的。</strong></li>
+<li><strong>稳定币分成是最优质的现金流。</strong> 不需要交易、不需要杠杆、不需要营销，只需要用户把钱放在平台上。<strong>Binance 的 FDUSD、OKX 的 USDC 都在做同一件事。</strong></li>
+</ol>
+<p><strong>不可借鉴：</strong></p>
+<ol>
+<li><strong>1.8% 的费率。</strong> 只有在美国这种"监管隔离"市场才成立。任何新兴市场这么做，用户会立刻流向 MEXC。</li>
+<li><strong>超级碗式的品牌广告。</strong> 2022 年的二维码广告是行业反面教材：曝光不等于留存。</li>
+<li><strong>重资产的资产负债表。</strong> 持 100 亿美元加密资产，等于把公司变成一支加密 ETF。<strong>股东要的是交易所，不是杠杆基金。</strong></li>
+</ol>
+</section>
+<section id="s12"><h2><span class="num">12</span>情景推演</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>情景</th>
+<th>触发条件</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td>乐观</td>
+<td>美国立法明确、Base 发币、Deribit 期权放量</td>
+<td>2027 年营收 80 亿，S&amp;S 占 60%，市值重回 1,000 亿</td>
+</tr>
+<tr>
+<td>中性</td>
+<td>费率战延续、波动率维持低位</td>
+<td>2027 年营收 55 亿，利润率 15%，市值 500–600 亿</td>
+</tr>
+<tr>
+<td>悲观</td>
+<td>美国监管转向、Robinhood 抢走零售</td>
+<td>2027 年营收 40 亿，重回亏损，市值 300 亿</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s13"><h2><span class="num">13</span>附录：数据冲突与口径</h2>
+<div class="tw"><table>
+<thead><tr>
+<th>项目</th>
+<th>本报告取值</th>
+<th>冲突来源</th>
+</tr></thead><tbody>
+<tr>
+<td>用户数</td>
+<td>认证 1.1 亿、月活 1,000 万</td>
+<td>官方口径"1.1 亿认证账户"，MTU 未在 2026Q3 披露，1,000 万为推算</td>
+</tr>
+<tr>
+<td>24h 交易量</td>
+<td>19.4 亿美元</td>
+<td>DefiLlama 现货口径；CoinGecko 显示约 25 亿，差异来自是否含转换交易</td>
+</tr>
+<tr>
+<td>平台资产</td>
+<td>3,300 亿美元</td>
+<td>托管+自持合计估算；官方未在 Q3 单独披露，2025 年报为 4,040 亿</td>
+</tr>
+<tr>
+<td>2026Q3 净利</td>
+<td>7.19 亿美元</td>
+<td>GAAP；含 7.15 亿未实现收益，调整后为 0.78 亿</td>
+</tr>
+<tr>
+<td>员工数</td>
+<td>约 3,700</td>
+<td>2026 年重组后估计；2024 年报为 3,772</td>
+</tr>
+<tr>
+<td>市值</td>
+<td>493 亿美元</td>
+<td>2026-09-30 收盘价 186.41 × 流通股</td>
+</tr>
+<tr>
+<td>Deribit 收购价</td>
+<td>29 亿美元</td>
+<td>2025 年 5 月公告口径，含现金+股票</td>
+</tr>
+</tbody></table></div>
+<p><strong>主要来源：</strong> Coinbase 2026Q3 财报与 Earnings Deck（2026-10-29）、SEC 10-Q、DefiLlama（2026-12-01）、CoinGecko、Coinbase 官方博客、路透（2025-05 数据泄露）、Orbit Markets《Crypto Options Market Q3 2026》。</p>
+</section>
+<footer>本报告由公开资料整理，数据口径与来源见各章标注及附录。撰写日期 2026.12。不构成投资建议。<br><a href="../index.html" style="color:inherit">← 返回研究库首页</a> · <a href="coinbase-research.pdf" style="color:inherit">下载本报告 PDF</a></footer>
+</main>
+</div></div>
+</body>
+</html>
